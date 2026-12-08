@@ -178,6 +178,11 @@ fun ChatRoute(
     startVoice: Boolean = false,
     /** Opens a workspace file in Locus's viewer (a sent file's Open); null sends Open to another app. */
     onOpenWorkspaceFile: ((String) -> Unit)? = null,
+    /**
+     * Opens Library → Memory at what a "Noted" row saved (docs/design/learning.md): [MemoryLink.PROFILE] for About you,
+     * else a note's key (the project's id, empty for general memory, then "/" and the topic).
+     */
+    onOpenMemory: (String) -> Unit = {},
     /** Coding agents' links from the model sheet (docs/design/unified-agent-chats.md): the Agents screen, Linux, the terminal. */
     agentLinks: AgentPickActions = AgentPickActions(),
 ) {
@@ -258,6 +263,11 @@ fun ChatRoute(
     val memoryReads = remember(viewModel, forgottenMemory) {
         MemoryReadActions(forgotten = forgottenMemory, forget = viewModel::forgetMemoryRead, check = viewModel::checkMemoryReads)
     }
+    // The "Noted" row under a reply: Undo in place, Edit in Library (docs/design/learning.md).
+    val notedStatus by viewModel.notedStatus.collectAsStateWithLifecycle()
+    val noted = remember(viewModel, notedStatus, onOpenMemory) {
+        NotedActions(status = notedStatus, undo = viewModel::undoNoted, edit = { viewModel.openNoted(it, onOpenMemory) }, check = viewModel::checkNoted)
+    }
     val providerDrafts by viewModel.providerDrafts.collectAsStateWithLifecycle()
     // Coding agents in the model sheet and `/` words (docs/design/unified-agent-chats.md, "Picking an agent").
     val agentPicker by viewModel.agentPicker.collectAsStateWithLifecycle()
@@ -307,6 +317,7 @@ fun ChatRoute(
         sent = sent,
         onShowSent = viewModel::showSent,
         sentKept = viewModel::sentKept,
+        noted = noted,
         onHideSent = viewModel::hideSent,
         streamingText = streamingText,
         onBack = onBack,
@@ -622,6 +633,8 @@ internal fun ChatScreen(
     heatServices: List<String> = emptyList(),
     /** Saving a task as a workflow and running one (docs/design/workflows.md). */
     workflows: WorkflowActions = WorkflowActions(),
+    /** The "Noted" rows under replies that saved to memory (docs/design/learning.md). */
+    noted: NotedActions = NotedActions(),
     /** Saved prompts in the composer (docs/design/saved-prompts.md); null where they aren't offered. */
     prompts: ComposerPrompts? = null,
     /** The composer's `@` list of the chat's files; null where it isn't offered. */
@@ -720,7 +733,7 @@ internal fun ChatScreen(
         ) { padding ->
             // The transcript, beside a live panel when one is open.
             val content = TranscriptContent(listState, state.rows, live.index, live.showLive, { live.shown.value }, reasoningText)
-            val actions = TranscriptActions(controls, branches, history, changes, queue, receiptActions, readAloud, workflows, onShowSent, sentKept)
+            val actions = TranscriptActions(controls, branches, history, changes, queue, receiptActions, readAloud, workflows, onShowSent, sentKept, noted)
             ChatBody(padding, state, ui, LivePanelHost(browserView, onOpenBrowser, onOpenTerminal), content, actions, onStarters = prompts?.openStarters)
         }
     } // ProvideLocusFeedback
@@ -864,6 +877,7 @@ private data class TranscriptActions(
     /** Opens "What was sent" for a reply's request (its message id). */
     val showSent: (String?) -> Unit,
     val sentKept: (String) -> Boolean,
+    val noted: NotedActions,
 )
 
 /** The header's slots from the route: the project chip, the lock, and other chats waiting. */
@@ -1561,6 +1575,7 @@ private fun TranscriptCard(item: ChatItem, activeTool: String?, actions: Transcr
         is ChatItem.ToolCall, is ChatItem.Note, is ChatItem.Verification -> StepsGroup(listOf(item), activeTool = activeTool)
         is ChatItem.SentFile -> SentFileCard(item)
         is ChatItem.ProviderDraft -> ProviderDraftCard(item)
+        is ChatItem.Noted -> NotedRows(item, actions.noted)
         is ChatItem.Changes -> ChangesCard(item, actions.changes)
         is ChatItem.Receipt -> if (!item.attached) ReceiptLine(item, actions.receipts)
         else -> Unit

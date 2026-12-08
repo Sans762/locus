@@ -118,7 +118,12 @@ internal fun EntryProviderScope<NavKey>.chatEntries(backStack: MutableList<NavKe
             onOpenSavedLogins = { backStack.add(SettingsRoute(dev.locus.core.model.SettingsDestination.Logins)) },
         )
     }
-    entry<LibraryRoute> { key -> LibraryScreen(onBack = pop, initialTab = key.tab, initialTemplate = key.template, onOpenChat = { backStack.add(ChatRoute(it)) }, suggestMemories = key.suggestMemories) }
+    entry<LibraryRoute> { key ->
+        LibraryScreen(
+            onBack = pop, initialTab = key.tab, initialTemplate = key.template, onOpenChat = { backStack.add(ChatRoute(it)) },
+            suggestMemories = key.suggestMemories, openMemory = key.memory,
+        )
+    }
     entry<TasksRoute> { TasksScreen(onBack = pop, onOpenChat = { backStack.add(ChatRoute(it)) }) }
     entry<AnalyticsRoute> { AnalyticsScreen(onBack = pop, onOpenConversation = { backStack.add(ChatRoute(it)) }, providerName = { r, name -> r.providerName(name) }) }
 }
@@ -227,6 +232,8 @@ private fun chatNavigation(backStack: MutableList<NavKey>, pop: () -> Unit) = Ch
     onOpenWorkspaceFile = { path, line -> backStack.add(WorkspaceRoute(openPath = path, openLine = line)) },
     // The model sheet's coding agents (docs/design/unified-agent-chats.md): set them up there.
     onOpenAgents = { backStack.add(AgentsRoute(it)) },
+    // A "Noted" row's Edit: Library → Memory at that note, or at About you (docs/design/learning.md).
+    onOpenMemory = { memory -> backStack.add(LibraryRoute(tab = 0, memory = memory)) },
 )
 
 /** Coding agents and the chats with them (docs/design/external-agents.md). */

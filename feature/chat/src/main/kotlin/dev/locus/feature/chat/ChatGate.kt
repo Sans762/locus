@@ -94,6 +94,8 @@ class ChatGateNavigation(
     val onOpenWorkspaceFile: (path: String, line: Int?) -> Unit = { _, _ -> },
     /** The Agents screen, for a project's agents or all (the model sheet's "Set up coding agents"). */
     val onOpenAgents: (projectId: String?) -> Unit = {},
+    /** Library → Memory at what a "Noted" row saved (docs/design/learning.md). */
+    val onOpenMemory: (String) -> Unit = {},
 )
 
 /**
@@ -126,6 +128,7 @@ fun UnifiedChatRoute(
             startVoice = startVoice,
             onOpenWorkspaceFile = { path -> navigation.onOpenWorkspaceFile(path, null) },
             onOpenActivity = navigation.onOpenActivity,
+            onOpenMemory = navigation.onOpenMemory,
             agentLinks = AgentPickActions(
                 openAgents = { navigation.onOpenAgents(null) },
                 openLinux = navigation.onOpenLinux,
