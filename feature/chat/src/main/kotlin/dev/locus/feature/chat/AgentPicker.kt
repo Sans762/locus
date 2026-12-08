@@ -97,6 +97,49 @@ internal fun agentPickRows(data: AgentPickerData, query: String): List<AgentPick
         .map { AgentPickRow(it, agentAccess(it, data.machine), chosen = it.spec.id == data.chosen) }
 }
 
+/** The model sheet's two tabs (docs/design/model-picker.md, "Coding agents"). */
+internal enum class PickerTab { Models, Agents }
+
+/** Whether the sheet shows "Models | Coding agents": agents are offered here, and there are some or a computer to run them on. */
+internal fun agentsTabShown(data: AgentPickerData?): Boolean = data != null && (data.agents.isNotEmpty() || data.hasMachines)
+
+/** The tab the sheet opens on: Coding agents for `/acp` ([agentsFirst]) or when an agent is already picked (home). */
+internal fun initialPickerTab(data: AgentPickerData?, agentsFirst: Boolean): PickerTab =
+    if (agentsTabShown(data) && (agentsFirst || data?.chosen != null)) PickerTab.Agents else PickerTab.Models
+
+/**
+ * The Coding agents tab: agents that can be picked now, ready ones first ([ready]); agents not on the phone yet, behind
+ * "More agents" ([more]); and agents that can't run here, last, each saying why ([unavailable]).
+ */
+@Immutable
+internal data class AgentTab(val ready: List<AgentPickRow>, val more: List<AgentPickRow>, val unavailable: List<AgentPickRow>) {
+    val count: Int get() = ready.size + more.size + unavailable.size
+}
+
+/** [agentPickRows] for [query], grouped and ordered for the tab. Pure. */
+internal fun agentTab(data: AgentPickerData, query: String): AgentTab {
+    val rows = agentPickRows(data, query)
+    val notInstalled = { r: AgentPickRow -> r.row.status == AgentPhoneStatus.NOT_INSTALLED && r.access != AgentAccess.MACHINE }
+    return AgentTab(
+        ready = rows.filter { it.access.usable && !notInstalled(it) }.sortedBy(::readiness),
+        more = rows.filter { it.access.usable && notInstalled(it) },
+        unavailable = rows.filterNot { it.access.usable },
+    )
+}
+
+/** How soon [r] can take a message: connected or signed in first, then installed, then waiting on a sign-in or a check. */
+private fun readiness(r: AgentPickRow): Int =
+    READINESS.indexOfFirst { it(r) }.let { if (it < 0) READINESS.size else it }
+
+/** [readiness]'s order, soonest first; an agent matching none comes after them all. */
+private val READINESS: List<(AgentPickRow) -> Boolean> = listOf(
+    { it.row.status == AgentPhoneStatus.RUNNING },
+    { it.row.status == AgentPhoneStatus.READY },
+    { it.access == AgentAccess.MACHINE },
+    { it.row.status == AgentPhoneStatus.INSTALLED || it.row.status == AgentPhoneStatus.CHECKING_SIGN_IN },
+    { it.row.status == AgentPhoneStatus.NEEDS_SIGN_IN },
+)
+
 /** What happens next when an agent is picked: the first-time explanation, where it runs, or start. */
 internal sealed interface AgentStep {
     data object Explain : AgentStep
