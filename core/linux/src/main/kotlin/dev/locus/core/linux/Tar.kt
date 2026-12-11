@@ -9,7 +9,7 @@ import java.io.InputStream
  * symlinks; turns hard links into copies (Android forbids hard links in app storage).
  */
 internal object Tar {
-    fun extract(input: InputStream, dest: File) {
+    fun extract(input: InputStream, dest: File, onBytesExtracted: (Long) -> Unit = {}) {
         val header = ByteArray(512)
         val root = dest.canonicalFile
         var longName: String? = null
@@ -41,7 +41,7 @@ internal object Tar {
                     } else {
                         target.parentFile?.mkdirs()
                         target.delete()
-                        target.outputStream().use { out -> copy(input, out, size) }
+                        target.outputStream().use { out -> copy(input, out, size, onBytesExtracted) }
                         skipPadding(input, size)
                         runCatching { Os.chmod(target.path, mode and 0x1ff) }
                     }
@@ -70,7 +70,7 @@ internal object Tar {
             val source = File(root, linkName)
             if (source.isFile) {
                 file.parentFile?.mkdirs()
-                source.copyTo(file, overwrite = true)
+                source.inputStream().use { input -> file.outputStream().use { out -> copy(input, out, source.length(), onBytesExtracted) } }
                 runCatching { Os.chmod(file.path, Os.stat(source.path).st_mode and 0x1ff) }
             }
         }
@@ -104,20 +104,21 @@ internal object Tar {
         return data
     }
 
-    private fun copy(input: InputStream, out: java.io.OutputStream, size: Long) {
+    private fun copy(input: InputStream, out: java.io.OutputStream, size: Long, onBytesExtracted: (Long) -> Unit = {}) {
         val buf = ByteArray(64 * 1024)
         var left = size
         while (left > 0) {
             val n = input.read(buf, 0, minOf(buf.size.toLong(), left).toInt())
             if (n < 0) error("Truncated archive")
             out.write(buf, 0, n)
+            onBytesExtracted(n.toLong())
             left -= n
         }
     }
 
-    private fun skip(input: InputStream, size: Long) {
+    private fun skip(input: InputStream, size: Long, onBytesExtracted: (Long) -> Unit = {}) {
         if (size <= 0) return
-        copy(input, Discard, size)
+        copy(input, Discard, size, onBytesExtracted)
         skipPadding(input, size)
     }
 
