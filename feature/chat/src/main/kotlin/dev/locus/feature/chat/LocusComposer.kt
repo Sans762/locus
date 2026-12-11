@@ -498,6 +498,7 @@ private fun ComposerSheets(
             onSetPlanMode = actions.setPlanMode,
             onMode = { onSheet(ControlSheet.Mode) },
             onBudget = { onSheet(ControlSheet.Budget) },
+            onTools = { onSheet(ControlSheet.Tools) },
             onCompact = actions.onCompact?.let { compact -> { close(); compact() } },
             canCompact = canCompact,
             onDismiss = close,
@@ -524,6 +525,7 @@ private fun MoreSheet(
     onSetPlanMode: (Boolean) -> Unit,
     onMode: () -> Unit,
     onBudget: () -> Unit,
+    onTools: () -> Unit,
     onCompact: (() -> Unit)?,
     canCompact: Boolean,
     onDismiss: () -> Unit,
@@ -557,6 +559,13 @@ private fun MoreSheet(
             }
         }
         CardGroup {
+            SheetRow(
+                LocusIcons.Tool,
+                stringResource(R.string.chat_composer_tools),
+                stringResource(R.string.chat_tools_title),
+                onClick = onTools,
+            )
+            GroupDivider(inset = Insets.iconRow)
             if (onSetTemporary != null) {
                 SwitchRow(
                     title = stringResource(R.string.chat_temporary_title),
