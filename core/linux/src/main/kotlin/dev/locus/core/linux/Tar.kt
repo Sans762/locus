@@ -37,7 +37,7 @@ internal object Tar {
             when (type) {
                 '0', '\u0000', '7' -> {
                     if (target == null) {
-                        skip(input, size)
+                        skip(input, size, onBytesExtracted)
                     } else {
                         target.parentFile?.mkdirs()
                         target.delete()
@@ -49,7 +49,7 @@ internal object Tar {
                 '5' -> {
                     target?.mkdirs()
                     target?.let { runCatching { Os.chmod(it.path, mode and 0x1ff) } }
-                    skip(input, size)
+                    skip(input, size, onBytesExtracted)
                 }
                 '2' -> {
                     target?.let {
@@ -57,13 +57,13 @@ internal object Tar {
                         it.delete()
                         runCatching { Os.symlink(link, it.path) }
                     }
-                    skip(input, size)
+                    skip(input, size, onBytesExtracted)
                 }
                 '1' -> {
                     target?.let { hardLinks += it to link.removePrefix("./") }
-                    skip(input, size)
+                    skip(input, size, onBytesExtracted)
                 }
-                else -> skip(input, size)
+                else -> skip(input, size, onBytesExtracted)
             }
         }
         hardLinks.forEach { (file, linkName) ->
