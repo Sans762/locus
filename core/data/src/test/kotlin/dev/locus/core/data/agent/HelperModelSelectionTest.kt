@@ -7,74 +7,39 @@ import dev.locus.core.testing.TestGraph
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
-/**
- * Which model does helper work (docs/design/cost.md, "The helper model"): "Automatic" by default, the
- * chat's own when the user says so or nothing cheaper is known, and the user's or the project's choice
- * over both. The safety reviewer never gets the automatic pick.
- */
+/** Double's helper calls must use the same local runtime as the main agent, never a saved cloud helper. */
 class HelperModelSelectionTest {
-    private val anthropic = ProviderConfig("a", "Anthropic", ApiFormat.ANTHROPIC_MESSAGES, "https://api.anthropic.com", "claude-opus-5-5")
-    private val openRouter = ProviderConfig("o", "OpenRouter", ApiFormat.OPENAI_CHAT, "https://openrouter.ai/api/v1", "anthropic/claude-sonnet-5.5")
-    private val groq = ProviderConfig("g", "Groq", ApiFormat.OPENAI_CHAT, "https://api.groq.com/openai/v1", "llama-5-70b")
-    private val settings = AppSettings(providers = listOf(anthropic, openRouter, groq), defaultProviderId = "a")
+    private val remote = ProviderConfig("remote", "Hosted provider", ApiFormat.OPENAI_CHAT, "https://api.example.com/v1", "paid-model")
+    private val local = ProviderConfig("local", "On this phone", ApiFormat.ON_DEVICE, "", "gemma-4-e4b", requiresKey = false)
 
     @Test
-    fun `helper side jobs use the local provider even when cloud helper settings exist`() = runTest {
-        val local = ProviderConfig("local", "On this phone", ApiFormat.ON_DEVICE, "", "gemma-4-e4b", requiresKey = false)
-        val g = TestGraph(backgroundScope, settings.copy(providers = settings.providers + local, helperProviderId = "a", helperModel = "claude-opus-5-5"))
-        val helper = g.helper.providerFor(anthropic)
-        assertEquals("local", helper?.id)
-        assertEquals("gemma-4-e4b", helper?.model)
+    fun `helper side jobs use local model even when cloud helper settings exist`() = runTest {
+        val s = AppSettings(
+            providers = listOf(remote, local),
+            defaultProviderId = remote.id,
+            helperProviderId = remote.id,
+            helperModel = remote.model,
+        )
+        val g = TestGraph(backgroundScope, s)
+        val helper = g.helper.providerFor(remote)
+        assertEquals(local.id, helper?.id)
+        assertEquals(local.model, helper?.model)
         assertEquals(ApiFormat.ON_DEVICE, helper?.format)
     }
 
     @Test
-    fun `automatic is the default and picks the cheaper model of the chat's provider`() = runTest {
-        val g = TestGraph(backgroundScope, settings)
-        val helper = g.helper.providerFor(anthropic)!!
-        assertEquals("a", helper.id)
-        assertEquals("claude-haiku-5-5", helper.model)
-        assertEquals("anthropic/claude-haiku-5.5", g.helper.providerFor(openRouter)!!.model)
+    fun `no local provider means no helper request rather than a paid fallback`() = runTest {
+        val g = TestGraph(backgroundScope, AppSettings(providers = listOf(remote), defaultProviderId = remote.id))
+        assertNull(g.helper.providerFor(remote))
     }
 
     @Test
-    fun `an unknown provider, or a chat already on a cheap model, keeps the chat's model`() = runTest {
-        val g = TestGraph(backgroundScope, settings)
-        assertEquals("llama-5-70b", g.helper.providerFor(groq)!!.model)
-        assertEquals("claude-haiku-5-5", g.helper.providerFor(anthropic.copy(model = "claude-haiku-5-5"))!!.model)
-    }
-
-    @Test
-    fun `same as each chat turns it off`() = runTest {
-        val g = TestGraph(backgroundScope, settings)
-        g.settingsRepository.setHelperModel(null, "", automatic = false)
-        assertEquals("claude-opus-5-5", g.helper.providerFor(anthropic)!!.model)
-        g.settingsRepository.setHelperModel(null, "", automatic = true)
-        assertEquals("claude-haiku-5-5", g.helper.providerFor(anthropic)!!.model)
-    }
-
-    @Test
-    fun `the user's own choice wins over automatic`() = runTest {
-        val g = TestGraph(backgroundScope, settings)
-        g.settingsRepository.setHelperModel("o", "google/gemini-3-flash")
-        val helper = g.helper.providerFor(anthropic)!!
-        assertEquals("o", helper.id)
-        assertEquals("google/gemini-3-flash", helper.model)
-        // A provider chosen without a model: that provider's own model.
-        g.settingsRepository.setHelperModel("g", "")
-        assertEquals("llama-5-70b", g.helper.providerFor(anthropic)!!.model)
-        // A removed helper provider falls back to automatic on the chat's provider.
-        g.settingsRepository.setHelperModel("gone", "")
-        assertEquals("claude-haiku-5-5", g.helper.providerFor(anthropic)!!.model)
-    }
-
-    @Test
-    fun `the safety reviewer never gets the automatic pick`() = runTest {
-        val g = TestGraph(backgroundScope, settings)
-        assertEquals("claude-opus-5-5", g.helper.providerFor(anthropic, automatic = false)!!.model)
-        // A model the user chose is used, as before.
-        g.settingsRepository.setHelperModel("a", "claude-sonnet-5-5")
-        assertEquals("claude-sonnet-5-5", g.helper.providerFor(anthropic, automatic = false)!!.model)
+    fun `a local chat uses its local provider for helper work`() = runTest {
+        val g = TestGraph(backgroundScope, AppSettings(providers = listOf(local), defaultProviderId = local.id))
+        val helper = g.helper.providerFor(local)
+        assertEquals(local.id, helper?.id)
+        assertEquals(local.model, helper?.model)
     }
 }
