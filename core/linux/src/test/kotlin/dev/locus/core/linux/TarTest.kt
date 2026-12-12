@@ -52,6 +52,21 @@ class TarTest {
     }
 
     @Test
+    fun `rejects a truncated regular-file payload with EOFException`() {
+        val root = Files.createTempDirectory("locus-tar-truncated-payload").toFile()
+        try {
+            val complete = tar("short.txt", "hello".toByteArray()).readBytes()
+            val truncated = complete.copyOfRange(0, 512 + 2)
+            assertFailsWith<java.io.EOFException> {
+                Tar.extract(truncated.inputStream(), root)
+            }
+            assertEquals("he", File(root, "short.txt").readText())
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
     fun `rejects a partially written next tar header instead of accepting an incomplete rootfs`() {
         val root = Files.createTempDirectory("locus-tar-truncated-header").toFile()
         try {
