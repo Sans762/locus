@@ -40,7 +40,7 @@ jobs:
           gradle-version: "8.13"
 
       - name: Run unit tests
-        run: gradle -p Double :app:testDebugUnitTest --no-daemon
+        run: gradle -p Double :core:agent:test :app:testDebugUnitTest --no-daemon
 
       - name: Assemble debug APK
         run: gradle -p Double :app:assembleDebug --no-daemon
