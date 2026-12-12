@@ -92,9 +92,9 @@ Implemented in this branch:
 - Pure Kotlin `:core-memory` file repository with atomic replacement, delete, export/import and a JVM test.
 
 Not implemented or not device-verified:
-- The new memory module is not yet wired into user-facing screens or app lifecycle.
-- The current agent planner is not yet a reliable autonomous planner; model tool calls still need robust argument parsing, multi-round orchestration and verified receipts in the UI.
+- The memory module is connected to a user-facing screen for manual add/list/delete; selected entries are injected into each model request with a bounded context window. Automatic memory extraction, provenance review, edit-in-place, encrypted export and restore UI are still missing.
+- The current agent is still a limited tool-call executor, not a reliable autonomous planner. It supports bounded multi-round model tool calls for calculator and device time; tool receipts are persisted. Unknown tools fail closed, and built-in outputs use tool-specific verification. Exact-action approval UI, retry/recovery planning, and a general tool suite are still missing.
 - The current memory format is app-private but not independently encrypted; Android file-based encryption is the OS boundary. Backup encryption/passphrase support remains required before external backups are considered private.
-- No on-device Linux runtime is shipped yet.
+- No on-device Linux runtime is shipped yet. Research confirms rootless PRoot can host ARM64 Linux userlands without root, but it is not a VM or kernel isolation: no real root, systemd, namespaces/cgroups or kernel-module support, and syscall tracing slows filesystem-heavy work. A standalone embedded PRoot build and target-device validation are still required.
 - No voice, phone-call-like session, browser automation, general filesystem access or self-training is shipped.
 - No Xiaomi 17T Pro device validation or release APK is currently claimed.
