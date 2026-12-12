@@ -2,6 +2,7 @@ package com.doubleassistant
 
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -55,7 +56,8 @@ class AgentOrchestrator(
     private val audit: AgentAuditSink = AgentAuditSink {},
     private val maxRounds: Int = 5,
     private val maxToolCalls: Int = 4,
-    private val maxToolOutputChars: Int = 4_000
+    private val maxToolOutputChars: Int = 4_000,
+    private val maxRunMillis: Long = 45_000
 ) {
     private val toolsByName = tools.associateBy { it.name }
 
@@ -65,9 +67,18 @@ class AgentOrchestrator(
         require(maxRounds in 1..10)
         require(maxToolCalls in 0..8)
         require(maxToolOutputChars in 128..16_000)
+        require(maxRunMillis in 1_000..120_000)
     }
 
     suspend fun run(userInput: String): AgentRunResult {
+        return try {
+            withTimeout(maxRunMillis) { runBounded(userInput) }
+        } catch (_: kotlinx.coroutines.TimeoutCancellationException) {
+            AgentRunResult.Blocked("งานใช้เวลานานเกินกำหนดและถูกหยุด", 0)
+        }
+    }
+
+    private suspend fun runBounded(userInput: String): AgentRunResult {
         val input = userInput.trim()
         if (input.isEmpty()) return AgentRunResult.Failed("ข้อความว่างเปล่า", 0)
         if (input.length > 12_000) return AgentRunResult.Failed("ข้อความยาวเกินขีดจำกัด", 0)
