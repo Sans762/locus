@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class AgentPolicyTest {
-    private val root = createTempDir(prefix = "double-workspace-")
+    private val root = kotlin.io.path.createTempDirectory("double-workspace-").toFile()
     private val policy = AgentPolicy(root)
 
     @Test
