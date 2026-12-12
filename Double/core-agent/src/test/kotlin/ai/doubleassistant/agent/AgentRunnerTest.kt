@@ -164,4 +164,63 @@ class AgentRunnerTest {
 
         assertEquals(RunStatus.COMPLETED, result.status)
     }
+
+    @Test
+    fun `journal failure stops subsequent actions and reports failure`() = runBlocking {
+        var executions = 0
+        val actions = listOf(
+            PlannedAction("a1", "First", "safe"),
+            PlannedAction("a2", "Second", "safe"),
+        )
+        val runner = AgentRunner(
+            tools = ToolRegistry(listOf(object : AgentTool {
+                override val name = "safe"
+                override val risk = ActionRisk.SAFE
+                override suspend fun execute(arguments: Map<String, Any?>): ToolOutcome {
+                    executions++
+                    return ToolOutcome.Success("ok")
+                }
+            })),
+            approvals = ApprovalGate { true },
+            verifier = OutputVerifier { _, output -> output == "ok" },
+            journal = AgentJournal { error("storage unavailable") },
+        )
+
+        val result = runner.execute(AgentPlan("Journal failure", actions))
+
+        assertEquals(RunStatus.FAILED, result.status)
+        assertEquals(1, executions)
+        assertEquals("Could not save the action receipt", result.reason)
+    }
+
+    @Test
+    fun `duplicate action identifiers are rejected before any tool runs`() = runBlocking {
+        var executions = 0
+        val runner = AgentRunner(
+            tools = ToolRegistry(listOf(object : AgentTool {
+                override val name = "safe"
+                override val risk = ActionRisk.SAFE
+                override suspend fun execute(arguments: Map<String, Any?>): ToolOutcome {
+                    executions++
+                    return ToolOutcome.Success("ok")
+                }
+            })),
+            approvals = ApprovalGate { true },
+            verifier = OutputVerifier { _, _ -> true },
+            journal = NoOpAgentJournal,
+        )
+
+        val result = runner.execute(
+            AgentPlan(
+                "Duplicate ids",
+                listOf(
+                    PlannedAction("same", "First", "safe"),
+                    PlannedAction("same", "Second", "safe"),
+                ),
+            ),
+        )
+
+        assertEquals(RunStatus.FAILED, result.status)
+        assertEquals(0, executions)
+    }
 }
