@@ -33,6 +33,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import ai.doubleassistant.memory.MemoryRecord
 import ai.doubleassistant.memory.MemoryStore
+import ai.doubleassistant.skills.SkillDefinition
+import ai.doubleassistant.skills.SkillRegistry
+import ai.doubleassistant.skills.SkillStep
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -47,7 +50,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val memoryStore = MemoryStore(File(filesDir, "double/memory.properties"))
-        setContent { DoubleApp(memoryStore) }
+        val skillRegistry = SkillRegistry(File(filesDir, "double/skills.properties"))
+        setContent { DoubleApp(memoryStore, skillRegistry) }
     }
 }
 
@@ -59,7 +63,7 @@ private enum class Destination(val label: String, val symbol: String) {
 }
 
 @Composable
-private fun DoubleApp(memoryStore: MemoryStore) {
+private fun DoubleApp(memoryStore: MemoryStore, skillRegistry: SkillRegistry) {
     var destination by remember { mutableStateOf(Destination.ASSISTANT) }
     MaterialTheme {
         Scaffold(
@@ -95,12 +99,7 @@ private fun DoubleApp(memoryStore: MemoryStore) {
                         status = "ยังไม่ติดตั้ง Runtime",
                         next = "ขั้นถัดไปต้องเชื่อม PRoot ARM64 พร้อมตรวจสอบการทำงานจริงบน Android",
                     )
-                    Destination.SKILLS -> StatusScreen(
-                        title = "Skill Engine",
-                        detail = "ทักษะที่ Double เรียนรู้และเรียกใช้ซ้ำได้",
-                        status = "ยังไม่มี Skill ที่เปิดใช้งาน",
-                        next = "ระบบสร้างทักษะจะต้องผ่านการทดสอบและการอนุมัติก่อนนำมาใช้",
-                    )
+                    Destination.SKILLS -> SkillsScreen(skillRegistry)
                 }
             }
         }
@@ -185,6 +184,91 @@ private fun MemoryScreen(store: MemoryStore) {
                                 if (deleted) records.remove(record)
                             }
                         }) { Text("ลบ") }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SkillsScreen(registry: SkillRegistry) {
+    var name by remember { mutableStateOf("") }
+    var description by remember { mutableStateOf("") }
+    var refresh by remember { mutableIntStateOf(0) }
+    val skills = remember(refresh) { registry.all() }
+
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("ทักษะของ Double", color = Color.White, style = MaterialTheme.typography.titleLarge)
+        Text(
+            "บันทึกเป็น Workflow ที่ตรวจสอบได้ ต้องอนุมัติก่อนเปิดใช้ และยังไม่รันคำสั่งจริงจนกว่าจะเชื่อม Tool Engine",
+            color = Muted,
+            style = MaterialTheme.typography.bodySmall,
+        )
+        OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text("ชื่อทักษะ") }, singleLine = true)
+        OutlinedTextField(description, { description = it }, Modifier.fillMaxWidth(), label = { Text("อธิบายสิ่งที่ทักษะทำ") })
+        Button(
+            enabled = name.isNotBlank() && description.isNotBlank(),
+            modifier = Modifier.fillMaxWidth(),
+            onClick = {
+                val safeId = name.lowercase()
+                    .replace(Regex("[^a-z0-9]+"), "_")
+                    .trim('_')
+                    .take(40)
+                    .let { if (it.length < 3) "skill_$it" else it }
+                val result = registry.propose(
+                    SkillDefinition(
+                        id = safeId,
+                        name = name.trim(),
+                        version = (registry.get(safeId)?.version ?: 0) + 1,
+                        description = description.trim(),
+                        steps = listOf(
+                            SkillStep(
+                                id = "review_request",
+                                tool = "user_confirmed",
+                                purpose = "Review and confirm the requested workflow",
+                                requiredArguments = emptySet(),
+                            ),
+                        ),
+                    ),
+                )
+                if (result is ai.doubleassistant.skills.SkillValidation.Valid) {
+                    name = ""
+                    description = ""
+                    refresh++
+                }
+            },
+        ) { Text("สร้างฉบับร่าง") }
+        Text("ทักษะที่บันทึก · ${skills.size}  |  เปิดใช้งาน · ${skills.count { it.enabled && it.approved }}", color = Mint, style = MaterialTheme.typography.labelLarge)
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(skills, key = { it.id }) { skill ->
+                Card(colors = CardDefaults.cardColors(containerColor = Panel)) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(skill.name, color = Color.White, style = MaterialTheme.typography.titleMedium)
+                        Text("ID: ${skill.id} · v${skill.version}", color = Mint, style = MaterialTheme.typography.labelSmall)
+                        Text(skill.description, color = Muted, style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            when {
+                                skill.enabled && skill.approved -> "อนุมัติแล้ว"
+                                skill.approved -> "อนุมัติแล้ว · ปิดใช้งาน"
+                                else -> "รออนุมัติ"
+                            },
+                            color = Mint,
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (!skill.approved) {
+                                Button(onClick = {
+                                    registry.approveAndEnable(skill.id)
+                                    refresh++
+                                }) { Text("อนุมัติและเปิดใช้") }
+                            } else if (skill.enabled) {
+                                TextButton(onClick = {
+                                    registry.disable(skill.id)
+                                    refresh++
+                                }) { Text("ปิดใช้งาน") }
+                            }
+                        }
                     }
                 }
             }
