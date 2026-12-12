@@ -33,6 +33,7 @@ internal val AppLanguages = listOf(
     AppLanguage("pt", "Português (Brasil)"),
     AppLanguage("zh-Hans", "简体中文"),
     AppLanguage("th", "ไทย"),
+    AppLanguage("th", "ไทย"),
 )
 
 /**
