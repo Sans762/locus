@@ -1,4 +1,4 @@
-package dev.double.feature.settings
+package dev.locus.feature.settings
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
@@ -6,16 +6,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import dev.double.core.designsystem.CardGroup
-import dev.double.core.designsystem.GroupDivider
-import dev.double.core.designsystem.ListRow
-import dev.double.core.designsystem.DoubleIcons
-import dev.double.core.designsystem.DoubleSheet
+import dev.locus.core.designsystem.CardGroup
+import dev.locus.core.designsystem.GroupDivider
+import dev.locus.core.designsystem.ListRow
+import dev.locus.core.designsystem.DoubleIcons
+import dev.locus.core.designsystem.DoubleSheet
 import java.util.Locale
 
 /**
  * A language Settings → Language offers (docs/design/localization.md). [tag] is what goes to
- * [dev.double.core.designsystem.AppLocale.set], empty for "Same as phone"; the others are the tags in the
+ * [dev.locus.core.designsystem.AppLocale.set], empty for "Same as phone"; the others are the tags in the
  * generated LocaleConfig, so the choice matches App info → Language on Android 13+.
  */
 internal data class AppLanguage(val tag: String, val name: String, @StringRes val nameRes: Int = 0)
@@ -32,6 +32,7 @@ internal val AppLanguages = listOf(
     // values-pt holds Brazilian Portuguese.
     AppLanguage("pt", "Português (Brasil)"),
     AppLanguage("zh-Hans", "简体中文"),
+    AppLanguage("th", "ไทย"),
     AppLanguage("th", "ไทย"),
     AppLanguage("th", "ไทย"),
 )
