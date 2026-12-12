@@ -23,6 +23,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java.io.File
 import java.io.FileOutputStream
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -180,8 +183,17 @@ private fun importModelFile(context: Context, uri: Uri): Result<Unit> = runCatch
         FileOutputStream(temporary).use { output -> input.copyTo(output) }
     }
     require(temporary.length() >= 1_000_000L) { "ไฟล์โมเดลมีขนาดเล็กผิดปกติ" }
-    if (target.exists()) target.delete()
-    check(temporary.renameTo(target)) { "บันทึกไฟล์โมเดลลงเครื่องไม่สำเร็จ" }
+    try {
+        Files.move(
+            temporary.toPath(),
+            target.toPath(),
+            StandardCopyOption.ATOMIC_MOVE,
+            StandardCopyOption.REPLACE_EXISTING
+        )
+    } catch (_: AtomicMoveNotSupportedException) {
+        // Same-directory replacement fallback for filesystems without atomic rename support.
+        Files.move(temporary.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+    }
 }
 
 private object ChatHistoryStore {
