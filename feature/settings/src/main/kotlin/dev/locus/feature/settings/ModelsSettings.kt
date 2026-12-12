@@ -173,7 +173,7 @@ internal fun ModelsSettings(
                     if (i > 0 || localProviders.isNotEmpty()) GroupDivider(inset = Insets.iconRow)
                     ProviderDraftListRow(row) { editing = Editing.Draft(row.draft.id) }
                 }
-                if (state.providers.isNotEmpty() || state.providerDrafts.isNotEmpty()) GroupDivider(inset = Insets.iconRow)
+                if (localProviders.isNotEmpty() || state.providerDrafts.isNotEmpty()) GroupDivider(inset = Insets.iconRow)
                 AddRow(stringResource(R.string.settings_models_add_provider)) { editing = Editing.PickPreset }
             }
         }
@@ -195,24 +195,6 @@ internal fun ModelsSettings(
                         leading = { IconTile(LocusIcons.Terminal) },
                     )
                 }
-            }
-        }
-
-        if (false) {
-            item { SectionLabel(stringResource(R.string.settings_models_backup_section), SectionPadding) }
-            item {
-                BackupModels(
-                    chain = state.fallbackModels,
-                    providers = localProviders.map { it.config },
-                    onChange = onSetFallbacks,
-                    onAdd = { editing = Editing.AddFallback },
-                )
-            }
-            item {
-                SectionNote(
-                    stringResource(R.string.settings_models_backup_note),
-                    NotePadding,
-                )
             }
         }
 
