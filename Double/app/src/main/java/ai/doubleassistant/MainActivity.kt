@@ -211,16 +211,17 @@ private fun SkillsScreen(registry: SkillRegistry) {
             enabled = name.isNotBlank() && description.isNotBlank(),
             modifier = Modifier.fillMaxWidth(),
             onClick = {
-                val safeId = name.lowercase()
+                val slug = name.lowercase()
                     .replace(Regex("[^a-z0-9]+"), "_")
                     .trim('_')
-                    .take(40)
-                    .let { if (it.length < 3) "skill_$it" else it }
+                    .take(32)
+                    .let { if (it.length < 3) "skill" else it }
+                val safeId = slug + "_" + System.currentTimeMillis().toString().takeLast(8)
                 val result = registry.propose(
                     SkillDefinition(
                         id = safeId,
                         name = name.trim(),
-                        version = (registry.get(safeId)?.version ?: 0) + 1,
+                        version = 1,
                         description = description.trim(),
                         steps = listOf(
                             SkillStep(
