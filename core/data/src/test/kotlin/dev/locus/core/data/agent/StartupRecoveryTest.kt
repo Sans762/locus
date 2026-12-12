@@ -7,6 +7,7 @@ import dev.locus.core.model.Role
 import dev.locus.core.model.SubagentStatus
 import dev.locus.core.model.SubagentTools
 import dev.locus.core.testing.TestGraph
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -41,6 +42,23 @@ class StartupRecoveryTest {
         assertEquals(listOf(waiting.id), runner.states.value.getValue(chat).queued.map { it.id })
         assertNull(runner.states.value["deleted-chat"]?.queued?.takeIf { it.isNotEmpty() })
         assertEquals(listOf(sent.id), g.conversations.history(chat).map { it.id })
+    }
+
+    @Test
+    fun `a new turn waits until startup recovery has finished`() = runTest {
+        val g = TestGraph(backgroundScope)
+        val chat = g.conversations.create(null).id
+        val recovery = CompletableDeferred<Unit>()
+        val runner = g.runner
+        runner.beforeStartupRecovery = { recovery.await() }
+
+        runner.send(chat, "start only after recovery")
+        runCurrent()
+        assertTrue(g.requests.none { it.url.host == "llm.test" }, "the model must not be called during recovery")
+
+        recovery.complete(Unit)
+        runCurrent()
+        assertTrue(g.requests.any { it.url.host == "llm.test" })
     }
 
     @Test
