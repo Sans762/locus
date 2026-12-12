@@ -19,7 +19,7 @@ Double ships in English, Spanish, Portuguese (Brazil), Simplified Chinese, and a
 - `app/src/main/res/resources.properties` says `values` is `en-US`. AGP builds the LocaleConfig Android 13+ shows in App info from the folders (`generateLocaleConfig = true`), and `localeFilters` keeps it, and the APK, to these five. Libraries ship dozens of languages, and Android would otherwise offer a language whose screens are English.
 - Debug builds turn on the pseudo-locales (`isPseudoLocalesEnabled`): English (XA) stretches and accents every resource string, and Arabic (XB) mirrors the layout. Text that stays plain English in en-XA is still hardcoded.
 
-Thai has initial translations for the app shell, home/chat, first-run setup, settings hub, workspace, tasks, memory/skills and shared controls. This is deliberately partial: any key without a Thai override falls back to English. The current `tools/i18n_check.py` validates es, pt and zh-Hans only; Thai must be added to that validator when its module coverage is complete. Do not describe Thai as fully translated until that check and native-language review pass.
+Thai has initial translations for the app shell, home/chat, first-run setup, settings hub, workspace, tasks, memory/skills and shared controls. This is deliberately partial: any key without a Thai override falls back to English. The `tools/i18n_check.py` validator checks every translated Thai key for valid XML, placeholders and escaping while allowing missing Thai keys during this partial phase. Remove Thai from its partial-language allowlist only when every module is translated. Do not describe Thai as fully translated until complete coverage and native-language review pass.
 
 ## The per-app language
 
