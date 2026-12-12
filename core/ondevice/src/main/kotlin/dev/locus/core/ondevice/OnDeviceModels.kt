@@ -163,7 +163,7 @@ class OnDeviceModels @Inject constructor(@param:ApplicationContext private val c
 
     /** Called by [ModelDownloadWorker]; does the actual transfer and verification. */
     internal suspend fun runDownload(id: String, onProgress: suspend (Long, Long) -> Unit): Boolean {
-        val model = model(id) ?: return
+        val model = model(id) ?: return false
         try {
             val part = File(dir, "${model.id}.part")
             fetch(model, part, onProgress)
