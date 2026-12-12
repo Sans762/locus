@@ -3,6 +3,7 @@ package dev.locus.core.linux
 import android.system.Os
 import java.io.File
 import java.io.InputStream
+import java.io.EOFException
 
 /**
  * Minimal ustar/GNU tar extractor: enough for distro rootfs archives. Keeps permissions and
@@ -55,7 +56,7 @@ internal object Tar {
                     target?.let {
                         it.parentFile?.mkdirs()
                         it.delete()
-                        runCatching { Os.symlink(link, it.path) }
+                        runCatching { java.nio.file.Files.createSymbolicLink(it.toPath(), File(link).toPath()) }
                     }
                     skip(input, size, onBytesExtracted)
                 }
@@ -67,11 +68,18 @@ internal object Tar {
             }
         }
         hardLinks.forEach { (file, linkName) ->
-            val source = File(root, linkName)
+            // A hard-link source and destination are archive paths: neither may resolve outside rootfs.
+            // Resolve both after extraction too, because a later archive entry may have added a symlink.
+            val source = File(root, linkName).canonicalFile
+                .takeIf { it == root || it.path.startsWith(root.path + File.separator) }
+                ?: return@forEach
+            val target = file.canonicalFile
+                .takeIf { it == root || it.path.startsWith(root.path + File.separator) }
+                ?: return@forEach
             if (source.isFile) {
-                file.parentFile?.mkdirs()
-                source.inputStream().use { input -> file.outputStream().use { out -> copy(input, out, source.length(), onBytesExtracted) } }
-                runCatching { Os.chmod(file.path, Os.stat(source.path).st_mode and 0x1ff) }
+                target.parentFile?.mkdirs()
+                source.inputStream().use { input -> target.outputStream().use { out -> copy(input, out, source.length(), onBytesExtracted) } }
+                runCatching { Os.chmod(target.path, Os.stat(source.path).st_mode and 0x1ff) }
             }
         }
     }
@@ -91,15 +99,21 @@ internal object Tar {
         var read = 0
         while (read < buf.size) {
             val n = input.read(buf, read, buf.size - read)
-            if (n < 0) return false
+            if (n < 0) {
+                if (read == 0) return false
+                throw EOFException("Truncated tar archive")
+            }
             read += n
         }
         return true
     }
 
     private fun readData(input: InputStream, size: Long): ByteArray {
+        // GNU long-name/link records are metadata, not payload files. A corrupt archive must not
+        // turn their declared size into an unbounded allocation (or an Int overflow) on the phone.
+        if (size > MAX_METADATA_BYTES) throw java.io.IOException("Tar metadata entry is too large")
         val data = ByteArray(size.toInt())
-        readFully(input, data)
+        if (!readFully(input, data)) throw EOFException("Truncated tar entry")
         skipPadding(input, size)
         return data
     }
@@ -128,8 +142,10 @@ internal object Tar {
         override fun write(b: ByteArray, off: Int, len: Int) = Unit
     }
 
+    private const val MAX_METADATA_BYTES = 64L * 1024L
+
     private fun skipPadding(input: InputStream, size: Long) {
         val pad = ((512 - size % 512) % 512).toInt()
-        if (pad > 0) readFully(input, ByteArray(pad))
+        if (pad > 0 && !readFully(input, ByteArray(pad))) throw EOFException("Truncated tar padding")
     }
 }
