@@ -333,7 +333,7 @@ class LinuxSetup(
      * A launch into an already-cancelled scope returns a cancelled Job; it does not throw. Treat that as a
      * failed dispatch, because the coroutine body (and its finally block) will never run.
      */
-    private fun launchOrThrow(block: suspend () -> Unit): Job =
+    private fun launchOrThrow(block: suspend CoroutineScope.() -> Unit): Job =
         scope.launch(block = block).also { job ->
             check(!job.isCancelled) { "Linux setup scope is not active" }
         }
