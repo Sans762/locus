@@ -89,6 +89,7 @@ private fun DoubleScreen(context: Context) {
     val chatStore = remember { LocalChatStore(context) }
 
     var historyLoaded by remember { mutableStateOf(false) }
+    var cancelRequested by remember { mutableStateOf(false) }
     var installed by remember { mutableStateOf(LocalModel.isInstalled(context)) }
     var busy by remember { mutableStateOf(false) }
     var prompt by rememberSaveable { mutableStateOf("") }
@@ -315,6 +316,7 @@ private fun DoubleScreen(context: Context) {
                         messages.add(ChatMessage(text, fromUser = true))
                         val responseIndex = messages.size
                         messages.add(ChatMessage("", fromUser = false))
+                        cancelRequested = false
                         busy = true
 
                         scope.launch {
@@ -331,7 +333,7 @@ private fun DoubleScreen(context: Context) {
                                 } else {
                                     withContext(Dispatchers.IO) { chatStore.appendAssistant(answer.toString()) }
                                 }
-                                status = "ประมวลผลในเครื่อง"
+                                status = if (cancelRequested) "หยุดการสร้างคำตอบแล้ว" else "ประมวลผลในเครื่อง"
                             } catch (error: CancellationException) {
                                 throw error
                             } catch (error: Exception) {
@@ -351,7 +353,25 @@ private fun DoubleScreen(context: Context) {
             }
 
             if (busy && downloadId == null) {
-                Text("กำลังประมวลผลในเครื่อง…", color = Color(0xFF73E0C1), fontSize = 12.sp)
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        if (cancelRequested) "กำลังหยุด…" else "กำลังประมวลผลในเครื่อง…",
+                        color = Color(0xFF73E0C1),
+                        fontSize = 12.sp,
+                    )
+                    OutlinedButton(
+                        enabled = !cancelRequested,
+                        onClick = {
+                            cancelRequested = true
+                            runtime.cancelCurrent()
+                        },
+                    ) {
+                        Text("หยุด")
+                    }
+                }
             }
         }
     }
