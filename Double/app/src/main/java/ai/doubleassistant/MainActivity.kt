@@ -508,8 +508,7 @@ private fun DoubleScreen(context: Context) {
                             onClick = {
                                 scope.launch {
                                     linuxRuntime.stopAndWait()
-                                    linuxBusy = false
-                                    status = "หยุด Linux process แล้ว"
+                                    status = "ส่งคำสั่งหยุด Linux แล้ว"
                                 }
                             },
                         ) { Text("Stop") }
