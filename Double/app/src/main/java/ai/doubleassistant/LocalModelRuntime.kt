@@ -31,6 +31,7 @@ data class LocalModelState(
 
 class LocalModelRuntime(context: Context) {
     private val appContext = context.applicationContext
+    private val preferences = appContext.getSharedPreferences("double_local_model", Context.MODE_PRIVATE)
     private val executor = Executors.newSingleThreadExecutor { task ->
         Thread(task, "Double-OnDevice-LLM")
     }
@@ -54,6 +55,7 @@ class LocalModelRuntime(context: Context) {
                 return@launch
             }
 
+            val previousPath = loadedPath
             mutableState.update { it.copy(loading = true, ready = false, error = null, reply = "") }
             try {
                 if (mutableState.value.busy) {
@@ -93,6 +95,12 @@ class LocalModelRuntime(context: Context) {
                     engine = candidate
                     conversation = nextConversation
                     loadedPath = modelFile.absolutePath
+                    preferences.edit().putString("model_path", modelFile.absolutePath).apply()
+                    previousPath?.takeIf { it != modelFile.absolutePath }?.let { oldPath ->
+                        val modelsRoot = File(appContext.filesDir, "double/models").canonicalFile
+                        val oldFile = File(oldPath).canonicalFile
+                        if (oldFile.toPath().startsWith(modelsRoot.toPath()) && oldFile.isFile) oldFile.delete()
+                    }
                     mutableState.update {
                         it.copy(
                             modelName = modelFile.name,
