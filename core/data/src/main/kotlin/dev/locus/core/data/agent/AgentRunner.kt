@@ -802,8 +802,12 @@ class AgentRunner @Inject constructor(
      * gets its missing results (as after a restart), and one whose last turn never finished offers Continue.
      */
     fun switchBranch(conversationId: String, messageId: String) {
-        // Holds the chat's slot while it moves the transcript, so no run starts on it halfway.
-        holdSlot(conversationId) { showBranch(conversationId, messageId) }
+        // Recover the selected branch before taking the slot; otherwise startup recovery would
+        // mistake this waiting branch switch for an already-recovered chat and skip it.
+        scope.launch {
+            startupRecovery.await()
+            holdSlot(conversationId) { showBranch(conversationId, messageId) }?.await()
+        }
     }
 
     private suspend fun showBranch(conversationId: String, messageId: String) {
@@ -952,8 +956,6 @@ class AgentRunner @Inject constructor(
         if (jobs.containsKey(conversationId)) return null
         val job = scope.async(start = CoroutineStart.LAZY) {
             try {
-                // Branch switching repairs the selected transcript, so it must not race startup recovery.
-                startupRecovery.await()
                 block()
             } finally {
                 jobs.remove(conversationId, coroutineContext[Job]!!)
