@@ -24,6 +24,19 @@ android {
    keepDebugSymbols += setOf("**/libdouble_proot.so", "**/libdouble_loader.so")
   }
  }
+ signingConfigs {
+  create("doubleDebug") {
+   storeFile = rootProject.file("debug.keystore")
+   storePassword = "double-debug"
+   keyAlias = "doubledebug"
+   keyPassword = "double-debug"
+  }
+ }
+ buildTypes {
+  getByName("debug") {
+   signingConfig = signingConfigs.getByName("doubleDebug")
+  }
+ }
  compileOptions {
   sourceCompatibility = JavaVersion.VERSION_17
   targetCompatibility = JavaVersion.VERSION_17
