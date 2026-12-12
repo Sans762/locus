@@ -115,7 +115,6 @@ class AgentOrchestratorTest {
         assertTrue(result is AgentRunResult.Failed)
         assertEquals(false, executed)
     }
-}
 
     @Test
     fun timeoutCancelsSlowModel() = runBlocking {
@@ -142,4 +141,4 @@ class AgentOrchestratorTest {
         assertTrue(result is AgentRunResult.Blocked)
         assertTrue(cancelled)
     }
-
+}
