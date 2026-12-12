@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_title">คลังความรู้</string>
+    <string name="library_tab_memory">ความจำ</string>
+    <string name="library_tab_skills">ทักษะ</string>
+    <string name="library_tab_connectors">เครื่องมือเชื่อมต่อ</string>
+    <string name="library_tab_helpers">ผู้ช่วยย่อย</string>
+    <string name="library_load_failed_title">เปิดคลังความรู้ไม่สำเร็จ</string>
+    <string name="library_memory_empty_title">ยังไม่มีข้อมูลที่จดจำ</string>
+    <string name="library_memory_general_label">ข้อมูลทั่วไป</string>
+    <string name="library_action_add">เพิ่ม</string>
+    <string name="library_action_approve">อนุมัติ</string>
+    <string name="library_action_cancel">ยกเลิก</string>
+    <string name="library_action_dismiss">ปิด</string>
+    <string name="library_action_edit">แก้ไข</string>
+    <string name="library_action_not_now">ไว้ก่อน</string>
+    <string name="library_action_ok">ตกลง</string>
+    <string name="library_action_reject">ปฏิเสธ</string>
+    <string name="library_action_remove">นำออก</string>
+    <string name="library_action_replace">แทนที่</string>
+    <string name="library_action_save">บันทึก</string>
+    <string name="library_action_try_again">ลองอีกครั้ง</string>
+</resources>
