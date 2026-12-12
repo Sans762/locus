@@ -21,14 +21,17 @@ class PersonaTest {
     }
 
     @Test
-    fun `defaults to Locus with no persona files`() {
-        assertEquals("Locus", home.agentName())
+    fun `defaults to Double with no persona files`() {
+        assertEquals("Double", home.agentName())
         val prompt = SystemPrompt.build("", home.snapshot())
-        assertTrue(prompt.startsWith("You are Locus,"))
+        assertTrue(prompt.startsWith("You are Double,"))
         assertFalse("<soul" in prompt)
         assertTrue("Never ask the user to paste a key or token" in prompt)
         assertTrue("Linux is on-demand" in prompt)
         assertTrue("Do not install or repair Linux unless the user explicitly asks" in prompt)
+        assertTrue("Double's inference is local-only" in prompt)
+        assertTrue("Never call or propose a hosted LLM API" in prompt)
+        assertTrue("do not silently fall back to a cloud model" in prompt)
         assertTrue("Research and knowledge growth" in prompt)
         assertTrue("Keep source URLs and access dates in research notes" in prompt)
         assertTrue("memory_save must go through its normal approval/review path" in prompt)
@@ -54,7 +57,7 @@ class PersonaTest {
     fun `name comes only from the identity block, not from a skill called name`() {
         home.draftSkill("name", "A skill whose catalog line looks like a name field.", "x", emptyMap())
         home.approveSkill("name")
-        assertEquals("Locus", SystemPrompt.nameFromSnapshot(home.snapshot()))
+        assertEquals("Double", SystemPrompt.nameFromSnapshot(home.snapshot()))
     }
 
     @Test
