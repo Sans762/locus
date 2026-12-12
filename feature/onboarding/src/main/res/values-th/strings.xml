@@ -65,7 +65,7 @@
     <string name="onboarding_provider_body">เริ่มต้นด้วย Gemma ที่ทำงานบนโทรศัพท์แบบออฟไลน์ ไม่จำเป็นต้องใช้ API key แบบเสียเงิน ผู้ให้บริการ AI ภายนอกเป็นตัวเลือกเสริม</string>
     <string name="onboarding_provider_where_to_run">ให้โมเดลทำงานที่ไหน</string>
     <string name="onboarding_provider_your_models">โมเดลที่มีอยู่</string>
-    <string name="onboarding_provider_device_note">ทำงานทั้งหมดบนโทรศัพท์เครื่องนี้ ไม่ต้องใช้อินเทอร์เน็ตหรือคีย์ ข้อมูลไม่ออกจากเครื่อง โมเดลขนาดเล็กกว่าโมเดลคลาวด์ จึงเหมาะกับงานทั่วไป ดาวน์โหลดต่อได้ระหว่างตั้งค่า</string>
+    <string name="onboarding_provider_device_note">หลังดาวน์โหลดครั้งแรกแล้ว โมเดลจะประมวลผลบนโทรศัพท์ทั้งหมด ไม่ต้องใช้ API key หรือเชื่อมต่อคลาวด์ ข้อมูลไม่ออกจากเครื่อง การดาวน์โหลดครั้งแรกต้องใช้อินเทอร์เน็ตและพื้นที่ประมาณ 2.6 GB โมเดลมีขนาดเล็กกว่าโมเดลคลาวด์ จึงเหมาะกับงานทั่วไป</string>
     <string name="onboarding_provider_device_download">ดาวน์โหลดโมเดล</string>
     <string name="onboarding_provider_device_downloaded">ดาวน์โหลดแล้ว</string>
     <string name="onboarding_provider_device_progress">%1$d / %2$d MB</string>
