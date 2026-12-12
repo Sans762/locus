@@ -19,3 +19,6 @@ captures/
 
 # The benchmark's private held-out tasks (docs/benchmarks/README.md, "Held-out tasks") are never committed.
 /bench/heldout/
+
+# Local-only Double development signing key (CI cache, never commit)
+Double/debug.keystore
