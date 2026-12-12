@@ -17,6 +17,15 @@ Double is being rebuilt as an original, phone-resident AI agent for the Xiaomi 1
 
 Application architecture, UI, agent orchestration, policy, memory model, persistence, and integrations are authored for Double. Third-party projects may be used only as clearly identified dependencies or as technical references where their licenses permit; their applications, branding, screens, or product architecture are not copied wholesale. Each dependency must have a recorded purpose and license review.
 
+## Implemented in source (not yet target-device verified)
+
+- Original Android application module with package ID `ai.doubleassistant`, custom launcher mark, and Thai-first Compose navigation.
+- Agent execution contract: tool allowlist, approval callback, action limits, cancellation propagation, and independent verification before reporting completion.
+- Structured plan contract and coordinator: rejects invalid/empty/oversized plans before executing actions.
+- Local memory store: create, list, search, delete, and file-based export/import; data remains inside app storage unless the user exports it.
+- Versioned skill registry: validates workflow metadata, persists it locally, requires explicit approval before activation, and supports disabling. The current skills screen manages definitions only; it does not execute them.
+- Unit tests for agent safety, plan validation, memory persistence, and skill approval/persistence.
+
 ## Rebuild gates
 
 1. Reproducible clean Android shell and CI.
