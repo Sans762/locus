@@ -843,7 +843,7 @@ class AgentHome(
         val SKILL_NAME = Regex("^(?=.{1,64}$)[a-z0-9]+(-[a-z0-9]+)*$")
         val json = Json { ignoreUnknownKeys = true; prettyPrint = true; encodeDefaults = true }
 
-        const val DEFAULT_NAME = "Locus"
+        const val DEFAULT_NAME = "Double"
 
         /** The most of a project's instructions that goes into a prompt, before the budget. */
         const val PROJECT_INSTRUCTIONS_MAX = 16_000
