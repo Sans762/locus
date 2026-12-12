@@ -61,4 +61,20 @@ class AgentProtocolParserTest {
         }.exceptionOrNull()
         assertTrue(error is IllegalArgumentException)
     }
+    @Test
+    fun rejectsNonStringToolName() {
+        val error = runCatching {
+            parser.parse("""{"version":1,"kind":"tool_call","call_id":"x","tool":{"name":"read_workspace"},"arguments":{}}""")
+        }.exceptionOrNull()
+        assertTrue(error is IllegalArgumentException)
+    }
+
+    @Test
+    fun rejectsNonNumericVersion() {
+        val error = runCatching {
+            parser.parse("""{"version":"1","kind":"tool_call","call_id":"x","tool":"read_workspace","arguments":{}}""")
+        }.exceptionOrNull()
+        assertTrue(error is IllegalArgumentException)
+    }
+
 }
