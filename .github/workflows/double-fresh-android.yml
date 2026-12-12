@@ -152,7 +152,20 @@ jobs:
           find Double/app/src/main/assets/linux -maxdepth 1 -type f -printf "%f %s bytes\\n"
 
       - name: Run unit tests
-        run: gradle -p Double :core:agent:test :core:domain:test :core:memory:test :app:testDebugUnitTest --no-daemon
+        shell: bash
+        run: |
+          for attempt in 1 2 3 4; do
+            if gradle -p Double :core:agent:test :core:domain:test :core:memory:test :app:testDebugUnitTest --no-daemon; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 4 ]; then
+              echo "Gradle tests failed after four attempts"
+              exit 1
+            fi
+            delay=$((attempt * 45))
+            echo "Gradle dependency/build attempt $attempt failed; retrying in $delay seconds"
+            sleep "$delay"
+          done
 
       - name: Assemble debug APK
         run: gradle -p Double :app:assembleDebug --no-daemon
