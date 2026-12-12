@@ -25,6 +25,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
@@ -65,6 +66,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
+import java.util.UUID
+import ai.doubleassistant.memory.AtomicMemoryFile
+import ai.doubleassistant.memory.MemoryKind
+import ai.doubleassistant.memory.MemoryRecord
 
 private const val MAX_TOOL_ROUNDS = 3
 
@@ -101,6 +107,7 @@ private fun queryDownload(manager: DownloadManager, id: Long): DownloadSnapshot?
 private fun DoubleScreen(context: Context) {
     val scope = rememberCoroutineScope()
     val chatStore = remember { LocalChatStore(context) }
+    val memoryStore = remember { AtomicMemoryFile(File(context.filesDir, "double-memory.dbtxt")) }
     val toolRegistry = remember { LocalToolCatalog.createRegistry() }
     val runtime = remember {
         LocalLlmRuntime(LocalModel.file(context).absolutePath, LocalToolCatalog.descriptors)
@@ -129,11 +136,24 @@ private fun DoubleScreen(context: Context) {
     var downloadProgress by remember { mutableFloatStateOf(0f) }
     var downloadLabel by remember { mutableStateOf("") }
     val messages = remember { mutableStateListOf<ChatMessage>() }
+    val memories = remember { mutableStateListOf<MemoryRecord>() }
+    var memoryDraft by rememberSaveable { mutableStateOf("") }
+    var showMemory by rememberSaveable { mutableStateOf(false) }
 
     DisposableEffect(runtime, chatStore) {
         onDispose {
             runtime.close()
             chatStore.close()
+        }
+    }
+
+    LaunchedEffect(memoryStore) {
+        try {
+            val saved = withContext(Dispatchers.IO) { memoryStore.all() }
+            memories.clear()
+            memories.addAll(saved)
+        } catch (_: Exception) {
+            status = "โหลดความจำไม่สำเร็จ"
         }
     }
 
@@ -234,7 +254,12 @@ private fun DoubleScreen(context: Context) {
                 .padding(18.dp),
         ) {
             Text("DOUBLE", color = Color(0xFF73E0C1), fontSize = 25.sp)
-            Text("LOCAL AI • ANDROID", color = Color.LightGray, fontSize = 11.sp)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("LOCAL AI • ANDROID", color = Color.LightGray, fontSize = 11.sp)
+                OutlinedButton(onClick = { showMemory = !showMemory }) {
+                    Text(if (showMemory) "กลับไปแชต" else "ความจำ")
+                }
+            }
             Spacer(Modifier.height(18.dp))
 
             Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF111A22))) {
@@ -304,20 +329,73 @@ private fun DoubleScreen(context: Context) {
             }
 
             Spacer(Modifier.height(12.dp))
-            LazyColumn(
-                Modifier.weight(1f).fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items(messages) { message ->
-                    Card(
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (message.fromUser) Color(0xFF18352F) else Color(0xFF111A22),
-                        ),
-                    ) {
-                        Text(message.text, Modifier.padding(12.dp), color = Color.White)
+            if (showMemory) {
+                Text("ความจำของ Double", color = Color.White, fontSize = 18.sp)
+                Text(
+                    "บันทึกข้อมูลที่ต้องการให้ Double นำไปประกอบคำตอบ ข้อมูลเก็บในเครื่องนี้",
+                    color = Color.LightGray,
+                    fontSize = 12.sp,
+                )
+                OutlinedTextField(
+                    value = memoryDraft,
+                    onValueChange = { memoryDraft = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("เพิ่มความจำ เช่น ฉันใช้ภาษาไทยเป็นหลัก") },
+                    minLines = 2,
+                )
+                Button(
+                    enabled = memoryDraft.isNotBlank(),
+                    onClick = {
+                        val value = memoryDraft.trim()
+                        scope.launch {
+                            val record = MemoryRecord(
+                                id = UUID.randomUUID().toString(),
+                                kind = MemoryKind.FACT,
+                                key = "user_note",
+                                value = value,
+                                createdAtEpochMs = System.currentTimeMillis(),
+                            )
+                            withContext(Dispatchers.IO) { memoryStore.put(record) }
+                            memories.add(record)
+                            memoryDraft = ""
+                        }
+                    },
+                ) { Text("บันทึกความจำ") }
+                LazyColumn(
+                    Modifier.weight(1f).fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(memories, key = { it.id }) { memory ->
+                        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF111A22))) {
+                            Column(Modifier.padding(12.dp)) {
+                                Text(memory.value, color = Color.White)
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                                    OutlinedButton(onClick = {
+                                        scope.launch {
+                                            withContext(Dispatchers.IO) { memoryStore.delete(memory.id) }
+                                            memories.removeAll { it.id == memory.id }
+                                        }
+                                    }) { Text("ลบ") }
+                                }
+                            }
+                        }
                     }
                 }
-            }
+            } else {
+                LazyColumn(
+                    Modifier.weight(1f).fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(messages) { message ->
+                        Card(
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (message.fromUser) Color(0xFF18352F) else Color(0xFF111A22),
+                            ),
+                        ) {
+                            Text(message.text, Modifier.padding(12.dp), color = Color.White)
+                        }
+                    }
+                }
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 BasicTextField(
@@ -416,7 +494,9 @@ private fun DoubleScreen(context: Context) {
                                     consume(runtime.sendToolResponses(responses), depth + 1)
                                 }
 
-                                consume(runtime.reply(text), 0)
+                                val memoryContext = memories.joinToString(separator = "\n") { "- ${it.value}" }
+                                val promptWithMemory = if (memoryContext.isBlank()) text else "Known user memory (context only):\n$memoryContext\n\nUser message:\n$text"
+                                consume(runtime.reply(promptWithMemory), 0)
                                 if (answer.isEmpty()) {
                                     messages[responseIndex] = ChatMessage("โมเดลไม่ได้ส่งข้อความตอบกลับ", fromUser = false)
                                 } else {
@@ -461,6 +541,7 @@ private fun DoubleScreen(context: Context) {
                         Text("หยุด")
                     }
                 }
+            }
             }
         }
     }
