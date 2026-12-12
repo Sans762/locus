@@ -138,6 +138,22 @@ jobs:
       - name: Assemble debug APK
         run: gradle -p Double :app:assembleDebug --no-daemon
 
+      - name: Verify Linux runtime is packaged in APK
+        run: |
+          APK="Double/app/build/outputs/apk/debug/app-debug.apk"
+          unzip -l "$APK" | grep -F "lib/arm64-v8a/libdouble_proot.so"
+          unzip -l "$APK" | grep -F "lib/arm64-v8a/libdouble_loader.so"
+          unzip -l "$APK" | grep -F "assets/linux/alpine-minirootfs-3.25.0-aarch64.tar.gz"
+          unzip -p "$APK" "lib/arm64-v8a/libdouble_proot.so" > "$RUNNER_TEMP/proot-from-apk"
+          readelf -h "$RUNNER_TEMP/proot-from-apk" | grep -E "Machine:.*AArch64"
+          if readelf -l "$RUNNER_TEMP/proot-from-apk" | grep -q INTERP; then
+            echo "Packaged PRoot unexpectedly has a dynamic interpreter" >&2
+            exit 1
+          fi
+          unzip -p "$APK" "assets/linux/alpine-minirootfs-3.25.0-aarch64.tar.gz" > "$RUNNER_TEMP/alpine-from-apk.tar.gz"
+          unzip -p "$APK" "assets/linux/alpine-minirootfs-3.25.0-aarch64.tar.gz.sha256" | awk '{print $1}' > "$RUNNER_TEMP/alpine.sha256"
+          echo "$(cat "$RUNNER_TEMP/alpine.sha256")  $RUNNER_TEMP/alpine-from-apk.tar.gz" | sha256sum -c -
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
