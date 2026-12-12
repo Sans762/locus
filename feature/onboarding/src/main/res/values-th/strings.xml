@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_shared_saving">กำลังบันทึก…</string>
+    <string name="onboarding_shared_loading">กำลังโหลด…</string>
+    <string name="onboarding_shared_cancel">ยกเลิก</string>
+    <string name="onboarding_step_intro">ยินดีต้อนรับ</string>
+    <string name="onboarding_step_privacy">ความเป็นส่วนตัว</string>
+    <string name="onboarding_step_provider">โมเดล AI</string>
+    <string name="onboarding_step_identity">ตัวตนของ Double</string>
+    <string name="onboarding_step_linux">พื้นที่ทำงาน</string>
+    <string name="onboarding_step_ssh">เครื่องที่เชื่อมต่อ</string>
+    <string name="onboarding_step_connectors">เครื่องมือเชื่อมต่อ</string>
+    <string name="onboarding_step_test">ทดสอบระบบ</string>
+    <string name="onboarding_step_done">พร้อมใช้งาน</string>
+    <string name="onboarding_action_get_started">เริ่มต้นใช้งาน</string>
+    <string name="onboarding_action_continue">ดำเนินการต่อ</string>
+    <string name="onboarding_action_finish">เสร็จสิ้น</string>
+    <string name="onboarding_action_start_chatting">เริ่มสนทนา</string>
+    <string name="onboarding_intro_title">ผู้ช่วย AI ของคุณ อยู่บนโทรศัพท์</string>
+    <string name="onboarding_intro_local_title">ทำงานบนเครื่องนี้</string>
+    <string name="onboarding_intro_keys_title">คีย์ของคุณ</string>
+</resources>
