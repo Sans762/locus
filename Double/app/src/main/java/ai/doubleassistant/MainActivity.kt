@@ -33,6 +33,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -116,6 +117,7 @@ private fun DoubleScreen(context: Context) {
     val chatStore = remember { LocalChatStore(context) }
     val memoryStore = remember { AtomicMemoryFile(File(context.filesDir, "double-memory.dbtxt")) }
     val linuxRuntime = remember { LinuxWorkspaceRuntime(context) }
+    val linuxProcessRunning by linuxRuntime.isRunning.collectAsState()
     val toolRegistry = remember(linuxRuntime) { LocalToolCatalog.createRegistry(linuxRuntime) }
     var pendingApproval by remember { mutableStateOf<PendingApproval?>(null) }
     val runtime = remember {
@@ -483,7 +485,7 @@ private fun DoubleScreen(context: Context) {
                     )
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Button(
-                            enabled = !linuxBusy && linuxCommand.isNotBlank(),
+                            enabled = !linuxBusy && !linuxProcessRunning && linuxCommand.isNotBlank(),
                             onClick = {
                                 val command = linuxCommand
                                 scope.launch {
@@ -504,7 +506,7 @@ private fun DoubleScreen(context: Context) {
                             },
                         ) { Text("Run") }
                         OutlinedButton(
-                            enabled = linuxBusy,
+                            enabled = linuxProcessRunning,
                             onClick = {
                                 scope.launch {
                                     linuxRuntime.stopAndWait()
@@ -513,7 +515,7 @@ private fun DoubleScreen(context: Context) {
                             },
                         ) { Text("Stop") }
                         OutlinedButton(
-                            enabled = !linuxBusy,
+                            enabled = !linuxBusy && !linuxProcessRunning,
                             onClick = {
                                 scope.launch {
                                     try {
