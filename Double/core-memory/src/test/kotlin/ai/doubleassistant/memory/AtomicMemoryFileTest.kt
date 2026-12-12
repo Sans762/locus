@@ -71,4 +71,28 @@ class AtomicMemoryFileTest {
 
         assertEquals(setOf("new", "Double"), live.all().map { it.value }.toSet())
     }
+
+    @Test fun encryptedBackupRestoresRecordsAndRejectsWrongPassphrase() {
+        val dir = Files.createTempDirectory("double-memory-encrypted").toFile()
+        val live = AtomicMemoryFile(dir.resolve("live.dbtxt"))
+        val original = MemoryRecord("private", MemoryKind.PROJECT, "project", "ข้อมูลส่วนตัว", 10)
+        live.put(original)
+        val backup = dir.resolve("memory.doublemem")
+        val passphrase = "correct horse battery".toCharArray()
+
+        live.exportEncryptedTo(backup, passphrase)
+        live.clear()
+        live.importEncryptedFrom(backup, passphrase, replace = true)
+
+        assertEquals(listOf(original), live.all())
+
+        live.clear()
+        try {
+            live.importEncryptedFrom(backup, "wrong passphrase here".toCharArray(), replace = true)
+            fail("Wrong passphrase must be rejected")
+        } catch (_: IllegalArgumentException) {
+            // A failed restore must not change the current store.
+        }
+        assertTrue(live.all().isEmpty())
+    }
 }
