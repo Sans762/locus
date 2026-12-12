@@ -9,8 +9,8 @@ import androidx.compose.ui.res.stringResource
 import dev.locus.core.designsystem.CardGroup
 import dev.locus.core.designsystem.GroupDivider
 import dev.locus.core.designsystem.ListRow
-import dev.locus.core.designsystem.DoubleIcons
-import dev.locus.core.designsystem.DoubleSheet
+import dev.locus.core.designsystem.LocusIcons
+import dev.locus.core.designsystem.LocusSheet
 import java.util.Locale
 
 /**
@@ -32,8 +32,6 @@ internal val AppLanguages = listOf(
     // values-pt holds Brazilian Portuguese.
     AppLanguage("pt", "Português (Brasil)"),
     AppLanguage("zh-Hans", "简体中文"),
-    AppLanguage("th", "ไทย"),
-    AppLanguage("th", "ไทย"),
     AppLanguage("th", "ไทย"),
 )
 
@@ -72,7 +70,7 @@ internal fun languageSummaryText(tags: String): String =
 @Composable
 internal fun LanguageSheet(current: String, onPick: (String) -> Unit, onDismiss: () -> Unit) {
     val selected = appLanguageFor(current)
-    DoubleSheet(title = stringResource(R.string.settings_language_title), onDismiss = onDismiss) {
+    LocusSheet(title = stringResource(R.string.settings_language_title), onDismiss = onDismiss) {
         Column {
             CardGroup {
                 AppLanguages.forEachIndexed { i, language ->
@@ -83,7 +81,7 @@ internal fun LanguageSheet(current: String, onPick: (String) -> Unit, onDismiss:
                         onClick = { onPick(language.tag) },
                         trailing = {
                             if (language == selected) {
-                                Icon(DoubleIcons.Check, contentDescription = stringResource(R.string.settings_language_selected), tint = MaterialTheme.colorScheme.primary)
+                                Icon(LocusIcons.Check, contentDescription = stringResource(R.string.settings_language_selected), tint = MaterialTheme.colorScheme.primary)
                             }
                         },
                     )
