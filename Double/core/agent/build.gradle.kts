@@ -3,4 +3,5 @@ kotlin { jvmToolchain(17) }
 dependencies {
     implementation(project(":core:domain"))
     testImplementation(kotlin("test"))
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
 }
