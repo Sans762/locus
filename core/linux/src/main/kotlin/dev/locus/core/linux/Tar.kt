@@ -109,6 +109,9 @@ internal object Tar {
     }
 
     private fun readData(input: InputStream, size: Long): ByteArray {
+        // GNU long-name/link records are metadata, not payload files. A corrupt archive must not
+        // turn their declared size into an unbounded allocation (or an Int overflow) on the phone.
+        if (size > MAX_METADATA_BYTES) throw java.io.IOException("Tar metadata entry is too large")
         val data = ByteArray(size.toInt())
         if (!readFully(input, data)) throw EOFException("Truncated tar entry")
         skipPadding(input, size)
@@ -138,6 +141,8 @@ internal object Tar {
         override fun write(b: Int) = Unit
         override fun write(b: ByteArray, off: Int, len: Int) = Unit
     }
+
+    private const val MAX_METADATA_BYTES = 64L * 1024L
 
     private fun skipPadding(input: InputStream, size: Long) {
         val pad = ((512 - size % 512) % 512).toInt()
