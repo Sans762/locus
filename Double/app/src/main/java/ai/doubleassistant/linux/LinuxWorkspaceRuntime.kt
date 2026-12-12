@@ -1,6 +1,8 @@
 package ai.doubleassistant.linux
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Build
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -80,6 +82,7 @@ class LinuxWorkspaceRuntime(context: Context) {
             }
             previous.deleteRecursively()
             workspace.mkdirs()
+            File(rootfs, "workspace").mkdirs()
         } catch (error: Exception) {
             staging.deleteRecursively()
             throw error
@@ -98,6 +101,7 @@ class LinuxWorkspaceRuntime(context: Context) {
         check(proot.isFile && loader.isFile) { "PRoot runtime is not available" }
         check(activeProcess.get() == null) { "A Linux command is already running" }
         workspace.mkdirs()
+        updateResolverConfig()
         val temporary = File(appContext.cacheDir, "double-proot-tmp")
         temporary.mkdirs()
 
@@ -112,6 +116,7 @@ class LinuxWorkspaceRuntime(context: Context) {
             "-b", "/dev",
             "-b", "/proc",
             "-b", "/sys",
+            "-b", "${workspace.absolutePath}:/workspace",
             "/bin/sh", "-lc", command,
         ).directory(workspace)
             .redirectErrorStream(true)
@@ -157,6 +162,18 @@ class LinuxWorkspaceRuntime(context: Context) {
         }
     }
 
+    @Suppress("MissingPermission")
+    private fun updateResolverConfig() {
+        val connectivity = appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val network = connectivity.activeNetwork ?: return
+        val capabilities = connectivity.getNetworkCapabilities(network) ?: return
+        if (!capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) return
+        val servers = connectivity.getLinkProperties(network)?.dnsServers.orEmpty()
+        if (servers.isEmpty()) return
+        val resolver = File(rootfs, "etc/resolv.conf")
+        if (java.nio.file.Files.isSymbolicLink(resolver.toPath())) resolver.delete()
+        resolver.writeText(servers.joinToString(separator = "\n") { "nameserver ${it.hostAddress}" } + "\n")
+    }
     private fun sha256(file: File): String {
         val digest = MessageDigest.getInstance("SHA-256")
         file.inputStream().buffered().use { input ->
