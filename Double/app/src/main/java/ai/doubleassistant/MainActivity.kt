@@ -756,7 +756,17 @@ private fun DoubleScreen(context: Context) {
                                     val responses = calls.mapIndexed { index, call ->
                                         val receipt = receipts["$responseIndex-$depth-$index"]
                                         val payload = if (receipt?.state == ReceiptState.VERIFIED) {
-                                            mapOf("ok" to true, "result" to receipt.output)
+                                            val linuxExitCode = if (call.name == "linux_shell") {
+                                                receipt.output?.substringBefore('\\n')
+                                                    ?.removePrefix("exit_code=")
+                                                    ?.toIntOrNull()
+                                            } else {
+                                                0
+                                            }
+                                            mapOf(
+                                                "ok" to (linuxExitCode == 0),
+                                                "result" to receipt.output,
+                                            )
                                         } else {
                                             mapOf(
                                                 "ok" to false,
