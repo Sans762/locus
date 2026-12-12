@@ -94,7 +94,6 @@ jobs:
   test-and-build:
     name: Unit tests and debug APK
     needs: build-linux-payload
-    name: Unit tests and debug APK
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
