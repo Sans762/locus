@@ -54,7 +54,7 @@ private fun DoubleApp(model: DoubleModelViewModel = viewModel()) {
         if (modelState.modelInstalled && !modelState.ready && !modelState.loading) model.loadModel()
     }
     LaunchedEffect(modelState.busy, modelState.reply) {
-        if (!modelState.busy && modelState.reply.isNotBlank() && messages.lastOrNull()?.text != modelState.reply) {
+        if (!modelState.busy && modelState.reply.isNotBlank()) {
             messages.add(ChatLine(modelState.reply, false))
             ChatHistoryStore.save(context, messages)
         }
