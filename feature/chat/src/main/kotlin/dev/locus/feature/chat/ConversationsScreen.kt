@@ -522,6 +522,10 @@ private fun HomeList(
             bottom = padding.calculateBottomPadding() + Spacing.lg,
         ),
     ) {
+        // Double's command center: a real home dashboard, not the inherited chat-list landing page.
+        item(key = "double-command-center") {
+            DoubleCommandCenterCard(state, onNewTask = actions.onNewChat, modifier = Modifier.padding(bottom = Spacing.md).entrance(0))
+        }
         // Remote mode keeps a connection to Telegram open (battery), so home says so while it's on.
         remoteModeUntil?.let { until -> item(key = "remote-mode") { RemoteModeStatus(until, Modifier.padding(bottom = Spacing.md)) } }
         featured?.let { row ->
@@ -693,6 +697,68 @@ private fun ActiveChatCard(row: ConversationRow, activeTool: (String) -> String?
 }
 
 private data class Door(val label: String, val icon: ImageVector, val onClick: () -> Unit, val description: String, val attention: Boolean = false)
+
+
+/**
+ * Double's primary landing surface: identity, live workload and a direct task entry point.
+ * Existing chats and tools remain available below; this changes the first-run and returning-user
+ * hierarchy so the app opens as an assistant command center rather than a conversation archive.
+ */
+@Composable
+private fun DoubleCommandCenterCard(
+    state: ConversationsUiState.Ready,
+    onNewTask: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val running = state.rows.count { it.running }
+    val waiting = state.rows.count { it.needsApproval }
+    LocusCard(modifier) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconTile(LocusIcons.Sparkle, size = IconSize.large, tint = MaterialTheme.colorScheme.primary)
+                Column(Modifier.weight(1f).padding(start = Spacing.md)) {
+                    Text("DOUBLE", style = LocusType.label, color = MaterialTheme.colorScheme.primary)
+                    Text("ศูนย์ควบคุมผู้ช่วยส่วนตัว", style = LocusType.cardTitle)
+                    SupportingText(
+                        when {
+                            waiting > 0 -> "มีงานรอการอนุมัติ $waiting รายการ"
+                            running > 0 -> "กำลังทำงาน $running รายการ"
+                            else -> "พร้อมรับเป้าหมายและลงมือทำงาน"
+                        },
+                        style = LocusType.rowSupporting,
+                    )
+                }
+                StatusDot(if (waiting > 0) Tone.Caution else if (running > 0) Tone.Live else Tone.Neutral)
+            }
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                DoubleMetric("ความจำ", state.counts.memories.toString(), Modifier.weight(1f))
+                DoubleMetric("ทักษะ", state.counts.skills.toString(), Modifier.weight(1f))
+                DoubleMetric("งานที่ทำอยู่", running.toString(), Modifier.weight(1f))
+            }
+            Button(onClick = onNewTask, modifier = Modifier.fillMaxWidth()) {
+                Icon(LocusIcons.Sparkle, contentDescription = null)
+                Text("  มอบหมายงานให้ Double")
+            }
+        }
+    }
+}
+
+@Composable
+private fun DoubleMetric(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier
+            .clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
+            .padding(horizontal = Spacing.sm, vertical = Spacing.md),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
+    ) {
+        Text(value, style = LocusType.cardTitle)
+        SupportingText(label, style = LocusType.label, maxLines = 2)
+    }
+}
 
 /**
  * The rest of the app in one quiet row of five doors. Only something that needs the user gets a
