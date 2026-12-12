@@ -25,28 +25,28 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 // Paper and ink neutrals with a single moss accent. Error and the "needs approval" amber are the
 // only other hues, so state colours stay meaningful.
 private val Light = lightColorScheme(
-    primary = Color(0xFF2E6B5E),
+    primary = Color(0xFF3156D8),
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFD5E8E1),
-    onPrimaryContainer = Color(0xFF0E2C25),
-    secondary = Color(0xFF5B6360),
+    primaryContainer = Color(0xFFDCE4FF),
+    onPrimaryContainer = Color(0xFF14265F),
+    secondary = Color(0xFF59627A),
     onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFE4E7E4),
-    onSecondaryContainer = Color(0xFF1B201E),
-    tertiary = Color(0xFF8A5A12),
+    secondaryContainer = Color(0xFFE6EAF5),
+    onSecondaryContainer = Color(0xFF20283B),
+    tertiary = Color(0xFF087E9B),
     onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFF6E3C4),
-    onTertiaryContainer = Color(0xFF2C1A00),
-    background = Color(0xFFF7F6F2),
-    onBackground = Color(0xFF1A1C1B),
-    surface = Color(0xFFF7F6F2),
-    onSurface = Color(0xFF1A1C1B),
-    surfaceVariant = Color(0xFFE6E5E0),
-    onSurfaceVariant = Color(0xFF55595A),
+    tertiaryContainer = Color(0xFFD5F4FA),
+    onTertiaryContainer = Color(0xFF00313D),
+    background = Color(0xFFF5F7FC),
+    onBackground = Color(0xFF171C2B),
+    surface = Color(0xFFF5F7FC),
+    onSurface = Color(0xFF171C2B),
+    surfaceVariant = Color(0xFFE7EAF2),
+    onSurfaceVariant = Color(0xFF525B70),
     surfaceContainerLowest = Color(0xFFFFFFFF),
     surfaceContainerLow = Color(0xFFF1F0EB),
     surfaceContainer = Color(0xFFECEBE6),
-    surfaceContainerHigh = Color(0xFFE6E5E0),
+    surfaceContainerHigh = Color(0xFFE7EAF2),
     surfaceContainerHighest = Color(0xFFE0DFDA),
     outline = Color(0xFF8A8E8C),
     outlineVariant = Color(0xFFD4D4CF),
@@ -57,31 +57,31 @@ private val Light = lightColorScheme(
 )
 
 private val Dark = darkColorScheme(
-    primary = Color(0xFF8CCBBB),
-    onPrimary = Color(0xFF00382E),
-    primaryContainer = Color(0xFF16483E),
-    onPrimaryContainer = Color(0xFFCFE9E0),
-    secondary = Color(0xFFBFC6C2),
-    onSecondary = Color(0xFF2A302D),
-    secondaryContainer = Color(0xFF353B38),
-    onSecondaryContainer = Color(0xFFDDE3DF),
-    tertiary = Color(0xFFE9BE7A),
-    onTertiary = Color(0xFF452B00),
-    tertiaryContainer = Color(0xFF5B3F0B),
-    onTertiaryContainer = Color(0xFFFFDDB0),
-    background = Color(0xFF121413),
-    onBackground = Color(0xFFE3E3DF),
-    surface = Color(0xFF121413),
-    onSurface = Color(0xFFE3E3DF),
-    surfaceVariant = Color(0xFF2C2F2D),
-    onSurfaceVariant = Color(0xFFB4B8B5),
-    surfaceContainerLowest = Color(0xFF0D0F0E),
-    surfaceContainerLow = Color(0xFF1A1C1B),
-    surfaceContainer = Color(0xFF1E201F),
-    surfaceContainerHigh = Color(0xFF282A29),
-    surfaceContainerHighest = Color(0xFF333534),
-    outline = Color(0xFF8D918E),
-    outlineVariant = Color(0xFF3F4341),
+    primary = Color(0xFFAFC2FF),
+    onPrimary = Color(0xFF172B67),
+    primaryContainer = Color(0xFF263D86),
+    onPrimaryContainer = Color(0xFFE0E8FF),
+    secondary = Color(0xFFC5CBE0),
+    onSecondary = Color(0xFF252C45),
+    secondaryContainer = Color(0xFF303853),
+    onSecondaryContainer = Color(0xFFE3E7FA),
+    tertiary = Color(0xFF78D9ED),
+    onTertiary = Color(0xFF00313D),
+    tertiaryContainer = Color(0xFF174B5C),
+    onTertiaryContainer = Color(0xFFC8F5FF),
+    background = Color(0xFF101522),
+    onBackground = Color(0xFFE8ECF8),
+    surface = Color(0xFF101522),
+    onSurface = Color(0xFFE8ECF8),
+    surfaceVariant = Color(0xFF252C40),
+    onSurfaceVariant = Color(0xFFB9C3DE),
+    surfaceContainerLowest = Color(0xFF0B1020),
+    surfaceContainerLow = Color(0xFF171C2B),
+    surfaceContainer = Color(0xFF1B2338),
+    surfaceContainerHigh = Color(0xFF252F49),
+    surfaceContainerHighest = Color(0xFF303B59),
+    outline = Color(0xFF8994B2),
+    outlineVariant = Color(0xFF3A4564),
     error = Color(0xFFF2B8B5),
     onError = Color(0xFF601410),
     errorContainer = Color(0xFF8C1D18),
@@ -201,11 +201,11 @@ internal val LightStatus = StatusColors(
     track = Color(0x1C000000),
     raised = Color(0xFFFFFFFF),
     // A shade deeper than the Files accent's blue, so "info" adds no new hue and reads as text.
-    info = Color(0xFF3466CC),
+    info = Color(0xFF3156D8),
     onLiveContainer = Color(0xFF146B3C),
     onCautionContainer = Color(0xFF8A5000),
     onCriticalContainer = Color(0xFFA8281F),
-    onInfoContainer = Color(0xFF2C5BBF),
+    onInfoContainer = Color(0xFF2949BD),
 )
 
 internal val DarkStatus = StatusColors(
@@ -230,10 +230,10 @@ val LocalIsDark = staticCompositionLocalOf { false }
 
 /** The terminal panel's own palette: always dark, like a terminal, in either theme. */
 object TerminalColors {
-    val background = Color(0xFF15181A)
+    val background = Color(0xFF101522)
     /** A shade deeper in the dark theme, so the panel still reads as a terminal there. */
-    val backgroundDark = Color(0xFF0B0D0C)
-    val prompt = Color(0xFF6FD6A0)
+    val backgroundDark = Color(0xFF090E1B)
+    val prompt = Color(0xFF70DDB4)
     val output = Color(0xFFD7DBD8)
     /** The dark theme's critical, since the panel is dark. */
     val error = DarkStatus.critical
