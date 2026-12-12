@@ -85,6 +85,20 @@ class LinuxSetupTest {
     }
 
     @Test
+    fun `user cancellation before inline execution keeps the cancelled outcome`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val scope = CoroutineScope(SupervisorJob() + dispatcher)
+        val setup = LinuxSetup(FakeLinux(), scope, null)
+
+        setup.install(emptyList())
+        setup.cancel()
+
+        assertFalse(setup.state.value.running)
+        assertTrue(setup.state.value.cancelled)
+        assertNull(setup.state.value.error)
+    }
+
+    @Test
     fun `quick operation recovers if its queued coroutine is cancelled before starting`() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         val scope = CoroutineScope(SupervisorJob() + dispatcher)
