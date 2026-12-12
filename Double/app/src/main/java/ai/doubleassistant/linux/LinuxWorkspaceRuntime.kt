@@ -102,6 +102,7 @@ class LinuxWorkspaceRuntime(context: Context) {
         check(proot.isFile && loader.isFile) { "PRoot runtime is not available" }
         check(activeProcess.get() == null) { "A Linux command is already running" }
         workspace.mkdirs()
+        File(rootfs, "workspace").mkdirs()
         updateResolverConfig()
         val temporary = File(appContext.cacheDir, "double-proot-tmp")
         temporary.mkdirs()
@@ -153,14 +154,19 @@ class LinuxWorkspaceRuntime(context: Context) {
     }
 
     fun stop() {
-        activeProcess.get()?.destroyForcibly()
+        activeProcess.get()?.destroy()
+    }
+
+    suspend fun stopAndWait() = withContext(Dispatchers.IO) {
+        activeProcess.get()?.let { process ->
+            process.destroy()
+            if (!process.waitFor(2, TimeUnit.SECONDS)) process.destroyForcibly()
+            process.waitFor(2, TimeUnit.SECONDS)
+        }
     }
 
     suspend fun removeWorkspace() = withContext(Dispatchers.IO) {
-        activeProcess.get()?.let { process ->
-            process.destroyForcibly()
-            process.waitFor(2, TimeUnit.SECONDS)
-        }
+        stopAndWait()
         if (linuxDirectory.exists()) {
             check(linuxDirectory.deleteRecursively()) { "Could not remove Linux workspace files" }
         }
