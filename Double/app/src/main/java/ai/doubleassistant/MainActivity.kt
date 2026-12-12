@@ -197,6 +197,7 @@ private fun DoubleScreen(context: Context) {
                     status = "นำเข้าความจำไม่สำเร็จ: ${error.message ?: "unknown error"}"
                 } finally {
                     passphrase.fill('\u0000')
+                    backupPassphrase = ""
                 }
             }
         }
