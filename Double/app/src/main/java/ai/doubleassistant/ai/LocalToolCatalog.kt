@@ -106,7 +106,7 @@ object LocalToolCatalog {
             }
             return try {
                 val result = runtime.runCommand(command)
-                ToolOutcome.Success("exit_code=${result.exitCode}\\n${result.output}")
+                ToolOutcome.Success("exit_code=${result.exitCode}\n${result.output}")
             } catch (error: Exception) {
                 ToolOutcome.Failure(error.message ?: "Linux command failed to start")
             }
