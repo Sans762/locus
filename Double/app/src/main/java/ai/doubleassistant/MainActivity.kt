@@ -1,18 +1,43 @@
 package ai.doubleassistant
+
 import android.app.DownloadManager
 import android.content.Context
-import android.os.Environment
 import android.os.Bundle
+import android.os.Environment
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -20,98 +45,276 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ai.doubleassistant.ai.LocalLlmRuntime
 import ai.doubleassistant.ai.LocalModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import java.io.File
+import kotlinx.coroutines.withContext
+
 class MainActivity : ComponentActivity() {
- override fun onCreate(savedInstanceState: Bundle?) {
-  super.onCreate(savedInstanceState)
-  setContent { DoubleScreen(this) }
- }
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent { DoubleScreen(this) }
+    }
 }
+
+private data class ChatMessage(val text: String, val fromUser: Boolean)
+
+private data class DownloadSnapshot(
+    val status: Int,
+    val downloaded: Long,
+    val total: Long,
+    val reason: Int,
+)
+
+private fun queryDownload(manager: DownloadManager, id: Long): DownloadSnapshot? {
+    val cursor = manager.query(DownloadManager.Query().setFilterById(id)) ?: return null
+    return cursor.use {
+        if (!it.moveToFirst()) return@use null
+        DownloadSnapshot(
+            status = it.getInt(it.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)),
+            downloaded = it.getLong(it.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR)),
+            total = it.getLong(it.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)),
+            reason = it.getInt(it.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON)),
+        )
+    }
+}
+
 @Composable
 private fun DoubleScreen(context: Context) {
- val scope = rememberCoroutineScope()
- val runtime = remember { LocalLlmRuntime(LocalModel.file(context).absolutePath) }
- var installed by remember { mutableStateOf(LocalModel.isInstalled(context)) }
- var busy by remember { mutableStateOf(false) }
- var prompt by remember { mutableStateOf("") }
- var status by remember { mutableStateOf(if (installed) "พบโมเดลในเครื่อง" else "ยังไม่ได้ติดตั้งโมเดล") }
- var downloadId by remember { mutableStateOf<Long?>(null) }
- val messages = remember { mutableStateListOf<Pair<String, Boolean>>() }
- DisposableEffect(Unit) { onDispose { runtime.close() } }
- LaunchedEffect(downloadId) {
-  val id = downloadId ?: return@LaunchedEffect
-  val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-  while (true) {
-   val cursor = manager.query(DownloadManager.Query().setFilterById(id))
-   val done = cursor?.use {
-    if (!it.moveToFirst()) false else {
-     when (it.getInt(it.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))) {
-      DownloadManager.STATUS_SUCCESSFUL -> { installed = LocalModel.isInstalled(context); status = if (installed) "ดาวน์โหลดเสร็จ" else "ไฟล์โมเดลไม่สมบูรณ์"; busy = false; true }
-      DownloadManager.STATUS_FAILED -> { status = "ดาวน์โหลดไม่สำเร็จ"; busy = false; true }
-      else -> false
-     }
+    val scope = rememberCoroutineScope()
+    val runtime = remember { LocalLlmRuntime(LocalModel.file(context).absolutePath) }
+
+    var installed by remember { mutableStateOf(LocalModel.isInstalled(context)) }
+    var busy by remember { mutableStateOf(false) }
+    var prompt by rememberSaveable { mutableStateOf("") }
+    var status by remember {
+        mutableStateOf(if (installed) "ตรวจสอบโมเดลแล้ว" else "ยังไม่ได้ติดตั้งโมเดล")
     }
-   } ?: false
-   if (done) break
-   kotlinx.coroutines.delay(1200)
-  }
- }
- MaterialTheme(colorScheme = darkColorScheme(primary = Color(0xFF73E0C1), background = Color(0xFF080D12), surface = Color(0xFF111A22))) {
-  Column(Modifier.fillMaxSize().background(Color(0xFF080D12)).padding(18.dp)) {
-   Text("DOUBLE", color = Color(0xFF73E0C1), fontSize = 25.sp)
-   Text("LOCAL AI • ANDROID", color = Color.LightGray, fontSize = 11.sp)
-   Spacer(Modifier.height(18.dp))
-   Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF111A22))) {
-    Column(Modifier.padding(14.dp)) {
-     Text("สมอง AI บนอุปกรณ์", color = Color.White)
-     Text("Gemma 4 E2B • CPU • ไม่ส่งข้อความขึ้นคลาวด์", color = Color.LightGray, fontSize = 12.sp)
-     Spacer(Modifier.height(8.dp))
-     Text(status, color = Color(0xFF73E0C1), fontSize = 12.sp)
-     if (!installed) Button(enabled = !busy, onClick = {
-      val req = DownloadManager.Request(android.net.Uri.parse(LocalModel.MODEL_URL))
-       .setTitle("Double AI model").setDescription("ดาวน์โหลดโมเดลสำหรับประมวลผลในเครื่อง")
-       .setAllowedOverMetered(false).setAllowedOverRoaming(false)
-       .setDestinationInExternalFilesDir(context, Environment.DIRECTORY_DOWNLOADS, LocalModel.FILE_NAME)
-      downloadId = (context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(req)
-      busy = true; status = "กำลังดาวน์โหลดผ่าน Wi-Fi เท่านั้น"
-     }) { Text("ดาวน์โหลดโมเดล (ประมาณ 2.6 GB)") }
+    var downloadId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var downloadProgress by remember { mutableFloatStateOf(0f) }
+    var downloadLabel by remember { mutableStateOf("") }
+    val messages = remember { mutableStateListOf<ChatMessage>() }
+
+    DisposableEffect(runtime) {
+        onDispose { runtime.close() }
     }
-   }
-   Spacer(Modifier.height(12.dp))
-   LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    itemsIndexed(messages) { _, item ->
-     Card(colors = CardDefaults.cardColors(containerColor = if (item.second) Color(0xFF18352F) else Color(0xFF111A22))) {
-      Text(item.first, Modifier.padding(12.dp), color = Color.White)
-     }
+
+    LaunchedEffect(downloadId) {
+        val id = downloadId ?: return@LaunchedEffect
+        val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+        busy = true
+
+        while (isActive) {
+            val snapshot = withContext(Dispatchers.IO) { queryDownload(manager, id) }
+            if (snapshot == null) {
+                status = "ไม่พบงานดาวน์โหลด"
+                busy = false
+                downloadId = null
+                break
+            }
+
+            when (snapshot.status) {
+                DownloadManager.STATUS_SUCCESSFUL -> {
+                    status = "กำลังตรวจสอบไฟล์โมเดล…"
+                    val valid = LocalModel.verify(context)
+                    installed = valid
+                    status = if (valid) {
+                        "ตรวจสอบ SHA-256 ผ่าน พร้อมใช้งาน"
+                    } else {
+                        "ไฟล์ไม่สมบูรณ์หรือ SHA-256 ไม่ตรง ลบไฟล์ที่เสียแล้ว"
+                    }
+                    busy = false
+                    downloadProgress = if (valid) 1f else 0f
+                    downloadId = null
+                    break
+                }
+
+                DownloadManager.STATUS_FAILED -> {
+                    status = "ดาวน์โหลดล้มเหลว (รหัส ${snapshot.reason})"
+                    busy = false
+                    downloadId = null
+                    break
+                }
+
+                else -> {
+                    if (snapshot.total > 0L) {
+                        downloadProgress = (snapshot.downloaded.toFloat() / snapshot.total).coerceIn(0f, 1f)
+                        downloadLabel = "${formatBytes(snapshot.downloaded)} / ${formatBytes(snapshot.total)}"
+                    } else {
+                        downloadLabel = "${formatBytes(snapshot.downloaded)}"
+                    }
+                    status = when (snapshot.status) {
+                        DownloadManager.STATUS_PAUSED -> "หยุดดาวน์โหลดชั่วคราว"
+                        DownloadManager.STATUS_PENDING -> "รอเริ่มดาวน์โหลด"
+                        else -> "กำลังดาวน์โหลดผ่าน Wi-Fi"
+                    }
+                    delay(900)
+                }
+            }
+        }
     }
-   }
-   Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-    BasicTextField(prompt, { prompt = it }, Modifier.weight(1f).background(Color(0xFF18232D), RoundedCornerShape(12.dp)).padding(14.dp),
-     textStyle = TextStyle(color = Color.White), decorationBox = { inner ->
-      if (prompt.isEmpty()) Text("พิมพ์ข้อความถึง Double…", color = Color.Gray)
-      inner()
-     })
-    Button(enabled = !busy && installed && prompt.isNotBlank(), onClick = {
-     val text = prompt.trim(); prompt = ""; messages.add(text to true); busy = true
-     scope.launch {
-      try {
-       runtime.initialize()
-       val answer = StringBuilder()
-       runtime.reply(text).collect { token ->
-        answer.append(token)
-        if (messages.lastOrNull()?.second == false) messages.removeAt(messages.lastIndex)
-        messages.add(answer.toString() to false)
-       }
-       status = "ประมวลผลในเครื่อง"
-      } catch (e: Exception) {
-       messages.add(("ผิดพลาด: " + (e.message ?: "ไม่ทราบสาเหตุ")) to false)
-       status = "โหลดโมเดลไม่สำเร็จ"
-      } finally { busy = false }
-     }
-    }) { Text("ส่ง") }
-   }
-   if (busy) Text("กำลังทำงาน…", color = Color(0xFF73E0C1), fontSize = 12.sp)
-  }
- }
+
+    MaterialTheme(
+        colorScheme = darkColorScheme(
+            primary = Color(0xFF73E0C1),
+            background = Color(0xFF080D12),
+            surface = Color(0xFF111A22),
+        ),
+    ) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .background(Color(0xFF080D12))
+                .padding(18.dp),
+        ) {
+            Text("DOUBLE", color = Color(0xFF73E0C1), fontSize = 25.sp)
+            Text("LOCAL AI • ANDROID", color = Color.LightGray, fontSize = 11.sp)
+            Spacer(Modifier.height(18.dp))
+
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF111A22))) {
+                Column(Modifier.padding(14.dp)) {
+                    Text("สมอง AI บนอุปกรณ์", color = Color.White)
+                    Text(
+                        "Gemma 4 E2B • CPU • ประมวลผลในเครื่อง",
+                        color = Color.LightGray,
+                        fontSize = 12.sp,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(status, color = Color(0xFF73E0C1), fontSize = 12.sp)
+
+                    if (downloadId != null) {
+                        Spacer(Modifier.height(10.dp))
+                        LinearProgressIndicator(
+                            progress = { downloadProgress },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Text(downloadLabel, color = Color.LightGray, fontSize = 11.sp)
+                        OutlinedButton(
+                            enabled = busy,
+                            onClick = {
+                                val id = downloadId ?: return@OutlinedButton
+                                (context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).remove(id)
+                                downloadId = null
+                                busy = false
+                                downloadProgress = 0f
+                                status = "ยกเลิกการดาวน์โหลดแล้ว"
+                            },
+                        ) {
+                            Text("ยกเลิกดาวน์โหลด")
+                        }
+                    } else if (!installed) {
+                        Button(
+                            enabled = !busy,
+                            onClick = {
+                                LocalModel.file(context).delete()
+                                val request = DownloadManager.Request(android.net.Uri.parse(LocalModel.MODEL_URL))
+                                    .setTitle("Double AI model")
+                                    .setDescription("ดาวน์โหลดโมเดลสำหรับประมวลผลในเครื่อง")
+                                    .setAllowedOverMetered(false)
+                                    .setAllowedOverRoaming(false)
+                                    .setNotificationVisibility(
+                                        DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED,
+                                    )
+                                    .setDestinationInExternalFilesDir(
+                                        context,
+                                        Environment.DIRECTORY_DOWNLOADS,
+                                        LocalModel.FILE_NAME,
+                                    )
+                                downloadId = (
+                                    context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+                                ).enqueue(request)
+                                status = "กำลังเตรียมดาวน์โหลดโมเดลประมาณ 2.6 GB"
+                            },
+                        ) {
+                            Text("ดาวน์โหลดโมเดล (ประมาณ 2.6 GB)")
+                        }
+                    } else {
+                        Text("ไฟล์โมเดลผ่านการตรวจสอบขนาดและ SHA-256 แล้ว", color = Color.LightGray, fontSize = 11.sp)
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+            LazyColumn(
+                Modifier.weight(1f).fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(messages) { message ->
+                    Card(
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (message.fromUser) Color(0xFF18352F) else Color(0xFF111A22),
+                        ),
+                    ) {
+                        Text(message.text, Modifier.padding(12.dp), color = Color.White)
+                    }
+                }
+            }
+
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                BasicTextField(
+                    value = prompt,
+                    onValueChange = { prompt = it },
+                    modifier = Modifier
+                        .weight(1f)
+                        .background(Color(0xFF18232D), RoundedCornerShape(12.dp))
+                        .padding(14.dp),
+                    textStyle = TextStyle(color = Color.White),
+                    decorationBox = { inner ->
+                        if (prompt.isEmpty()) Text("พิมพ์ข้อความถึง Double…", color = Color.Gray)
+                        inner()
+                    },
+                )
+                Button(
+                    enabled = !busy && installed && prompt.isNotBlank(),
+                    onClick = {
+                        val text = prompt.trim()
+                        prompt = ""
+                        messages.add(ChatMessage(text, fromUser = true))
+                        val responseIndex = messages.size
+                        messages.add(ChatMessage("", fromUser = false))
+                        busy = true
+
+                        scope.launch {
+                            try {
+                                runtime.initialize()
+                                val answer = StringBuilder()
+                                runtime.reply(text).collect { chunk ->
+                                    answer.append(chunk)
+                                    messages[responseIndex] = ChatMessage(answer.toString(), fromUser = false)
+                                }
+                                if (answer.isEmpty()) {
+                                    messages[responseIndex] = ChatMessage("โมเดลไม่ได้ส่งข้อความตอบกลับ", fromUser = false)
+                                }
+                                status = "ประมวลผลในเครื่อง"
+                            } catch (error: CancellationException) {
+                                throw error
+                            } catch (error: Exception) {
+                                messages[responseIndex] = ChatMessage(
+                                    "ผิดพลาด: ${error.message ?: "ไม่ทราบสาเหตุ"}",
+                                    fromUser = false,
+                                )
+                                status = "ประมวลผลไม่สำเร็จ"
+                            } finally {
+                                busy = false
+                            }
+                        }
+                    },
+                ) {
+                    Text("ส่ง")
+                }
+            }
+
+            if (busy && downloadId == null) {
+                Text("กำลังประมวลผลในเครื่อง…", color = Color(0xFF73E0C1), fontSize = 12.sp)
+            }
+        }
+    }
+}
+
+private fun formatBytes(value: Long): String {
+    val mib = value / (1024.0 * 1024.0)
+    return if (mib >= 1024.0) String.format("%.2f GB", mib / 1024.0)
+    else String.format("%.0f MB", mib)
 }
