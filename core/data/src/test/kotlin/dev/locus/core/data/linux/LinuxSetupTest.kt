@@ -6,7 +6,10 @@ import dev.locus.core.linux.EngineText
 import dev.locus.core.linux.LinuxStatus
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -67,6 +70,28 @@ class LinuxSetupTest {
 
     private fun TestScope.setup(linux: FakeLinux, background: LinuxSetup.Background? = null) =
         LinuxSetup(linux, backgroundScope as CoroutineScope, background)
+
+    @Test
+    fun `a cancelled application scope resets install dispatch state`() = runTest {
+        val cancelledScope = CoroutineScope(SupervisorJob().apply { cancel() } + StandardTestDispatcher(testScheduler))
+        val setup = LinuxSetup(FakeLinux(), cancelledScope, null)
+
+        setup.install(emptyList())
+
+        assertFalse(setup.state.value.running)
+        assertEquals(EngineText.Plain("Linux setup scope is not active"), setup.state.value.error)
+    }
+
+    @Test
+    fun `a cancelled application scope resets quick operation dispatch state`() = runTest {
+        val cancelledScope = CoroutineScope(SupervisorJob().apply { cancel() } + StandardTestDispatcher(testScheduler))
+        val setup = LinuxSetup(FakeLinux(), cancelledScope, null)
+
+        setup.repair()
+
+        assertFalse(setup.state.value.running)
+        assertEquals(EngineText.Plain("Linux setup scope is not active"), setup.state.value.error)
+    }
 
     @Test
     fun `install adds Linux then each package, and ends ready`() = runTest {
