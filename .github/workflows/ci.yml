@@ -9,7 +9,7 @@ name: CI
 # choice, docs/design/ci.md.
 on:
   push:
-    branches: [main, 'double/**']
+    branches: [main]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   schedule:
