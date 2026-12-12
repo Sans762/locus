@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="common_cancel">ยกเลิก</string>
+    <string name="common_close">ปิด</string>
+    <string name="common_done">เสร็จสิ้น</string>
+    <string name="common_save">บันทึก</string>
+    <string name="common_delete">ลบ</string>
+    <string name="common_edit">แก้ไข</string>
+    <string name="common_search">ค้นหา</string>
+    <string name="common_settings">การตั้งค่า</string>
+    <string name="common_back">ย้อนกลับ</string>
+    <string name="common_next">ถัดไป</string>
+    <string name="common_loading">กำลังโหลด…</string>
+    <string name="common_retry">ลองอีกครั้ง</string>
+    <string name="common_allow">อนุญาต</string>
+    <string name="common_deny">ปฏิเสธ</string>
+    <string name="common_approve">อนุมัติ</string>
+    <string name="common_ask">ถามก่อน</string>
+    <string name="common_stop">หยุด</string>
+    <string name="common_copy">คัดลอก</string>
+    <string name="common_share">แชร์</string>
+    <string name="common_open">เปิด</string>
+    <string name="common_files">ไฟล์</string>
+    <string name="common_memory">ความจำ</string>
+    <string name="common_skills">ทักษะ</string>
+    <string name="common_terminal">เทอร์มินัล</string>
+    <string name="common_browser">เบราว์เซอร์</string>
+</resources>
