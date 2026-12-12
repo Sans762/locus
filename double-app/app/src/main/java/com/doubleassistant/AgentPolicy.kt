@@ -36,9 +36,8 @@ class AgentPolicy(workspaceDirectory: File) {
             AgentCapability.WRITE_WORKSPACE ->
                 if (isInsideWorkspace(action.resource)) PolicyDecision.REQUIRE_USER_APPROVAL else PolicyDecision.DENY
 
-            AgentCapability.EXECUTE_SHELL ->
-                if (isForbiddenCommand(action.resource)) PolicyDecision.DENY
-                else PolicyDecision.REQUIRE_USER_APPROVAL
+            // No shell executor exists in this milestone. A deny-list is not a sandbox.
+            AgentCapability.EXECUTE_SHELL -> PolicyDecision.DENY
 
             AgentCapability.BROWSE_WEB,
             AgentCapability.CONTROL_APP -> PolicyDecision.REQUIRE_USER_APPROVAL
@@ -52,15 +51,4 @@ class AgentPolicy(workspaceDirectory: File) {
         return candidate.path == workspace.path || candidate.path.startsWith(root)
     }
 
-    private fun isForbiddenCommand(command: String): Boolean {
-        val normalized = command.lowercase()
-        val forbiddenPatterns = listOf(
-            Regex("""(^|[;&|]\s*)(sudo|su)\b"""),
-            Regex("""\brm\s+(-[^\s]*r[^\s]*\s+)?(/|~)(\s|$)"""),
-            Regex("""\b(mkfs|dd|shutdown|reboot|wipefs|fastboot)\b"""),
-            Regex("""\b(factory\s+reset|pm\s+clear)\b"""),
-            Regex(""">\s*/dev/""")
-        )
-        return forbiddenPatterns.any { it.containsMatchIn(normalized) }
-    }
 }
