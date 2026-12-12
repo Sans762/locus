@@ -55,7 +55,7 @@ internal object Tar {
                     target?.let {
                         it.parentFile?.mkdirs()
                         it.delete()
-                        runCatching { Os.symlink(link, it.path) }
+                        runCatching { java.nio.file.Files.createSymbolicLink(it.toPath(), File(link).toPath()) }
                     }
                     skip(input, size, onBytesExtracted)
                 }
