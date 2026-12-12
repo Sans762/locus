@@ -93,7 +93,7 @@ fun homeTools(
     connectorHttp: HttpClient? = null,
 ): List<Tool> = listOf(
     MemorySave(home, memoryWrites), MemoryRead(home), MemorySearch(home), MemoryForget(home, memoryWrites),
-    SkillUse(home), SkillReadFile(home), SkillCreate(home),
+    SkillUse(home), SkillReadFile(home), SkillCreate(home), SkillRecordOutcome(home), SkillLearningReport(home),
     ConnectorCall(home, http, secrets, scripts, origins, connectorHttp), ConnectorCreate(home, secrets),
 )
 
@@ -481,6 +481,54 @@ private class SkillCreate(private val home: AgentHome) : Tool {
     }
 }
 
+private class SkillRecordOutcome(private val home: AgentHome) : Tool {
+    override val risk = ToolRisk.WRITE
+    override val defaultPolicy = ToolPolicy.ALLOW
+    override val spec = ToolSpec(
+        "skill_record_outcome",
+        "Record evidence after a real task that used a reusable skill or workflow. Use VERIFIED_SUCCESS only after an observable check passed; use FAILURE when it failed and PARTIAL when incomplete. Include the exact test/build/check result in verification. This records evidence only: it does not change, approve or promote any skill.",
+        ObjectSchema()
+            .string("task", "Short description of the task, 1–500 characters.")
+            .string("outcome", "VERIFIED_SUCCESS, FAILURE, or PARTIAL.")
+            .string("verification", "Concrete observed evidence: command and result, test count, output, or specific failure. Required.")
+            .string("skill", "Optional existing skill name in lowercase-with-hyphens.")
+            .string("artifact", "Optional path or reference to the produced artifact.")
+            .build(),
+    )
+
+    override fun describe(args: JsonObject) = "Record skill evidence (${args.str("outcome")})"
+
+    override suspend fun execute(args: JsonObject): ToolResult {
+        val outcome = runCatching { SkillOutcome.valueOf(args.str("outcome").orEmpty().uppercase()) }
+            .getOrElse { throw ToolException("Outcome must be VERIFIED_SUCCESS, FAILURE, or PARTIAL.") }
+        val entry = try {
+            home.skillLearning.record(
+                task = args.str("task").orEmpty(),
+                outcome = outcome,
+                verification = args.str("verification").orEmpty(),
+                skill = args.str("skill")?.takeIf { it.isNotBlank() },
+                artifact = args.str("artifact")?.takeIf { it.isNotBlank() },
+            )
+        } catch (e: IllegalArgumentException) {
+            throw ToolException(e.message.orEmpty())
+        }
+        return ToolResult("Recorded ${entry.outcome} evidence at ${entry.recordedAt}. This is evidence only; no skill was changed or promoted.")
+    }
+}
+
+private class SkillLearningReport(private val home: AgentHome) : Tool {
+    override val risk = ToolRisk.READ
+    override val spec = ToolSpec(
+        "skill_learning_report",
+        "Review recorded outcomes from real skill use. Use before proposing an improvement to an existing skill; distinguish repeated verified successes from failures and partial results. Evidence is advisory, not proof of general competence.",
+        ObjectSchema().string("skill", "Optional skill name to filter the report.").build(),
+    )
+
+    override fun describe(args: JsonObject) = "Review skill learning evidence"
+
+    override suspend fun execute(args: JsonObject): ToolResult =
+        ToolResult(home.skillLearning.report(args.str("skill")?.takeIf { it.isNotBlank() }))
+}
 // ---- Connectors ---------------------------------------------------------------------------------
 
 private class ConnectorCall(

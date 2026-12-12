@@ -25,6 +25,11 @@ class CapabilityChecksTest {
     }
 
     @Test
+    fun `a tool-capable local model can run helpers without a cloud provider`() {
+        assertEquals(null, helperCapabilityProblem(ModelCapabilities(tools = Support.YES)))
+        assertTrue(helperCapabilityProblem(ModelCapabilities(tools = Support.NO))!!.contains("chat-only"))
+    }
+    @Test
     fun `the progress line names skipped backups and what wasn't confirmed`() {
         assertEquals("a (A) couldn't answer, switching to b (B)…", fallbackProgress(AgentEvent.FellBack("a (A)", "b (B)", "quota")))
         assertEquals(

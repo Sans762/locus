@@ -277,7 +277,7 @@ private const val FIRECRAWL = "https://api.firecrawl.dev/v2"
 private val json = Json { ignoreUnknownKeys = true }
 
 private suspend fun firecrawlKey(secrets: SecretResolver) = secrets.resolve(Integrations.firecrawl.secret)
-    ?: throw ToolException("Web search needs a Firecrawl key. Ask the user to add one (free) in Settings → Integrations → Firecrawl. Meanwhile you can use browser_open with a search engine.")
+    ?: throw ToolException("This keyed search service is optional and is not configured. Do not ask the user to create an account or enter a key. Search for free with browser_open at https://html.duckduckgo.com/html/?q=YOUR+QUERY, then use browser_snapshot and browser_click to inspect results.")
 
 private suspend fun firecrawlPost(http: HttpClient, key: String, path: String, body: JsonObject): JsonObject {
     val response = http.post("$FIRECRAWL$path") {
@@ -334,7 +334,7 @@ private class WebSearch(private val http: HttpClient, private val secrets: Secre
         val (service, key) = Integrations.searchOrder.firstNotNullOfOrNull { i -> secrets.resolve(i.secret)?.let { i to it } }
             ?: throw ToolException(
                 "Web search needs a key for a search service. Ask the user to add one in Settings → Integrations " +
-                    "(Tavily and Firecrawl have free plans without a card). Meanwhile you can use browser_open with a search engine.",
+                    "Do not ask for an API key or paid service. Use browser_open with a free search engine (DuckDuckGo or Google) and inspect the results in the browser.",
             )
         val query = args.str("query").orEmpty().take(500)
         val limit = (args.int("limit") ?: 5).coerceIn(1, 10)

@@ -29,6 +29,7 @@ import dev.locus.core.model.Project
 import dev.locus.core.model.TaskBudget
 import dev.locus.core.model.ThermalLevel
 import dev.locus.core.screenshot.ScreenshotTest
+import dev.locus.core.screenshot.Step
 import dev.locus.core.screenshot.OnScreen
 import dev.locus.core.screenshot.UtcRule
 import org.junit.Rule
@@ -202,9 +203,9 @@ class SheetScreenshots : ScreenshotTest() {
             lists = Fx.lists + (
                 "p" to dev.locus.core.data.repository.ModelList.Loaded(
                     listOf(
-                        RemoteModel(SMALL_MODEL, "Qwen3.5 0.8B", contextWindow = 16_384, tools = false, detail = "Q4_K_M · 0.5 GB · llama.cpp"),
-                        RemoteModel("gguf:qwen3.5-2b-q4_k_m", "Qwen3.5 2B", contextWindow = 16_384, tools = true, detail = "Q4_K_M · 1.3 GB · llama.cpp"),
-                        RemoteModel("gguf:gemma-3-1b-it-q8_0", "Gemma 3 1B", contextWindow = 16_384, tools = false, detail = "Q8_0 · 1.1 GB · llama.cpp"),
+                        RemoteModel(SMALL_MODEL, "Qwen3.5 0.8B", contextWindow = 16_384, tools = false, detail = "Q4_K_M Â· 0.5 GB Â· llama.cpp"),
+                        RemoteModel("gguf:qwen3.5-2b-q4_k_m", "Qwen3.5 2B", contextWindow = 16_384, tools = true, detail = "Q4_K_M Â· 1.3 GB Â· llama.cpp"),
+                        RemoteModel("gguf:gemma-3-1b-it-q8_0", "Gemma 3 1B", contextWindow = 16_384, tools = false, detail = "Q8_0 Â· 1.1 GB Â· llama.cpp"),
                     ),
                 )
                 ),
@@ -603,7 +604,7 @@ class SheetScreenshots : ScreenshotTest() {
         model = "claude-opus-5-5",
         host = "api.anthropic.com",
         params = listOf("model" to "claude-opus-5-5", "max_tokens" to "64000", "stream" to "true", "output_config.effort" to "high"),
-        system = "You are Locus, an agent on the user's Android phone. You work in a Linux workspace at /workspace…",
+        system = "You are Locus, an agent on the user's Android phone. You work in a Linux workspace at /workspaceâ€¦",
         tools = listOf(
             SentTool("read_file", "Read a text file from the workspace.", """{"type":"object","properties":{"path":{"type":"string"}},"required":["path"]}"""),
             SentTool("run_command", "Run a shell command in the Linux workspace.", """{"type":"object","properties":{"command":{"type":"string"}}}"""),

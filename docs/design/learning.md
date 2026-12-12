@@ -169,3 +169,7 @@ No prompt or tool list changes, so it can be toggled mid-chat. What Locus alread
 - No automatic injection into existing chats. It would break the prompt cache.
 - No traits inferred about the user that they didn't state.
 - No auto-activated skills.
+
+## Skill-use evidence
+
+The agent-home `skill-learning.json` ledger stores a bounded history of reusable-workflow outcomes. Each entry records the task, `VERIFIED_SUCCESS` / `FAILURE` / `PARTIAL`, concrete verification text, optional skill and artifact references, and a timestamp. The latest 200 entries are retained. The agent can record evidence with `skill_record_outcome` and review it with `skill_learning_report`. A success must be backed by an observable check; the ledger is advisory and never grants competence or activates/edits a skill. Proposed improvements remain drafts for user review. Because the ledger is inside agent-home, it is included in the encrypted agent-home backup and restore.

@@ -54,7 +54,8 @@ tasks.matching { it.name.startsWith("buildNdkBuild") }.configureEach {
     val libs = outputs.files
     doLast {
         val prebuilt = toolchains.get().asFile
-        val objcopy = prebuilt.listFiles().orEmpty().map { it.resolve("bin/llvm-objcopy") }.firstOrNull { it.isFile }
+        val objcopyName = if (System.getProperty("os.name").startsWith("Windows", ignoreCase = true)) "llvm-objcopy.exe" else "llvm-objcopy"
+        val objcopy = prebuilt.listFiles().orEmpty().map { it.resolve("bin/$objcopyName") }.firstOrNull { it.isFile }
             ?: throw GradleException("llvm-objcopy not found under $prebuilt")
         val built = libs.asFileTree.matching { include("**/libtermux.so") }.files
         if (built.isEmpty()) throw GradleException("$name produced no libtermux.so to clean up")

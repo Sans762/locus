@@ -124,10 +124,9 @@ class SubagentRunner @Inject constructor(
         // A helper always calls tools. When the helper model, or the profile's own model, is known not to,
         // the helper runs on the chat's model instead (a fork already does).
         if (provider !== chat && !servesHelper(directory.capabilities(provider, provider.model))) provider = chat
-        // On-device models run one request at a time and are slow; helpers would stall the chat.
-        if (provider.format == ApiFormat.ON_DEVICE) {
-            throw ToolException("Helpers need a cloud model, and this chat runs on the on-device model. Do the work yourself.")
-        }
+        helperCapabilityProblem(directory.capabilities(provider, provider.model))?.let { throw ToolException(it) }
+        // On-device inference is serialised by OnDeviceEngines. A helper runs after the parent has yielded
+        // its tool call, so it can safely reuse the same local model without loading a second copy.
         // A fork keeps the chat's effort (it's part of the cached prefix); fresh helpers use their profile's.
         if (!request.fork) profile.effort?.wireValue(provider.format)?.let { provider = provider.copy(effort = it) }
         access.missing(provider)?.let { throw ToolException(it) }
@@ -281,9 +280,7 @@ class SubagentRunner @Inject constructor(
         var provider = if (parentChat != null && parentChat.providerId == base.id) chatProvider(base, parentChat) else base
         provider = provider.copy(model = helperChat.modelOverride ?: provider.model)
         request.profile.effort?.wireValue(provider.format)?.let { provider = provider.copy(effort = it) }
-        if (provider.format == ApiFormat.ON_DEVICE) {
-            throw ToolException("Helpers need a cloud model, and this helper's model is on-device. Do the work yourself.")
-        }
+        helperCapabilityProblem(directory.capabilities(provider, provider.model))?.let { throw ToolException(it) }
         access.missing(provider)?.let { throw ToolException(it) }
         return provider
     }
@@ -405,3 +402,8 @@ class SubagentRunner @Inject constructor(
  */
 internal fun servesHelper(caps: dev.locus.core.llm.ModelCapabilities): Boolean =
     caps.fit(dev.locus.core.llm.ModelRequirements(tools = true)).usable
+
+
+/** A helper must call tools; explain when the selected local model cannot do so. */
+internal fun helperCapabilityProblem(caps: dev.locus.core.llm.ModelCapabilities): String? =
+    if (servesHelper(caps)) null else "This model is chat-only and cannot run a coding or research helper. Choose an on-device model marked Tools (for example Qwen3.5 2B or 4B) in Settings → Models."

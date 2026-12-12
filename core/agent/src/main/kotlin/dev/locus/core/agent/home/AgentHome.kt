@@ -98,6 +98,8 @@ class AgentHome(
 
     /** Lessons the after-task reflection queued after a run that read outside content, for the user to review. */
     val lessonProposals = LessonProposals(File(memoryDir, ".proposals.json"))
+    /** Verified and failed skill-use evidence; stored in agent-home and included in backup. */
+    val skillLearning = SkillLearningStore(File(dir, "skill-learning.json"), clock)
 
     /** Opens the general memory's search index, rebuilding it if it's missing or stale (at app start, off the main thread). */
     fun openMemoryIndex() {

@@ -27,6 +27,14 @@ class PersonaTest {
         assertTrue(prompt.startsWith("You are Locus,"))
         assertFalse("<soul" in prompt)
         assertTrue("Never ask the user to paste a key or token" in prompt)
+        assertTrue("Linux is on-demand" in prompt)
+        assertTrue("Do not install or repair Linux unless the user explicitly asks" in prompt)
+        assertTrue("Research and knowledge growth" in prompt)
+        assertTrue("Keep source URLs and access dates in research notes" in prompt)
+        assertTrue("memory_save must go through its normal approval/review path" in prompt)
+        assertTrue("skill_record_outcome" in prompt)
+        assertTrue("Use VERIFIED_SUCCESS only when an observable test" in prompt)
+        assertTrue("skill_learning_report" in prompt)
     }
 
     @Test
