@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ai.doubleassistant.ai.LocalLlmRuntime
 import ai.doubleassistant.ai.LocalModel
+import ai.doubleassistant.data.LocalChatStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -85,7 +86,9 @@ private fun queryDownload(manager: DownloadManager, id: Long): DownloadSnapshot?
 private fun DoubleScreen(context: Context) {
     val scope = rememberCoroutineScope()
     val runtime = remember { LocalLlmRuntime(LocalModel.file(context).absolutePath) }
+    val chatStore = remember { LocalChatStore(context) }
 
+    var historyLoaded by remember { mutableStateOf(false) }
     var installed by remember { mutableStateOf(LocalModel.isInstalled(context)) }
     var busy by remember { mutableStateOf(false) }
     var prompt by rememberSaveable { mutableStateOf("") }
@@ -100,8 +103,22 @@ private fun DoubleScreen(context: Context) {
     var downloadLabel by remember { mutableStateOf("") }
     val messages = remember { mutableStateListOf<ChatMessage>() }
 
-    DisposableEffect(runtime) {
-        onDispose { runtime.close() }
+    DisposableEffect(runtime, chatStore) {
+        onDispose {
+            runtime.close()
+            chatStore.close()
+        }
+    }
+
+    LaunchedEffect(chatStore) {
+        try {
+            val saved = withContext(Dispatchers.IO) { chatStore.readAll() }
+            messages.addAll(saved.map { ChatMessage(it.content, fromUser = it.role == "user") })
+        } catch (error: Exception) {
+            status = "โหลดประวัติการสนทนาไม่สำเร็จ"
+        } finally {
+            historyLoaded = true
+        }
     }
 
     // Recover verification after Android kills the process once DownloadManager has finished.
@@ -291,7 +308,7 @@ private fun DoubleScreen(context: Context) {
                     },
                 )
                 Button(
-                    enabled = !busy && installed && prompt.isNotBlank(),
+                    enabled = historyLoaded && !busy && installed && prompt.isNotBlank(),
                     onClick = {
                         val text = prompt.trim()
                         prompt = ""
@@ -302,6 +319,7 @@ private fun DoubleScreen(context: Context) {
 
                         scope.launch {
                             try {
+                                withContext(Dispatchers.IO) { chatStore.appendUser(text) }
                                 runtime.initialize()
                                 val answer = StringBuilder()
                                 runtime.reply(text).collect { chunk ->
@@ -310,6 +328,8 @@ private fun DoubleScreen(context: Context) {
                                 }
                                 if (answer.isEmpty()) {
                                     messages[responseIndex] = ChatMessage("โมเดลไม่ได้ส่งข้อความตอบกลับ", fromUser = false)
+                                } else {
+                                    withContext(Dispatchers.IO) { chatStore.appendAssistant(answer.toString()) }
                                 }
                                 status = "ประมวลผลในเครื่อง"
                             } catch (error: CancellationException) {
