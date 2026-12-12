@@ -1,0 +1,32 @@
+name: Double Android app
+on:
+  push:
+    branches: ["double/native-rebuild-clean"]
+    paths: ["double-app/**", ".github/workflows/double-app.yml", "gradlew", "gradle/wrapper/**"]
+  pull_request:
+    paths: ["double-app/**", ".github/workflows/double-app.yml", "gradlew", "gradle/wrapper/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install Android SDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-36" "build-tools;36.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Compile the standalone Double app
+        run: ./gradlew -p double-app :app:assembleDebug
+      - name: Run agent policy unit tests
+        run: ./gradlew -p double-app :app:testDebugUnitTest
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: double-native-debug-apk
+          path: double-app/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
