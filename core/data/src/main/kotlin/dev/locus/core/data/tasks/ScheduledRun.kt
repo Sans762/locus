@@ -197,6 +197,9 @@ class ScheduledRun @Inject constructor(
             withContext(NonCancellable) { tasks.clearMarker(taskId, workId) }
             throw e
         }
+        // Do not mark the task as sent until startup recovery is complete. If Android cancels this wait,
+        // the empty claim remains retryable instead of making the next worker mistake it for a sent prompt.
+        runner.awaitStartupRecovery()
         // Written immediately before dispatch: from here on, a retry must not send the prompt twice.
         // False only if a run took over this claim as stale, which no live worker lets happen; leave it to that run.
         if (!tasks.markSent(taskId, workId, conversation.id)) return Result.SKIPPED
