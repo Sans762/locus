@@ -18,10 +18,10 @@ Double is an independent Android application and on-device agent project. It is 
 
 This is still an early engineering build, not a finished personal AI agent.
 
-- The memory repository is connected to a basic in-app manager for manual add/list/edit/delete, plus passphrase-protected AES-GCM export/restore. Up to 30 recent notes (bounded to 8,000 characters) are passed as untrusted context to each model request. Automatic extraction, provenance review, edit-in-place and encrypted portable backup/restore are not implemented.
+- The memory repository is connected to a basic in-app manager for manual add/list/edit/delete, plus passphrase-protected AES-GCM export/restore. Up to 30 recent notes (bounded to 8,000 characters) are passed as untrusted context to each model request. Automatic memory extraction and provenance review are not implemented.
 - The current agent is a limited tool-call executor, not a reliable autonomous planner. It supports bounded multi-round calls for calculator and device time; unknown tools fail closed, and built-in outputs use tool-specific checks. An exact-action approval dialog is implemented for any tool marked approval-required; built-in calculator and device-time tools are explicitly safe. Broader tools are not implemented.
 - The local model adapter is CPU-based at present; target-device performance and thermal behavior are not verified.
-- No on-device Linux runtime is shipped yet. Rootless PRoot can run an ARM64 Linux userland but is not a VM or kernel isolation; real root, systemd, namespaces/cgroups and kernel-module features are unavailable, and syscall tracing adds overhead. An embedded standalone runtime and target-device validation are still required.
+- The ARM64 PRoot executable, loader, Alpine 3.25.0 rootfs and corresponding GPL source/license notices are bundled by CI into the APK. The app includes an explicit Alpine install/remove control and a Linux command console; command processes are one-shot while files and installed packages persist in the app-private rootfs. This has passed Android compilation and APK packaging checks, but has **not** yet been launched on the Xiaomi 17T Pro. PRoot is userspace syscall translation, not a VM or security boundary; real root, systemd, namespaces/cgroups and kernel-module features are unavailable, and syscall tracing adds overhead.
 - No voice/phone-call mode, browser automation, unrestricted device control or self-training is shipped.
 - A green CI build is not equivalent to a Xiaomi 17T Pro device test.
 
