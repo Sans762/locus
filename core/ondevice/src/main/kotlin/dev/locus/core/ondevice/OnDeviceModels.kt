@@ -22,6 +22,20 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.coroutineContext
 
+/**
+ * Atomically promotes a checksum-verified partial download to the model path.
+ *
+ * File.renameTo returns false on some filesystem failures instead of throwing. Ignoring that return
+ * value marks a model Ready even though its .part file was never installed; fail closed instead.
+ */
+internal fun promoteVerifiedModel(part: File, destination: File, marker: File, sha256: String) {
+    if (!part.isFile) throw IllegalStateException("Verified model download is missing.")
+    if (!part.renameTo(destination)) {
+        throw java.io.IOException("Could not save the verified model. Check available storage and try again.")
+    }
+    marker.writeText(sha256)
+}
+
 /** A model that runs on the phone. Files come from the LiteRT community on Hugging Face (Apache-2.0). */
 data class OnDeviceModel(
     val id: String,
@@ -159,8 +173,7 @@ class OnDeviceModels @Inject constructor(@param:ApplicationContext private val c
                 part.delete()
                 throw IllegalStateException("Download was corrupted (checksum mismatch). Try again.")
             }
-            part.renameTo(file(model))
-            File(dir, "${model.id}.verified").writeText(actual)
+            promoteVerifiedModel(part, file(model), File(dir, "${model.id}.verified"), actual)
             set(id, ModelState.Ready)
         } catch (e: kotlinx.coroutines.CancellationException) {
             set(id, ModelState.NotDownloaded)
