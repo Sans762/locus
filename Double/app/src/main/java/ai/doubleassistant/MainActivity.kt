@@ -139,6 +139,10 @@ private fun DoubleScreen(context: Context) {
     var downloadProgress by remember { mutableFloatStateOf(0f) }
     var downloadLabel by remember { mutableStateOf("") }
     val messages = remember { mutableStateListOf<ChatMessage>() }
+    val memories = remember { mutableStateListOf<MemoryRecord>() }
+    var memoryDraft by rememberSaveable { mutableStateOf("") }
+    var backupPassphrase by rememberSaveable { mutableStateOf("") }
+    var showMemory by rememberSaveable { mutableStateOf(false) }
     val exportMemoryLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/octet-stream"),
     ) { uri ->
@@ -161,7 +165,7 @@ private fun DoubleScreen(context: Context) {
                 } catch (error: Exception) {
                     status = "ส่งออกไม่สำเร็จ: ${error.message ?: "unknown error"}"
                 } finally {
-                    passphrase.fill('\\u0000')
+                    passphrase.fill('\u0000')
                 }
             }
         }
@@ -191,15 +195,11 @@ private fun DoubleScreen(context: Context) {
                 } catch (error: Exception) {
                     status = "นำเข้าความจำไม่สำเร็จ: ${error.message ?: "unknown error"}"
                 } finally {
-                    passphrase.fill('\\u0000')
+                    passphrase.fill('\u0000')
                 }
             }
         }
     }
-    val memories = remember { mutableStateListOf<MemoryRecord>() }
-    var memoryDraft by rememberSaveable { mutableStateOf("") }
-    var backupPassphrase by rememberSaveable { mutableStateOf("") }
-    var showMemory by rememberSaveable { mutableStateOf(false) }
 
     DisposableEffect(runtime, chatStore) {
         onDispose {
