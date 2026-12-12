@@ -102,6 +102,33 @@ class StartupRecoveryTest {
     }
 
     @Test
+    fun `a scheduled run waits for startup recovery before appending its prompt`() = runTest {
+        val settings = AppSettings(
+            providers = listOf(ScriptedProvider.config),
+            defaultProviderId = ScriptedProvider.config.id,
+            autoTitle = false,
+            suggestFollowUps = false,
+            reflectAfterTasks = false,
+        )
+        val g = TestGraph(backgroundScope, settings)
+        g.script(ScriptedProvider.text("Done."))
+        val chat = g.conversations.create(ScriptedProvider.config.id).id
+        val recovery = CompletableDeferred<Unit>()
+        val runner = g.runner
+        runner.beforeStartupRecovery = { recovery.await() }
+
+        val scheduled = kotlinx.coroutines.async { runner.runInBackground(chat, "scheduled prompt") }
+        runCurrent()
+        assertTrue(g.conversations.history(chat).isEmpty(), "the prompt must not be appended during recovery")
+        assertTrue(g.requests.none { it.url.host == "llm.test" }, "the model must not be called during recovery")
+
+        recovery.complete(Unit)
+        assertEquals(dev.locus.core.model.TaskOutcome.DONE, scheduled.await().outcome)
+        assertTrue(g.conversations.history(chat).any { it.text == "scheduled prompt" })
+        assertTrue(g.requests.any { it.url.host == "llm.test" })
+    }
+
+    @Test
     fun `an imported chat is left as it is`() = runTest {
         val g = TestGraph(backgroundScope)
         val chat = g.importChat(ChatImportSource.CLAUDE, "abc", "Notes", listOf("Hi", "Hello"))
