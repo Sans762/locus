@@ -161,23 +161,11 @@ class LinuxSetup(
             )
         }
         try {
-            if (background != null) background.start(request) else inline = scope.launch { execute(request) }
+            if (background != null) background.start(request) else inline = launchOrThrow { execute(request) }
         } catch (e: Exception) {
-            // If WorkManager (or the inline scope) cannot accept the job, don't leave the card permanently
-            // "running": pending would block every later install even though no worker will call execute().
-            pending = false
-            _state.update { s ->
-                s.copy(
-                    running = false,
-                    phase = null,
-                    progress = null,
-                    error = e.engineText(),
-                    cancelled = false,
-                    packages = s.packages.mapValues { (_, state) ->
-                        if (state == PackageState.Queued || state == PackageState.Installing) PackageState.Unknown else state
-                    },
-                )
-            }
+            // WorkManager may reject the hand-off, or a cancelled application scope may return an already-cancelled
+            // Job without throwing. In either case no worker will call execute() to clear pending.
+            dispatchFailed(e)
         }
     }
 
@@ -321,19 +309,49 @@ class LinuxSetup(
         if (_state.value.running || pending) return
         pending = true
         _state.update { it.copy(running = true, operation = operation, phase = EngineText.Res(phase), progress = null, error = null, message = null, cancelled = false) }
-        scope.launch {
-            lock.withLock {
-                try {
-                    val done = block()
-                    _state.update { it.copy(message = done) }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Throwable) {
-                    _state.update { it.copy(error = e.engineText()) }
-                } finally {
-                    finish(cancelled = false)
+        try {
+            launchOrThrow {
+                lock.withLock {
+                    try {
+                        val done = block()
+                        _state.update { it.copy(message = done) }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Throwable) {
+                        _state.update { it.copy(error = e.engineText()) }
+                    } finally {
+                        finish(cancelled = false)
+                    }
                 }
             }
+        } catch (e: Exception) {
+            dispatchFailed(e)
+        }
+    }
+
+    /**
+     * A launch into an already-cancelled scope returns a cancelled Job; it does not throw. Treat that as a
+     * failed dispatch, because the coroutine body (and its finally block) will never run.
+     */
+    private fun launchOrThrow(block: suspend () -> Unit): Job =
+        scope.launch(block = block).also { job ->
+            check(!job.isCancelled) { "Linux setup scope is not active" }
+        }
+
+    /** Resets the optimistic running state when no coroutine/worker accepted the operation. */
+    private fun dispatchFailed(error: Exception) {
+        pending = false
+        _state.update { s ->
+            s.copy(
+                running = false,
+                phase = null,
+                progress = null,
+                error = error.engineText(),
+                cancelled = false,
+                packages = s.packages.mapValues { (_, state) ->
+                    if (state == PackageState.Queued || state == PackageState.Installing) PackageState.Unknown else state
+                },
+            )
         }
     }
 
