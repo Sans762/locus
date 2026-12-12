@@ -29,7 +29,11 @@ LANGS = {
     "es": ("values-es", {"one", "many", "other"}),
     "pt": ("values-pt", {"one", "many", "other"}),
     "zh": ("values-b+zh+Hans", {"other"}),
+    "th": ("values-th", {"other"}),
 }
+# Thai is intentionally incremental: validate every translated key without requiring
+# untranslated strings or modules. Remove it from PARTIAL_LANGS when coverage is complete.
+PARTIAL_LANGS = {"th"}
 EN_CATEGORIES = {"one", "other"}
 PLACEHOLDER = re.compile(r"%(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[a-zA-Z%]|\\n|\\t")
 UNESCAPED_APOS = re.compile(r"(?<!\\)'")
@@ -112,10 +116,10 @@ def check_module(mod_dir, strict):
         checked += 1
         add = lambda m: problems.append(f"{label}: {m}")  # noqa: E731
         for k in en_s:
-            if k not in tr_s:
+            if k not in tr_s and lang not in PARTIAL_LANGS:
                 add(f"missing string {k}")
         for k in en_p:
-            if k not in tr_p:
+            if k not in tr_p and lang not in PARTIAL_LANGS:
                 add(f"missing plurals {k}")
         for k in tr_s:
             if k not in en_s:
