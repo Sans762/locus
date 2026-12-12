@@ -59,8 +59,9 @@ class MainActivity : ComponentActivity() {
         val memoryStore = MemoryStore(File(filesDir, "double/memory.properties"))
         val skillRegistry = SkillRegistry(File(filesDir, "double/skills.properties"))
         val modelRuntime = (application as DoubleApplication).modelRuntime
-        val savedModel = File(filesDir, "double/models/active.litertlm")
-        if (savedModel.isFile) modelRuntime.load(savedModel)
+        val savedModelPath = getSharedPreferences("double_local_model", MODE_PRIVATE).getString("model_path", null)
+        val savedModel = savedModelPath?.let(::File)
+        if (savedModel?.isFile == true) modelRuntime.load(savedModel)
         setContent { DoubleApp(memoryStore, skillRegistry, modelRuntime) }
     }
 }
@@ -91,8 +92,8 @@ private fun DoubleApp(
                     require(displayName.endsWith(".litertlm", ignoreCase = true)) {
                         "กรุณาเลือกไฟล์นามสกุล .litertlm"
                     }
-                    val target = File(context.filesDir, "double/models/active.litertlm")
-                    val temporary = File(target.parentFile, "active.litertlm.part")
+                    val target = File(context.filesDir, "double/models/model-${System.currentTimeMillis()}.litertlm")
+                    val temporary = File(target.parentFile, target.name + ".part")
                     withContext(Dispatchers.IO) {
                         target.parentFile?.mkdirs()
                         val input = context.contentResolver.openInputStream(uri)
