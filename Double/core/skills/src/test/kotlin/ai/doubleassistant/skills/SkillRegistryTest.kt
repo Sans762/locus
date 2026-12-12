@@ -1,5 +1,6 @@
 package ai.doubleassistant.skills
 
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -31,7 +32,7 @@ class SkillRegistryTest {
         assertFalse(registry.approveAndEnable("missing_skill"))
     }
 
-    @Test fun disabledSkillCannotRemainInEnabledList() {
+    @Test fun approvedSkillsSurviveRegistryRestart() {\n        val file = File(System.getProperty("java.io.tmpdir"), "double-skills-\${System.nanoTime()}.properties")\n        val first = SkillRegistry(file)\n        assertIs<SkillValidation.Valid>(first.propose(skill()))\n        assertTrue(first.approveAndEnable("organize_downloads"))\n        val reopened = SkillRegistry(file)\n        assertEquals(1, reopened.enabled().single().version)\n        assertEquals("Inspect candidate files", reopened.get("organize_downloads")!!.steps.single().purpose)\n        file.delete()\n    }\n\n    @Test fun disabledSkillCannotRemainInEnabledList() {
         val registry = SkillRegistry()
         registry.propose(skill())
         assertTrue(registry.approveAndEnable("organize_downloads"))
