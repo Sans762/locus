@@ -357,13 +357,14 @@ class ConversationsViewModel @Inject constructor(
     internal val composer: StateFlow<HomeComposer> = combine(
         draft, settings.settings, combine(directory.lists, directory.catalog, ::Pair), library.library, agentStates,
     ) { d, s, (m, catalog), lib, agentState ->
-        val base = s.provider(d.providerId ?: s.defaultProviderId) ?: s.providers.firstOrNull()
-        // Resolved against the provider as it is now, the same way the chat will resolve it.
+        val localProviders = s.providers.filter { it.format == ApiFormat.ON_DEVICE }
+        val base = localProviders.firstOrNull { it.id == d.providerId } ?: localProviders.firstOrNull()
+        // Double's home composer only routes new work to an on-device model; legacy cloud providers are not offered.
         val model = base?.effectiveModel(base.overrideFor(d.model)).orEmpty()
         HomeComposer(
             settings = ComposerSettings(
                 provider = base?.let(::chatProvider)?.copy(model = model),
-                providers = s.providers.map(::chatProvider),
+                providers = localProviders.map(::chatProvider),
                 controls = ChatControls(
                     model = model,
                     modelName = onDeviceModelName(base?.let(::chatProvider), model, m),
@@ -383,7 +384,7 @@ class ConversationsViewModel @Inject constructor(
                 connectors = lib.connectors.filterNot { it.draft }.map { ChatConnector(it.connector.id, it.connector.name, it.connector.kind == "mcp") },
                 picker = ModelPickerData(
                     m, s.favoriteModels, s.recentModels, s.modelCatalog, catalog.takeIf { s.modelCatalog },
-                    yours = pickerChoices(s, m), defaultProviderId = s.defaultProviderId,
+                    yours = pickerChoices(s.copy(providers = localProviders), m), defaultProviderId = localProviders.firstOrNull()?.id,
                 ),
                 home = true,
                 agents = agentState?.let { (specs, statuses, install) ->
@@ -533,7 +534,8 @@ class ConversationsViewModel @Inject constructor(
     ) { (everything, empty, ids, q), (states, unsent, agents), s, (counts, setup, lockStatus) ->
         val lock = lockStatus ?: dev.locus.core.model.AppLockStatus()
         val all = everything.filter { it.id !in empty || states[it.id]?.running == true || states[it.id]?.approval == true }
-        val default = s.provider(s.defaultProviderId) ?: s.providers.firstOrNull()
+        val localProviders = s.providers.filter { it.format == ApiFormat.ON_DEVICE }
+        val default = localProviders.firstOrNull { it.id == s.defaultProviderId } ?: localProviders.firstOrNull()
         // Until the matches for the current query arrive, show none rather than every chat.
         val pending = !q.isNullOrBlank() && (ids == null || ids.first != q)
         val hits = if (q.isNullOrBlank() || pending || ids == null) emptyList() else visibleHits(ids.second, lock)
@@ -567,7 +569,7 @@ class ConversationsViewModel @Inject constructor(
             },
             hits = hits.associateBy { it.conversation.id },
             searchPending = pending,
-            hasProvider = s.providers.isNotEmpty(),
+            hasProvider = localProviders.isNotEmpty(),
             defaultModel = default?.let { DefaultModel(it.name, it.baseUrl, it.model, it.format == ApiFormat.ON_DEVICE) },
             counts = counts,
             setup = setup,
@@ -579,8 +581,8 @@ class ConversationsViewModel @Inject constructor(
 
     fun newConversation(onCreated: (String) -> Unit) {
         viewModelScope.launch {
-            val providerId = settings.current().defaultProviderId
-            onCreated(conversations.create(providerId).id)
+            val local = settings.current().providers.firstOrNull { it.format == ApiFormat.ON_DEVICE }
+            onCreated(conversations.create(local?.id).id)
         }
     }
 
@@ -601,9 +603,12 @@ class ConversationsViewModel @Inject constructor(
         }
         viewModelScope.launch {
             val current = settings.current()
-            val providerId = d.providerId ?: current.defaultProviderId
+            val local = current.providers.firstOrNull { it.format == ApiFormat.ON_DEVICE }
+            val providerId = d.providerId?.takeIf { id -> current.providers.any { it.id == id && it.format == ApiFormat.ON_DEVICE } } ?: local?.id
             val id = conversations.create(providerId, temporary = d.temporary).id
-            if (d.providerId != null) conversations.setModel(id, d.providerId, current.providers.firstOrNull { it.id == d.providerId }?.overrideFor(d.model))
+            if (providerId != null && d.providerId == providerId) {
+                conversations.setModel(id, providerId, local?.overrideFor(d.model))
+            }
             if (d.effort != null) conversations.setEffort(id, d.effort)
             if (d.planMode) conversations.setPlanMode(id, true)
             if (d.disabledTools.isNotEmpty()) conversations.setDisabledTools(id, d.disabledTools)
