@@ -47,4 +47,44 @@ class VerifiedModelPromotionTest {
             root.deleteRecursively()
         }
     }
+    @Test
+    fun startupDoesNotTrustMarkerForAnotherCatalogChecksum() {
+        val root = Files.createTempDirectory("locus-model-marker").toFile()
+        try {
+            val file = File(root, "model.bin").apply { writeBytes(ByteArray(16)) }
+            val marker = File(root, "model.verified").apply { writeText("old-checksum") }
+
+            assertFalse(hasVerifiedModelFile(file, marker, 16, "expected-checksum"))
+            marker.writeText("expected-checksum")
+            assertTrue(hasVerifiedModelFile(file, marker, 16, "expected-checksum"))
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun startupRejectsWrongSizedFileEvenWhenMarkerMatches() {
+        val root = Files.createTempDirectory("locus-model-size").toFile()
+        try {
+            val file = File(root, "model.bin").apply { writeBytes(ByteArray(15)) }
+            val marker = File(root, "model.verified").apply { writeText("expected-checksum") }
+
+            assertFalse(hasVerifiedModelFile(file, marker, 16, "expected-checksum"))
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun startupRejectsMissingOrUnreadableMarker() {
+        val root = Files.createTempDirectory("locus-model-missing-marker").toFile()
+        try {
+            val file = File(root, "model.bin").apply { writeBytes(ByteArray(16)) }
+            val marker = File(root, "model.verified")
+
+            assertFalse(hasVerifiedModelFile(file, marker, 16, "expected-checksum"))
+        } finally {
+            root.deleteRecursively()
+        }
+    }
 }

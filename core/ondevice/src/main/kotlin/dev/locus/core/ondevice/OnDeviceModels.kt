@@ -46,6 +46,16 @@ internal fun promoteVerifiedModel(part: File, destination: File, marker: File, s
     marker.writeText(sha256)
 }
 
+/**
+ * Cheap startup check for a previously verified model. Do not hash multi-gigabyte files on the main
+ * thread; the download worker verified the full SHA-256 before writing the marker. At startup, require
+ * both the catalog's expected size and its exact checksum marker.
+ */
+internal fun hasVerifiedModelFile(file: File, marker: File, expectedSize: Long, expectedSha256: String): Boolean =
+    file.isFile &&
+        file.length() == expectedSize &&
+        runCatching { marker.readText() == expectedSha256 }.getOrDefault(false)
+
 /** A model that runs on the phone. Files come from the LiteRT community on Hugging Face (Apache-2.0). */
 data class OnDeviceModel(
     val id: String,
@@ -142,7 +152,7 @@ class OnDeviceModels @Inject constructor(@param:ApplicationContext private val c
 
     private fun initialState(model: OnDeviceModel): ModelState {
         val file = file(model)
-        return if (file.exists() && file.length() == model.sizeBytes && File(dir, "${model.id}.verified").exists()) ModelState.Ready else ModelState.NotDownloaded
+        return if (hasVerifiedModelFile(file, File(dir, "${model.id}.verified"), model.sizeBytes, model.sha256)) ModelState.Ready else ModelState.NotDownloaded
     }
 
     /**
