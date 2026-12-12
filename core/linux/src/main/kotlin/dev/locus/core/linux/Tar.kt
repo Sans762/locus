@@ -123,10 +123,20 @@ internal object Tar {
         var left = size
         while (left > 0) {
             val n = input.read(buf, 0, minOf(buf.size.toLong(), left).toInt())
-            if (n < 0) error("Truncated archive")
-            out.write(buf, 0, n)
-            onBytesExtracted(n.toLong())
-            left -= n
+            if (n < 0) throw EOFException("Truncated tar entry")
+            if (n == 0) {
+                // Some InputStream implementations can make no progress on a bulk read.
+                // Fall back to a single-byte read so a broken stream cannot spin forever.
+                val one = input.read()
+                if (one < 0) throw EOFException("Truncated tar entry")
+                out.write(one)
+                onBytesExtracted(1)
+                left--
+            } else {
+                out.write(buf, 0, n)
+                onBytesExtracted(n.toLong())
+                left -= n
+            }
         }
     }
 
