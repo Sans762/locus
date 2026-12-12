@@ -103,7 +103,7 @@
     <string name="onboarding_provider_chatgpt_welcome_title">You\'re using your ChatGPT plan</string>
     <string name="onboarding_provider_chatgpt_welcome_body">Double\'s requests to this model now use your ChatGPT plan. You can review and manage that usage in ChatGPT settings.</string>
     <string name="onboarding_provider_chatgpt_welcome_action">Got it</string>
-    <string name="onboarding_provider_device_note">Runs entirely on this phone: no internet, no key, nothing leaves the device. Smaller than cloud models, so best for everyday tasks. You can keep setting up while it downloads.</string>
+    <string name="onboarding_provider_device_note">After the first download, inference runs entirely on this phone: no API key, no cloud calls, nothing leaves the device. The initial download needs an internet connection and about 2.6 GB. Smaller than cloud models, so best for everyday tasks.</string>
     <string name="onboarding_provider_device_model_size">%1$s · %2$.1f GB</string>
     <string name="onboarding_provider_device_download">Download</string>
     <string name="onboarding_provider_device_downloaded">Downloaded</string>
