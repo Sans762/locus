@@ -53,18 +53,12 @@ class HelperModel @Inject constructor(
      */
     suspend fun providerFor(chatProvider: ProviderConfig?, conversationId: String? = null, automatic: Boolean = true): ProviderConfig? {
         val s = settings.current()
-        val project = conversationId?.let { id -> chats?.get(id)?.projectId }?.let { projects?.get(it) }
-        val helperId = project?.helperProviderId ?: s.helperProviderId
-        val helperModel = if (project?.helperProviderId != null) project.helperModel.orEmpty() else s.helperModel
-        val chosen = s.provider(helperId)?.takeIf { helperId != null && it.id == helperId }
-        val base = chosen ?: chatProvider ?: return null
-        val model = when {
-            chosen != null -> helperModel.takeIf { it.isNotBlank() } ?: base.model
-            automatic && s.helperAutomatic -> automaticModel(base) ?: base.model
-            else -> base.model
-        }
-        // On-device models are too slow to spend on side jobs while the user waits.
-        return base.copy(model = model, maxOutputTokens = 2_000).takeIf { it.format != ApiFormat.ON_DEVICE }
+        // Double is local-only: side jobs (titles, summaries, follow-ups and review) use the same
+        // on-device runtime as the main agent. Never route a helper through a saved cloud provider.
+        val base = s.providers.firstOrNull { it.format == ApiFormat.ON_DEVICE }
+            ?: chatProvider?.takeIf { it.format == ApiFormat.ON_DEVICE }
+            ?: return null
+        return base.copy(maxOutputTokens = 2_000)
     }
 
     /**
