@@ -76,6 +76,15 @@ The upstream project is Locus. This repository is a fork. Preserve required upst
 - Install and exercise on Xiaomi 17T Pro.
 - Publish only after the device test; otherwise label the artifact experimental.
 
+## Execution log (2026-12-12)
+
+### Stage 1 — Product identity (source changes committed)
+- Main app display name, launcher mark, home-screen/assistant/automation labels changed to Double.
+- Debug build label changed to Double Debug.
+- Thai locale entry added to generated app-language configuration. Only the locale name is translated at this stage; the full UI is not yet Thai-localized.
+- Package ID remains `dev.locus` for now. Changing it without migrating OAuth callbacks, content providers, shortcuts, widgets, automation actions, app links, storage and upgrade paths would break installs and existing user data. A dedicated migration stage is required.
+- These source changes have been committed but their CI result is pending; they are not yet verified on a device.
+
 ## Current verified state (2026-12-12)
 
 - The full root application source and its modules are present in this fork.
