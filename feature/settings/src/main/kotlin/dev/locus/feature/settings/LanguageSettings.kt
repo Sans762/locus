@@ -1,4 +1,4 @@
-package dev.locus.feature.settings
+package dev.double.feature.settings
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
@@ -6,16 +6,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import dev.locus.core.designsystem.CardGroup
-import dev.locus.core.designsystem.GroupDivider
-import dev.locus.core.designsystem.ListRow
-import dev.locus.core.designsystem.LocusIcons
-import dev.locus.core.designsystem.LocusSheet
+import dev.double.core.designsystem.CardGroup
+import dev.double.core.designsystem.GroupDivider
+import dev.double.core.designsystem.ListRow
+import dev.double.core.designsystem.DoubleIcons
+import dev.double.core.designsystem.DoubleSheet
 import java.util.Locale
 
 /**
  * A language Settings → Language offers (docs/design/localization.md). [tag] is what goes to
- * [dev.locus.core.designsystem.AppLocale.set], empty for "Same as phone"; the others are the tags in the
+ * [dev.double.core.designsystem.AppLocale.set], empty for "Same as phone"; the others are the tags in the
  * generated LocaleConfig, so the choice matches App info → Language on Android 13+.
  */
 internal data class AppLanguage(val tag: String, val name: String, @StringRes val nameRes: Int = 0)
@@ -32,11 +32,12 @@ internal val AppLanguages = listOf(
     // values-pt holds Brazilian Portuguese.
     AppLanguage("pt", "Português (Brasil)"),
     AppLanguage("zh-Hans", "简体中文"),
+    AppLanguage("th", "ไทย"),
 )
 
 /**
  * Which of [AppLanguages] [tags] (a comma-separated locale list, "" for none) means, or null for a
- * language Locus doesn't offer (one set through another app, say). Only the first locale counts, and
+ * language Double doesn't offer (one set through another app, say). Only the first locale counts, and
  * only its language: "pt-PT" is still the Portuguese row. Traditional Chinese isn't Simplified.
  */
 internal fun appLanguageFor(tags: String): AppLanguage? {
@@ -68,7 +69,7 @@ internal fun languageSummaryText(tags: String): String =
 @Composable
 internal fun LanguageSheet(current: String, onPick: (String) -> Unit, onDismiss: () -> Unit) {
     val selected = appLanguageFor(current)
-    LocusSheet(title = stringResource(R.string.settings_language_title), onDismiss = onDismiss) {
+    DoubleSheet(title = stringResource(R.string.settings_language_title), onDismiss = onDismiss) {
         Column {
             CardGroup {
                 AppLanguages.forEachIndexed { i, language ->
@@ -79,7 +80,7 @@ internal fun LanguageSheet(current: String, onPick: (String) -> Unit, onDismiss:
                         onClick = { onPick(language.tag) },
                         trailing = {
                             if (language == selected) {
-                                Icon(LocusIcons.Check, contentDescription = stringResource(R.string.settings_language_selected), tint = MaterialTheme.colorScheme.primary)
+                                Icon(DoubleIcons.Check, contentDescription = stringResource(R.string.settings_language_selected), tint = MaterialTheme.colorScheme.primary)
                             }
                         },
                     )
