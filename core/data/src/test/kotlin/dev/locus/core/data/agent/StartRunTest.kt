@@ -1,6 +1,8 @@
 package dev.locus.core.data.agent
 
 import dev.locus.core.model.AppSettings
+import dev.locus.core.model.ApiFormat
+import dev.locus.core.model.ProviderConfig
 import dev.locus.core.model.ChatImportSource
 import dev.locus.core.model.Role
 import dev.locus.core.model.ToolPolicy
@@ -58,6 +60,25 @@ class StartRunTest {
             put("background", true)
         }.toString(),
     )
+
+    @Test
+    fun `legacy hosted conversation is routed to local model without contacting its API`() = runTest {
+        val local = ProviderConfig("double-local", "On this phone", ApiFormat.ON_DEVICE, "", "gemma-4-e2b", requiresKey = false)
+        val g = TestGraph(backgroundScope, settings.copy(providers = settings.providers + local))
+        g.http = { request ->
+            if (request.url.host == "llm.test") {
+                respond("""{"choices":[{"message":{"content":"This must not be reached."}}]}""", HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+            } else respond("", HttpStatusCode.NotFound)
+        }
+        val chat = g.conversations.create(ScriptedProvider.config.id).id
+        val runner = g.runner
+        runCurrent()
+
+        runner.send(chat, "use the old model")
+        val failed = real { runner.states.first { it[chat]?.running == false && it[chat]?.error != null } }.getValue(chat)
+        assertTrue(failed.error.orEmpty().contains("download", ignoreCase = true), failed.error.orEmpty())
+        assertEquals(0, g.chatRequests(), "a legacy hosted provider must never receive the request")
+    }
 
     @Test
     fun `nothing runs in an imported chat`() = runTest {
