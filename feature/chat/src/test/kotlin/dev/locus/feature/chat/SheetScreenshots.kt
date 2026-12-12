@@ -29,6 +29,7 @@ import dev.locus.core.model.Project
 import dev.locus.core.model.TaskBudget
 import dev.locus.core.model.ThermalLevel
 import dev.locus.core.screenshot.ScreenshotTest
+import dev.locus.core.screenshot.Step
 import dev.locus.core.screenshot.OnScreen
 import dev.locus.core.screenshot.UtcRule
 import org.junit.Rule
@@ -145,6 +146,27 @@ class SheetScreenshots : ScreenshotTest() {
         LocusComposer(
             text = "", onTextChange = {}, settings = Fx.settings,
             actions = ComposerActions(setTemporary = {}), sheet = ControlSheet.More, onSheet = {}, onSend = {}, imeSend = true,
+        )
+    }
+
+    /** The actual composer owns sheet state: tapping More options must open More, then Tools. */
+    @Test
+    fun toolsReachableFromMoreOptions() = snapAfter(
+        "composer-more-to-tools",
+        steps = listOf(Step.Tap("More options"), Step.Tap("Tools")),
+        heightDp = 1250,
+    ) {
+        val sheet = androidx.compose.runtime.remember {
+            androidx.compose.runtime.mutableStateOf<ControlSheet?>(null)
+        }
+        LocusComposer(
+            text = "",
+            onTextChange = {},
+            settings = Fx.settings,
+            actions = ComposerActions(),
+            sheet = sheet.value,
+            onSheet = { sheet.value = it },
+            onSend = {},
         )
     }
 
