@@ -7,7 +7,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
-import java.io.IOException
+import java.nio.file.FileSystemException
 import java.nio.file.Files
 import java.security.MessageDigest
 import kotlin.test.assertEquals
@@ -141,8 +141,12 @@ class GgufTransferTest {
         val linkCreated = try {
             Files.createSymbolicLink(part.toPath(), outside.toPath())
             true
-        } catch (_: IOException) {
-            false
+        } catch (e: FileSystemException) {
+            if (e.reason?.contains("required privilege is not held", ignoreCase = true) == true) {
+                false
+            } else {
+                throw e
+            }
         } catch (_: UnsupportedOperationException) {
             false
         }
