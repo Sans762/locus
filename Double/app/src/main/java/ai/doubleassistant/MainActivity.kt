@@ -137,6 +137,7 @@ private fun DoubleScreen(context: Context) {
             },
             verifier = OutputVerifier { action, output -> LocalToolCatalog.verify(action, output) },
             journal = LocalAgentJournal(chatStore),
+            actionTimeoutMs = 300_000,
         )
     }
 
