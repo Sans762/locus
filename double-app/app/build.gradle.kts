@@ -4,7 +4,7 @@ plugins {
 }
 android {
     namespace = "com.doubleassistant"
-    compileSdk = 36
+    compileSdk = 37
     defaultConfig {
         applicationId = "com.doubleassistant"
         minSdk = 26
