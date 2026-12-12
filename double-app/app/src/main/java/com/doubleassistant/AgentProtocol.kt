@@ -2,7 +2,8 @@ package com.doubleassistant
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 
 /**
  * Strict, versioned envelope emitted by the model when it requests a tool.
@@ -56,19 +57,28 @@ class AgentProtocolParser(
         val expected = setOf("version", "kind", "call_id", "tool", "arguments")
         require(obj.keys == expected) { "Tool request has missing or unexpected fields." }
 
-        val version = obj["version"]?.jsonPrimitive?.content?.toIntOrNull()
+        val versionPrimitive = obj["version"] as? JsonPrimitive
+            ?: throw IllegalArgumentException("Tool protocol version is invalid.")
+        require(!versionPrimitive.isString) { "Tool protocol version must be a number." }
+        val version = versionPrimitive.content.toIntOrNull()
             ?: throw IllegalArgumentException("Tool protocol version is invalid.")
         require(version == 1) { "Unsupported tool protocol version." }
 
-        val kind = obj["kind"]?.jsonPrimitive?.content
+        fun requiredString(key: String): String {
+            val primitive = obj[key] as? JsonPrimitive
+                ?: throw IllegalArgumentException("${key} must be a string.")
+            require(primitive.isString) { "${key} must be a string." }
+            return primitive.contentOrNull
+                ?: throw IllegalArgumentException("${key} must be a string.")
+        }
+
+        val kind = requiredString("kind")
         require(kind == "tool_call") { "Unknown model output kind." }
 
-        val callId = obj["call_id"]?.jsonPrimitive?.content
-            ?: throw IllegalArgumentException("Tool call id is missing.")
+        val callId = requiredString("call_id")
         require(callId.matches(Regex("[A-Za-z0-9_-]{1,64}"))) { "Tool call id is invalid." }
 
-        val tool = obj["tool"]?.jsonPrimitive?.content
-            ?: throw IllegalArgumentException("Tool name is missing.")
+        val tool = requiredString("tool")
         require(tool in allowedTools) { "Tool is not registered: $tool" }
 
         val argumentsElement = obj["arguments"]
