@@ -1623,7 +1623,12 @@ class AgentRunner @Inject constructor(
         if (turn.compare != null) {
             emptyList()
         } else {
-            FallbackChain.resolve(turn.current, turn.base, turn.provider.model).map { (backup, backupModel) ->
+            val localOnly = turn.current.copy(
+                fallbackModels = turn.current.fallbackModels.filter { ref ->
+                    turn.current.provider(ref.providerId)?.format == ApiFormat.ON_DEVICE
+                },
+            )
+            FallbackChain.resolve(localOnly, turn.base, turn.provider.model).map { (backup, backupModel) ->
                 val config = chatProvider(backup, turn.conversation.copy(modelOverride = backupModel))
                 dev.locus.core.agent.FallbackModel(config.id, config.model, FallbackChain.label(config, config.model), directory.capabilities(backup, config.model)) {
                     access.missing(config)?.let { throw dev.locus.core.llm.LlmException(it) }
