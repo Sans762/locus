@@ -22,6 +22,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Compile the standalone Double app
         run: ./gradlew -p double-app :app:assembleDebug
+      - name: Run agent policy unit tests
+        run: ./gradlew -p double-app :app:testDebugUnitTest
       - uses: actions/upload-artifact@v4
         if: success()
         with:
