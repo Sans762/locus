@@ -55,6 +55,14 @@ class LocalLlmRuntime(private val modelPath: String) : AutoCloseable {
         }
     }
 
+    /** Requests native generation to stop; safe to call while the response Flow is suspended. */
+    fun cancelCurrent() {
+        if (closing.get()) return
+        shutdownScope.launch {
+            withContext(nativeDispatcher) { conversation?.cancelProcess() }
+        }
+    }
+
     fun reply(prompt: String): Flow<String> = flow {
         require(prompt.isNotBlank()) { "Prompt must not be blank" }
         check(!closing.get()) { "Local model runtime is closing" }
@@ -81,14 +89,23 @@ class LocalLlmRuntime(private val modelPath: String) : AutoCloseable {
     override fun close() {
         if (!closing.compareAndSet(false, true)) return
         shutdownScope.launch {
-            withContext(nativeDispatcher) {
-                conversation?.close()
-                conversation = null
-                engine?.close()
-                engine = null
+            try {
+                withContext(nativeDispatcher) {
+                    try {
+                        conversation?.close()
+                    } finally {
+                        conversation = null
+                        try {
+                            engine?.close()
+                        } finally {
+                            engine = null
+                        }
+                    }
+                }
+            } finally {
+                nativeDispatcher.close()
+                shutdownScope.cancel()
             }
-            nativeDispatcher.close()
-            shutdownScope.cancel()
         }
     }
 }
