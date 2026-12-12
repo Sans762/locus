@@ -162,7 +162,7 @@ class OnDeviceModels @Inject constructor(@param:ApplicationContext private val c
     }
 
     /** Called by [ModelDownloadWorker]; does the actual transfer and verification. */
-    internal suspend fun runDownload(id: String, onProgress: suspend (Long, Long) -> Unit) {
+    internal suspend fun runDownload(id: String, onProgress: suspend (Long, Long) -> Unit): Boolean {
         val model = model(id) ?: return
         try {
             val part = File(dir, "${model.id}.part")
@@ -175,11 +175,13 @@ class OnDeviceModels @Inject constructor(@param:ApplicationContext private val c
             }
             promoteVerifiedModel(part, file(model), File(dir, "${model.id}.verified"), actual)
             set(id, ModelState.Ready)
+            true
         } catch (e: kotlinx.coroutines.CancellationException) {
             set(id, ModelState.NotDownloaded)
             throw e
         } catch (e: Exception) {
             set(id, ModelState.Failed(e.message ?: e.toString()))
+            false
         }
     }
 
