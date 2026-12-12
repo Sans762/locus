@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.ensureActive
 import java.io.File
 import java.io.RandomAccessFile
 import java.net.HttpURLConnection
@@ -227,6 +228,7 @@ class OnDeviceModels @Inject constructor(@param:ApplicationContext private val c
             val code = try {
                 connection.responseCode
             } catch (e: java.io.IOException) {
+                coroutineContext.ensureActive()
                 throw RetryableModelDownloadException("Network interrupted while starting the download. It will resume automatically.", e)
             }
             if (code !in 200..299) {
@@ -241,6 +243,7 @@ class OnDeviceModels @Inject constructor(@param:ApplicationContext private val c
                 val input = try {
                     connection.inputStream
                 } catch (e: java.io.IOException) {
+                    coroutineContext.ensureActive()
                     throw RetryableModelDownloadException("Network interrupted while opening the download. It will resume automatically.", e)
                 }
                 input.use {
@@ -250,6 +253,7 @@ class OnDeviceModels @Inject constructor(@param:ApplicationContext private val c
                         val n = try {
                             it.read(buf)
                         } catch (e: java.io.IOException) {
+                            coroutineContext.ensureActive()
                             throw RetryableModelDownloadException("Network interrupted during download. The partial file will resume automatically.", e)
                         }
                         if (n < 0) break
