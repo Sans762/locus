@@ -2,7 +2,7 @@
 
 Status: shipped in main 2026-11-10. Every module's own UI text is in resources and translated into es, pt (Brazilian) and zh-Hans; `MissingTranslation` and `ExtraTranslation` are lint errors. Not yet tried on the phone or by native speakers. What is still English is listed under [Still English](#still-english). Code: `AppLocale` and `UiText` (core/designsystem), `LanguageSettings.kt` (feature/settings), `HardcodedTextGuardTest` (core/designsystem), `tools/i18n_check.py`, `androidResources` in `app/build.gradle.kts`, `lint.xml`.
 
-Double ships in English, Spanish, Portuguese (Brazil), Simplified Chinese, and an initial Thai translation. Thai coverage is still partial; untranslated feature text falls back to English until each module is reviewed. The user picks a language for Locus alone in Settings → Language, or in App info → Language on Android 13 and later.
+Double ships in English, Spanish, Portuguese (Brazil), Simplified Chinese, and an initial Thai translation. Thai coverage is still partial; untranslated feature text falls back to English until each module is reviewed. The user picks a language for Double alone in Settings → Language, or in App info → Language on Android 13 and later.
 
 ## Languages and folders
 
@@ -19,13 +19,15 @@ Double ships in English, Spanish, Portuguese (Brazil), Simplified Chinese, and a
 - `app/src/main/res/resources.properties` says `values` is `en-US`. AGP builds the LocaleConfig Android 13+ shows in App info from the folders (`generateLocaleConfig = true`), and `localeFilters` keeps it, and the APK, to these five. Libraries ship dozens of languages, and Android would otherwise offer a language whose screens are English.
 - Debug builds turn on the pseudo-locales (`isPseudoLocalesEnabled`): English (XA) stretches and accents every resource string, and Arabic (XB) mirrors the layout. Text that stays plain English in en-XA is still hardcoded.
 
+Thai has initial translations for the app shell, home/chat, first-run setup, settings hub, workspace, tasks, memory/skills and shared controls. This is deliberately partial: any key without a Thai override falls back to English. The current `tools/i18n_check.py` validates es, pt and zh-Hans only; Thai must be added to that validator when its module coverage is complete. Do not describe Thai as fully translated until that check and native-language review pass.
+
 ## The per-app language
 
 Android's own per-app language, through `AppLocale` (core/designsystem), which calls `LocaleManager.applicationLocales` ([official guide](https://developer.android.com/guide/topics/resources/app-languages)). It needs Android 13 (API 33):
 
 - Android stores the choice, keeps it in sync with App info → Language, backs it up, and recreates the activities in it. Compose recomposes and `stringResource` resolves in the new language.
-- Below API 33 Locus follows the phone's language and Settings doesn't show the Language row. The guide's only way to choose a language there is AppCompat (`AppCompatDelegate` with an `AppCompatActivity` and an AppCompat theme); Locus stays a Compose `ComponentActivity` app with its platform theme, so it doesn't use it.
-- With `generateLocaleConfig`, Android 13+ also lists Locus under Settings → System → Languages → App languages, picker or not.
+- Below API 33 Double follows the phone's language and Settings doesn't show the Language row. The guide's only way to choose a language there is AppCompat (`AppCompatDelegate` with an `AppCompatActivity` and an AppCompat theme); Locus stays a Compose `ComponentActivity` app with its platform theme, so it doesn't use it.
+- With `generateLocaleConfig`, Android 13+ also lists Double under Settings → System → Languages → App languages, picker or not.
 
 Changing the language recreates the open screens. Settings → Language lists "Same as phone" (an empty locale list) and the five languages, each named in its own language and never translated, so someone who picked the wrong one can find theirs.
 
@@ -37,7 +39,7 @@ Changing the language recreates the open screens. Settings → Language lists "S
 - **Plurals** have every CLDR category the language uses: `one` and `other` in English; `one`, `many` and `other` in Spanish and Portuguese (`many` is for large round numbers such as 1 000 000); `other` only in Chinese. Never build a plural from `if (n == 1)`.
 - **Arguments are positional**: `%1$s`, `%2$d`. Translators reorder them; a bare `%s` can't move.
 - **Escaping**: `\'` or a string in double quotes for an apostrophe, `\"` for a quote, `\n` for a line break, `%%` for a percent sign in a formatted string, `&lt;` and `&amp;` for XML. `…` is one character (`&#8230;` or the character itself), not three dots.
-- **`translatable="false"`** for anything that isn't words: the brand (Locus), product and provider names, URLs, commands, file names, model ids, units Locus doesn't translate.
+- **`translatable="false"`** for anything that isn't words: the brand (Double), product and provider names, URLs, commands, file names, model ids, units Double doesn't translate.
 - **Language names** in the picker are written in their own language, not translated.
 - **Text that names a Settings page** ("… in Settings → Battery & heat") passes that page to the link or button shown with it: `SettingsLinkIn(text, destination = SettingsDestination.Battery)`, `SettingsActionFor(text, destination = …)`, `hasSettingsAction(text, destination = …)`, `TaskBudgetEditor(…, costNoteDestination = …)`. Without one they find the page by reading the English "Settings → …" in the text; only English messages from `core/agent`, `core/data` and other untranslated sources still rely on that. Translators don't need to keep the English wording, the word "Settings" or the arrow: the link opens the right page whatever the sentence says.
 
