@@ -67,7 +67,7 @@ class AgentOrchestrator(
         require(maxRounds in 1..10)
         require(maxToolCalls in 0..8)
         require(maxToolOutputChars in 128..16_000)
-        require(maxRunMillis in 1_000..120_000)
+        require(maxRunMillis in 10..120_000)
     }
 
     suspend fun run(userInput: String): AgentRunResult {
