@@ -33,10 +33,14 @@ class AgentPolicyTest {
     }
 
     @Test
-    fun shellCommandsNeverRunWithoutApproval() {
+    fun allShellCommandsAreDeniedUntilSandboxExists() {
         assertEquals(
-            PolicyDecision.REQUIRE_USER_APPROVAL,
+            PolicyDecision.DENY,
             policy.evaluate(AgentAction(AgentCapability.EXECUTE_SHELL, "ls -la"))
+        )
+        assertEquals(
+            PolicyDecision.DENY,
+            policy.evaluate(AgentAction(AgentCapability.EXECUTE_SHELL, "rm -rf /"))
         )
     }
 
