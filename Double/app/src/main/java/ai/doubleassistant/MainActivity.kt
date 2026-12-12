@@ -141,6 +141,8 @@ private fun DoubleScreen(context: Context) {
     val messages = remember { mutableStateListOf<ChatMessage>() }
     val memories = remember { mutableStateListOf<MemoryRecord>() }
     var memoryDraft by rememberSaveable { mutableStateOf("") }
+    var editingMemoryId by remember { mutableStateOf<String?>(null) }
+    var editingMemoryDraft by rememberSaveable { mutableStateOf("") }
     var backupPassphrase by remember { mutableStateOf("") }
     var showMemory by rememberSaveable { mutableStateOf(false) }
     val exportMemoryLauncher = rememberLauncherForActivityResult(
@@ -451,14 +453,56 @@ private fun DoubleScreen(context: Context) {
                     items(memories, key = { it.id }) { memory ->
                         Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF111A22))) {
                             Column(Modifier.padding(12.dp)) {
-                                Text(memory.value, color = Color.White)
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                                    OutlinedButton(onClick = {
-                                        scope.launch {
-                                            withContext(Dispatchers.IO) { memoryStore.delete(memory.id) }
-                                            memories.removeAll { it.id == memory.id }
-                                        }
-                                    }) { Text("ลบ") }
+                                if (editingMemoryId == memory.id) {
+                                    OutlinedTextField(
+                                        value = editingMemoryDraft,
+                                        onValueChange = { editingMemoryDraft = it },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        label = { Text("แก้ไขความจำ") },
+                                        minLines = 2,
+                                    )
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                                        OutlinedButton(onClick = {
+                                            editingMemoryId = null
+                                            editingMemoryDraft = ""
+                                        }) { Text("ยกเลิก") }
+                                        Button(
+                                            enabled = editingMemoryDraft.isNotBlank(),
+                                            onClick = {
+                                                val updated = memory.copy(value = editingMemoryDraft.trim())
+                                                scope.launch {
+                                                    try {
+                                                        withContext(Dispatchers.IO) { memoryStore.put(updated) }
+                                                        val index = memories.indexOfFirst { it.id == memory.id }
+                                                        if (index >= 0) memories[index] = updated
+                                                        editingMemoryId = null
+                                                        editingMemoryDraft = ""
+                                                        status = "บันทึกการแก้ไขความจำแล้ว"
+                                                    } catch (error: Exception) {
+                                                        status = "แก้ไขความจำไม่สำเร็จ: ${error.message ?: "unknown error"}"
+                                                    }
+                                                }
+                                            },
+                                        ) { Text("บันทึก") }
+                                    }
+                                } else {
+                                    Text(memory.value, color = Color.White)
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                                        OutlinedButton(onClick = {
+                                            editingMemoryId = memory.id
+                                            editingMemoryDraft = memory.value
+                                        }) { Text("แก้ไข") }
+                                        OutlinedButton(onClick = {
+                                            scope.launch {
+                                                try {
+                                                    withContext(Dispatchers.IO) { memoryStore.delete(memory.id) }
+                                                    memories.removeAll { it.id == memory.id }
+                                                } catch (error: Exception) {
+                                                    status = "ลบความจำไม่สำเร็จ: ${error.message ?: "unknown error"}"
+                                                }
+                                            }
+                                        }) { Text("ลบ") }
+                                    }
                                 }
                             }
                         }
