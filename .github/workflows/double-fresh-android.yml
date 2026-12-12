@@ -1,4 +1,5 @@
 name: Double fresh Android build
+# Rebuild after Kotlin compilerOptions compatibility fix.
 on:
   push:
     branches: [double/fresh-rebuild]
