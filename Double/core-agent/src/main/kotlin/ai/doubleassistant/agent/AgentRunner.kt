@@ -15,7 +15,7 @@ class AgentRunner(
     private val tools: ToolRegistry,
     private val approvals: ApprovalGate,
     private val verifier: OutputVerifier,
-    private val journal: AgentJournal = NoOpAgentJournal,
+    private val journal: AgentJournal,
     private val maxActions: Int = 12,
     private val actionTimeoutMs: Long = 30_000,
 ) {
@@ -53,13 +53,14 @@ class AgentRunner(
             val tool = tools[action.toolName]
                 ?: return failed("Unknown tool: ${action.toolName}", receipts, plan.summary)
 
-            // The tool implementation is authoritative. A model cannot downgrade a dangerous tool
-            // by labelling its planned action SAFE.
+            // Tool code is authoritative. A model cannot downgrade a dangerous tool by labelling
+            // the planned action SAFE. The approval UI receives the elevated risk too.
             val needsApproval = action.risk == ActionRisk.REQUIRES_APPROVAL ||
                 tool.risk == ActionRisk.REQUIRES_APPROVAL
             if (needsApproval) {
+                val approvalRequest = action.copy(risk = ActionRisk.REQUIRES_APPROVAL)
                 val approved = try {
-                    approvals.approve(action)
+                    approvals.approve(approvalRequest)
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (error: Exception) {

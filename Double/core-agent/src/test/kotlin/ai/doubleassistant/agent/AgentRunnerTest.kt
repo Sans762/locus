@@ -22,6 +22,7 @@ class AgentRunnerTest {
             })),
             approvals = ApprovalGate { true },
             verifier = OutputVerifier { _, output -> output == "note contents" },
+            journal = NoOpAgentJournal,
         )
 
         val result = runner.run("Read my note")
@@ -46,6 +47,7 @@ class AgentRunnerTest {
             })),
             approvals = ApprovalGate { false },
             verifier = OutputVerifier { _, _ -> true },
+            journal = NoOpAgentJournal,
         )
 
         val result = runner.run("Write a file")
@@ -58,6 +60,7 @@ class AgentRunnerTest {
     @Test
     fun `tool declared risk cannot be downgraded by planner`() = runBlocking {
         var executions = 0
+        var approvalRisk: ActionRisk? = null
         val action = PlannedAction("a1", "Delete files", "delete_files", risk = ActionRisk.SAFE)
         val runner = AgentRunner(
             planner = AgentPlanner { AgentPlan("Delete files", listOf(action)) },
@@ -69,14 +72,19 @@ class AgentRunnerTest {
                     return ToolOutcome.Success("deleted")
                 }
             })),
-            approvals = ApprovalGate { false },
+            approvals = ApprovalGate { requested ->
+                approvalRisk = requested.risk
+                false
+            },
             verifier = OutputVerifier { _, _ -> true },
+            journal = NoOpAgentJournal,
         )
 
         val result = runner.run("Delete files")
 
         assertEquals(RunStatus.DENIED, result.status)
         assertEquals(0, executions)
+        assertEquals(ActionRisk.REQUIRES_APPROVAL, approvalRisk)
     }
 
     @Test
@@ -105,6 +113,7 @@ class AgentRunnerTest {
             ),
             approvals = ApprovalGate { true },
             verifier = OutputVerifier { _, output -> output == "verified" },
+            journal = NoOpAgentJournal,
         )
 
         val result = runner.run("Do two steps")
@@ -130,6 +139,7 @@ class AgentRunnerTest {
             })),
             approvals = ApprovalGate { true },
             verifier = OutputVerifier { _, _ -> true },
+            journal = NoOpAgentJournal,
             maxActions = 2,
         )
 
