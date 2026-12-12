@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workspace_files_title">พื้นที่ทำงาน</string>
+    <string name="workspace_files_label">ไฟล์</string>
+    <string name="workspace_files_trash_title">ถังขยะ</string>
+    <string name="workspace_files_trash_subtitle">ไฟล์ที่ลบหรือถูกเขียนทับ</string>
+    <string name="workspace_files_preview">ดูตัวอย่าง</string>
+    <string name="workspace_files_source">แหล่งที่มา</string>
+    <string name="workspace_files_actions">จัดการไฟล์</string>
+    <string name="workspace_files_open_with">เปิดด้วย…</string>
+    <string name="workspace_files_share">แชร์</string>
+    <string name="workspace_files_export">ส่งออก</string>
+    <string name="workspace_files_copy_text">คัดลอกข้อความ</string>
+    <string name="workspace_files_delete">ลบ</string>
+    <string name="workspace_files_terminal">เทอร์มินัล</string>
+    <string name="workspace_files_browser">เบราว์เซอร์</string>
+    <string name="workspace_files_import">นำเข้าไฟล์</string>
+    <string name="workspace_files_reconnect">เชื่อมต่อใหม่</string>
+    <string name="workspace_files_folder_empty_title">โฟลเดอร์นี้ยังว่าง</string>
+    <string name="workspace_files_workspace_empty_title">พื้นที่ทำงานยังว่าง</string>
+    <string name="workspace_heat_title">โทรศัพท์มีอุณหภูมิสูง</string>
+    <string name="workspace_heat_not_now">ไว้ก่อน</string>
+    <string name="workspace_heat_stop_services">หยุดบริการ</string>
+    <string name="workspace_trash_empty_title">ถังขยะว่าง</string>
+</resources>
