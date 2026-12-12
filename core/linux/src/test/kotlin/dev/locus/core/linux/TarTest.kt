@@ -67,6 +67,33 @@ class TarTest {
     }
 
     @Test
+    fun `rejects oversized GNU long-name metadata before allocating its declared size`() {
+        val root = Files.createTempDirectory("locus-tar-large-metadata").toFile()
+        try {
+            val header = ByteArray(512)
+            "PaxHeaders/entry".toByteArray().copyInto(header)
+            octal(header, 100, 8, 0x1a4)
+            octal(header, 108, 8, 0)
+            octal(header, 116, 8, 0)
+            octal(header, 124, 12, 65 * 1024)
+            octal(header, 136, 12, 0)
+            header[156] = 'L'.code.toByte()
+            "ustar".toByteArray().copyInto(header, 257)
+            header[262] = 0
+            header[263] = '0'.code.toByte()
+            header[264] = '0'.code.toByte()
+            val checksum = header.sumOf { it.toInt() and 0xff }
+            octal(header, 148, 8, checksum)
+
+            assertFailsWith<java.io.IOException> {
+                Tar.extract(header.inputStream(), root)
+            }
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
     fun `propagates cancellation from extraction checkpoints`() {
         val root = Files.createTempDirectory("locus-tar-cancel").toFile()
         try {
