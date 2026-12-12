@@ -109,8 +109,20 @@ jobs:
       - name: Restore stable debug signing key
         uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
+          path: Double/debug.keystore
           key: double-debug-signing-v1
+
+      - name: Create development signing key if missing
+        run: |
+          if [ ! -s Double/debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore Double/debug.keystore \
+              -storepass double-debug \
+              -alias doubledebug \
+              -keypass double-debug \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Double Development, OU=Debug, O=Double, L=Local, ST=Local, C=TH"
+          fi
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -146,7 +158,7 @@ jobs:
         run: gradle -p Double :app:assembleDebug --no-daemon
 
       - name: Verify stable debug signing key exists
-        run: test -s "$HOME/.android/debug.keystore"
+        run: test -s "Double/debug.keystore"
 
       - name: Verify Linux runtime is packaged in APK
         run: |
