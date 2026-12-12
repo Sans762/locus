@@ -64,9 +64,11 @@ Double is a phone-resident personal agent, not a chat skin. The user states an o
 - **Memory & Skills:** searchable memory, skill library and connected tools.
 - **Settings:** language, models and network policy, voice, permissions, battery/thermal policy, backup/restore, privacy and diagnostics.
 
-Navigation must preserve active task state. The primary composer is available from Home and chat; advanced tools are reached contextually rather than as a dense first-level menu.
+The existing proven home screen remains the primary entry point: its top bar provides search, coding agents and settings; the active-task/Needs-you feed stays above recent chats; the Ask composer remains anchored at the bottom. Tasks, workspace, library and insights are opened from contextual home cards and their own destinations rather than adding a second row of competing controls. A task remains alive and recoverable while the user moves between these destinations. This keeps the proven interaction model and avoids covering the composer with a decorative bottom navigation bar.
 
 ## Visual system
+
+The launcher uses a linked double-orbit mark: two distinct loops that overlap without looking like a generic chat bubble. Its adaptive monochrome variant uses the same silhouette. The app identity is midnight navy with electric-blue and cyan highlights.
 
 - Midnight navy surfaces with a restrained electric-blue identity accent; cyan is reserved for secondary information, green for success, amber for approval and red for failure.
 - Light mode uses cool paper surfaces and ink text. Dark mode uses deep blue-black surfaces with distinct elevation levels.
