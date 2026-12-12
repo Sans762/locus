@@ -1,6 +1,6 @@
 <resources>
     <!-- The brand, never translated (docs/design/localization.md). -->
-    <string name="app_name" translatable="false">Locus</string>
+    <string name="app_name" translatable="false">Double</string>
     <!-- The name of the language these resources are in, in that language. It gives each language
          folder (values-es, values-pt, values-b+zh+Hans) a resource, so the generated LocaleConfig
          lists it; the app's own strings arrive in later batches. -->
@@ -11,16 +11,16 @@
     <string name="shortcut_voice_long">Talk with Locus (voice mode)</string>
     <string name="shortcut_workspace">Workspace</string>
     <!-- Quick settings tile: at most 18 characters. -->
-    <string name="tile_ask">Ask Locus</string>
+    <string name="tile_ask">Ask Double</string>
     <!-- The entry in other apps' text selection menu (ACTION_PROCESS_TEXT). -->
-    <string name="process_text_label">Locus</string>
-    <string name="automation_label">Locus automation</string>
+    <string name="process_text_label">Double</string>
+    <string name="automation_label">Double automation</string>
     <string name="permission_run_task_label">start Locus tasks</string>
     <string name="permission_run_task_description">Lets the app ask Locus to start chats, workflows and scheduled tasks. They run with your usual approvals, and Locus treats what the app sends as untrusted.</string>
     <!-- Home-screen widget (LocusWidget). -->
-    <string name="widget_label">Locus status</string>
-    <string name="widget_description">What Locus is doing, approvals waiting, the latest scheduled task, and Ask Locus</string>
-    <string name="widget_ask">Ask Locus</string>
+    <string name="widget_label">Double status</string>
+    <string name="widget_description">What Double is doing, approvals waiting, the latest scheduled task, and Ask Double</string>
+    <string name="widget_ask">Ask Double</string>
     <!-- The usage widget (LocusUsageWidget). -->
     <string name="widget_usage_label">Locus usage</string>
     <string name="widget_usage_description">Today\'s spend and tokens across your providers, and the running task\'s budget</string>
@@ -75,7 +75,7 @@
     <string name="widget_usage_of">%1$s of %2$s</string>
     <string name="widget_usage_parts">%1$s · %2$s</string>
     <!-- The default-assistant entry (ACTION_ASSIST): the name in Settings → Default apps → Digital assistant app. -->
-    <string name="assist_label">Locus</string>
+    <string name="assist_label">Double</string>
     <!-- Notices and sheets in the main window (MainActivity.kt). -->
     <string name="app_restore_unfinished_title">Restore didn\'t finish</string>
     <string name="app_restore_tasks_off_title">Scheduled tasks are off</string>
