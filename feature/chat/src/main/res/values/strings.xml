@@ -2263,4 +2263,9 @@
     <string name="agents_slash_acp">Pick a coding agent for this chat</string>
     <string name="agents_unadopt">Use Double instead</string>
     <string name="agents_switch_to">Switch to</string>
+    <string name="external_permission_locus_title">%1$s asks to use Double’s tools</string>
+    <string name="external_permission_locus_body">Double will carry out this action only after you approve it.</string>
+    <string name="chat_voice_locus">Double</string>
+    <string name="chat_voice_locus_asks">Double is listening</string>
+    <string name="chat_voice_say_locus_wants">Double wants to</string>
 </resources>
