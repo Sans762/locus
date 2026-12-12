@@ -848,7 +848,8 @@ class ChatViewModel @AssistedInject constructor(
 
     /** Whether the chat's provider runs on the device: its replies get a speed line ([withSpeeds]). */
     private val onDeviceChat = combine(conversations.observe(conversationId), settings.settings) { conversation, s ->
-        s.provider(conversation?.providerId)?.format == dev.locus.core.model.ApiFormat.ON_DEVICE
+        s.provider(conversation?.providerId)?.format == dev.locus.core.model.ApiFormat.ON_DEVICE ||
+            s.providers.any { it.format == dev.locus.core.model.ApiFormat.ON_DEVICE }
     }.distinctUntilChanged()
 
     /**
