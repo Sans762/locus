@@ -424,8 +424,10 @@ class AgentRunner @Inject constructor(
             try {
                 beforeStartupRecovery()
                 recoverInterrupted()
-            } finally {
                 startupRecovery.complete(Unit)
+            } catch (e: Throwable) {
+                startupRecovery.completeExceptionally(e)
+                throw e
             }
         }
         // Each chat shows whether its side jobs are on hold for heat or battery saver.
@@ -1036,12 +1038,14 @@ class AgentRunner @Inject constructor(
 
     /** What a run's [self] job does ([startRun]): [block], what's waiting after it, then the cleanup however it ended. */
     private suspend fun runJob(conversationId: String, record: RunRecord, task: Boolean, self: Job, block: suspend () -> Unit) {
-        startupRecovery.await()
-        // The task's record for its receipt ([task] is false for a summary the user asked for: not a task).
-        taskEnds.remove(conversationId)
-        val taskId = if (task) receipts.begin(conversationId) else null
+        var taskId: String? = null
         var failure: Throwable? = null
         try {
+            // Recovery repairs dangling tool calls before any new request can read this transcript.
+            startupRecovery.await()
+            // The task's record for its receipt ([task] is false for a summary the user asked for: not a task).
+            taskEnds.remove(conversationId)
+            taskId = if (task) receipts.begin(conversationId) else null
             // One budget for everything this job runs: the turn, and any continuation with helper reports.
             budgets.start(conversationId)
             block()
