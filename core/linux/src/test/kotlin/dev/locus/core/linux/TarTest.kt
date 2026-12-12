@@ -23,6 +23,21 @@ class TarTest {
     }
 
     @Test
+    fun `rejects a partially written next tar header instead of accepting an incomplete rootfs`() {
+        val root = Files.createTempDirectory("locus-tar-truncated-header").toFile()
+        try {
+            val completeEntry = tar("hello.txt", "hello".toByteArray()).readBytes().dropLast(1024).toByteArray()
+            val truncated = completeEntry + ByteArray(100) { 1 }
+            assertFailsWith<java.io.EOFException> {
+                Tar.extract(truncated.inputStream(), root)
+            }
+            assertEquals("hello", File(root, "hello.txt").readText())
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
     fun `propagates cancellation from extraction checkpoints`() {
         val root = Files.createTempDirectory("locus-tar-cancel").toFile()
         try {
