@@ -56,6 +56,30 @@ class AgentRunnerTest {
     }
 
     @Test
+    fun `tool declared risk cannot be downgraded by planner`() = runBlocking {
+        var executions = 0
+        val action = PlannedAction("a1", "Delete files", "delete_files", risk = ActionRisk.SAFE)
+        val runner = AgentRunner(
+            planner = AgentPlanner { AgentPlan("Delete files", listOf(action)) },
+            tools = ToolRegistry(listOf(object : AgentTool {
+                override val name = "delete_files"
+                override val risk = ActionRisk.REQUIRES_APPROVAL
+                override suspend fun execute(arguments: Map<String, String>): ToolOutcome {
+                    executions++
+                    return ToolOutcome.Success("deleted")
+                }
+            })),
+            approvals = ApprovalGate { false },
+            verifier = OutputVerifier { _, _ -> true },
+        )
+
+        val result = runner.run("Delete files")
+
+        assertEquals(RunStatus.DENIED, result.status)
+        assertEquals(0, executions)
+    }
+
+    @Test
     fun `unverified output stops the plan`() = runBlocking {
         var secondActionRan = false
         val first = PlannedAction("a1", "Run first", "first")
@@ -66,10 +90,12 @@ class AgentRunnerTest {
                 listOf(
                     object : AgentTool {
                         override val name = "first"
+                        override val risk = ActionRisk.SAFE
                         override suspend fun execute(arguments: Map<String, String>) = ToolOutcome.Success("uncertain")
                     },
                     object : AgentTool {
                         override val name = "second"
+                        override val risk = ActionRisk.SAFE
                         override suspend fun execute(arguments: Map<String, String>): ToolOutcome {
                             secondActionRan = true
                             return ToolOutcome.Success("done")
@@ -96,6 +122,7 @@ class AgentRunnerTest {
             planner = AgentPlanner { AgentPlan("Too long", actions) },
             tools = ToolRegistry(listOf(object : AgentTool {
                 override val name = "safe"
+                override val risk = ActionRisk.SAFE
                 override suspend fun execute(arguments: Map<String, String>): ToolOutcome {
                     executions++
                     return ToolOutcome.Success("ok")

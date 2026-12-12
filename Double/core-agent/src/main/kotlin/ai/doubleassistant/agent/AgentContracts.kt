@@ -23,6 +23,7 @@ data class PlannedAction(
     val description: String,
     val toolName: String,
     val arguments: Map<String, String> = emptyMap(),
+    /** A planner may request more caution, but cannot lower a tool's declared risk. */
     val risk: ActionRisk = ActionRisk.SAFE,
 )
 
@@ -57,6 +58,11 @@ fun interface AgentPlanner {
 
 interface AgentTool {
     val name: String
+
+    /** Defaults to approval-required; a tool implementation must explicitly declare itself safe. */
+    val risk: ActionRisk
+        get() = ActionRisk.REQUIRES_APPROVAL
+
     suspend fun execute(arguments: Map<String, String>): ToolOutcome
 }
 

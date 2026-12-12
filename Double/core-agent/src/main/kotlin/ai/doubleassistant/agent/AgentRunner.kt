@@ -50,7 +50,14 @@ class AgentRunner(
 
         val receipts = mutableListOf<ActionReceipt>()
         for (action in plan.actions) {
-            if (action.risk == ActionRisk.REQUIRES_APPROVAL) {
+            val tool = tools[action.toolName]
+                ?: return failed("Unknown tool: ${action.toolName}", receipts, plan.summary)
+
+            // The tool implementation is authoritative. A model cannot downgrade a dangerous tool
+            // by labelling its planned action SAFE.
+            val needsApproval = action.risk == ActionRisk.REQUIRES_APPROVAL ||
+                tool.risk == ActionRisk.REQUIRES_APPROVAL
+            if (needsApproval) {
                 val approved = try {
                     approvals.approve(action)
                 } catch (cancelled: CancellationException) {
@@ -71,9 +78,6 @@ class AgentRunner(
                     return AgentRunResult(RunStatus.DENIED, plan.summary, receipts.toList(), receipt.reason)
                 }
             }
-
-            val tool = tools[action.toolName]
-                ?: return failed("Unknown tool: ${action.toolName}", receipts, plan.summary)
 
             val outcome = try {
                 withTimeout(actionTimeoutMs) { tool.execute(action.arguments) }
