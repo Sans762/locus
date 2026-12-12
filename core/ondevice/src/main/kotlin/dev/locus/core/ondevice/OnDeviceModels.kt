@@ -33,6 +33,16 @@ internal class RetryableModelDownloadException(message: String, cause: Throwable
     java.io.IOException(message, cause)
 
 /**
+ * Cheap startup check for a previously verified model. Avoid hashing multi-gigabyte files on the
+ * main thread; require the recorded checksum to match this catalog entry and the expected size.
+ * The full SHA-256 is checked before the marker is first written.
+ */
+internal fun hasVerifiedModelFile(file: File, marker: File, expectedSize: Long, expectedSha256: String): Boolean =
+    file.isFile &&
+        file.length() == expectedSize &&
+        runCatching { marker.readText() == expectedSha256 }.getOrDefault(false)
+
+/**
  * Atomically promotes a checksum-verified partial download to the model path.
  *
  * File.renameTo returns false on some filesystem failures instead of throwing. Ignoring that return
@@ -142,7 +152,7 @@ class OnDeviceModels @Inject constructor(@param:ApplicationContext private val c
 
     private fun initialState(model: OnDeviceModel): ModelState {
         val file = file(model)
-        return if (file.exists() && file.length() == model.sizeBytes && File(dir, "${model.id}.verified").exists()) ModelState.Ready else ModelState.NotDownloaded
+        return if (hasVerifiedModelFile(file, File(dir, "${model.id}.verified"), model.sizeBytes, model.sha256)) ModelState.Ready else ModelState.NotDownloaded
     }
 
     /**
