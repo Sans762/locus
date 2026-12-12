@@ -1774,6 +1774,7 @@
     <string name="chat_share_publish_note">A page on your own Netlify, Cloudflare or Vercel account that anyone with the link can open.</string>
     <string name="chat_share_publish">Publish…</string>
     <string name="chat_publish_page_you">You</string>
+    <string name="chat_publish_page_locus">Double</string>
     <string name="chat_publish_page_subtitle">%1$s · Published from Double</string>
     <string name="chat_publish_page_no_date">Published from Double</string>
     <string name="chat_publish_page_summarised">Earlier messages were summarised here.</string>
