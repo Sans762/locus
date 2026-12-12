@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="locale_name">ไทย</string>
+    <string name="shortcut_new_chat">เริ่มบทสนทนาใหม่</string>
+    <string name="shortcut_voice">สนทนาด้วยเสียง</string>
+    <string name="shortcut_voice_long">พูดคุยกับ Double ด้วยเสียง</string>
+    <string name="shortcut_workspace">พื้นที่ทำงาน</string>
+    <string name="tile_ask">ถาม Double</string>
+    <string name="process_text_label">Double</string>
+    <string name="automation_label">ระบบอัตโนมัติของ Double</string>
+    <string name="permission_run_task_label">เริ่มงานของ Double</string>
+    <string name="widget_label">สถานะ Double</string>
+    <string name="widget_ask">ถาม Double</string>
+    <string name="widget_idle">พร้อมใช้งาน</string>
+    <string name="widget_working">กำลังทำงาน</string>
+    <string name="widget_scheduled">กำลังทำงานตามกำหนด</string>
+    <string name="widget_run_done">เสร็จแล้ว</string>
+    <string name="widget_run_failed">ไม่สำเร็จ</string>
+    <string name="widget_run_stopped">หยุดแล้ว</string>
+    <string name="widget_usage_today">วันนี้</string>
+    <string name="assist_label">Double</string>
+    <string name="app_restore_unfinished_title">กู้คืนข้อมูลไม่สำเร็จ</string>
+    <string name="app_restore_tasks_off_title">ปิดงานตามกำหนดเวลาอยู่</string>
+    <string name="app_storage_keys_locked_title">กรุณาป้อนคีย์ที่บันทึกไว้อีกครั้ง</string>
+    <string name="app_storage_keys_restored_title">กู้คืนคีย์ที่บันทึกไว้แล้ว</string>
+    <string name="app_storage_reset_title">รีเซ็ตการตั้งค่าแล้ว</string>
+    <string name="app_keys_reset_title">เปิดคีย์ที่บันทึกไว้ไม่ได้</string>
+    <string name="app_keys_reset_action">รีเซ็ต</string>
+    <string name="app_automation_off_title">อนุญาตให้แอปอื่นเริ่มงานของ Double หรือไม่</string>
+    <string name="app_automation_turn_on">เปิดใช้งาน</string>
+    <string name="app_automation_request_title">อนุญาตคำขอนี้หรือไม่</string>
+    <string name="app_automation_from">จาก %1$s</string>
+    <string name="app_automation_run_once">ทำงานครั้งเดียว</string>
+    <string name="app_automation_deny">ไม่อนุญาต</string>
+    <string name="app_automation_never">ไม่อนุญาตเสมอ</string>
+    <string name="app_automation_always">อนุญาตเสมอ</string>
+    <string name="app_activity_this_task">งานนี้</string>
+</resources>
