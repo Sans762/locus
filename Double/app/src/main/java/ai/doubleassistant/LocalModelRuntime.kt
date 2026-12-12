@@ -134,12 +134,10 @@ class LocalModelRuntime(context: Context) {
             if (mutableState.value.busy || !mutableState.value.ready) return@launch
             mutableState.update { it.copy(busy = true, reply = "", error = null) }
             try {
-                activeConversation.sendMessageStream(prompt, maxOutputToken = 512).collect { message ->
-                    if (message.finishReason == null) {
-                        val chunk = message.toString()
-                        if (chunk.isNotEmpty()) {
-                            mutableState.update { it.copy(reply = it.reply + chunk) }
-                        }
+                activeConversation.sendMessageAsync(prompt).collect { message ->
+                    val chunk = message.toString()
+                    if (chunk.isNotEmpty()) {
+                        mutableState.update { it.copy(reply = it.reply + chunk) }
                     }
                 }
             } catch (cancelled: CancellationException) {
