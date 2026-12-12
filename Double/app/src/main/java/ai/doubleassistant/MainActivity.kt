@@ -184,7 +184,7 @@ private fun DoubleScreen(context: Context) {
                             val input = context.contentResolver.openInputStream(uri)
                                 ?: error("Cannot open selected backup")
                             input.use { source -> temporary.outputStream().use { source.copyTo(it) } }
-                            memoryStore.importEncryptedFrom(temporary, passphrase, replace = true)
+                            memoryStore.importEncryptedFrom(temporary, passphrase, replace = false)
                             memoryStore.all()
                         } finally {
                             temporary.delete()
