@@ -333,7 +333,17 @@ class SettingsViewModel @Inject constructor(
      * credentials. [backupKeys] works like [apiKey], for the backup keys (commas or new lines between them).
      */
     fun saveProvider(config: ProviderConfig, apiKey: String?, network: NetworkSecretEdits = NetworkSecretEdits(), backupKeys: String? = null) =
-        viewModelScope.launch { settings.saveProvider(config, apiKey, network, backupKeys) }
+        viewModelScope.launch {
+            settings.saveProvider(config, apiKey, network, backupKeys)
+            if (config.format == dev.locus.core.model.ApiFormat.ON_DEVICE) {
+                // Saving Double's local runtime makes it the default for every new chat and starts
+                // a resumable Wi-Fi-only model download. Mobile data remains a separate opt-in.
+                settings.setDefaultProvider(config.id)
+                if (!models.isReady(config.model)) {
+                    models.download(config.model, settings.current().power.downloadsUnmeteredOnly)
+                }
+            }
+        }
 
     /** The backup models, in order. */
     fun setFallbackModels(models: List<dev.locus.core.model.ModelRef>) = viewModelScope.launch { settings.setFallbackModels(models) }
