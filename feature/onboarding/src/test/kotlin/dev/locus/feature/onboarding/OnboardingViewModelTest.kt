@@ -169,6 +169,19 @@ class OnboardingViewModelTest {
     }
 
     @Test
+    fun `first-run model choices and visible providers are local-only`() = runTest {
+        val graph = TestGraph(
+            backgroundScope,
+            AppSettings(providers = listOf(ScriptedProvider.config), defaultProviderId = ScriptedProvider.config.id),
+        )
+        val vm = vm(graph)
+        assertEquals(listOf(ApiFormat.ON_DEVICE), vm.presets.map { it.format })
+        val visible = vm.uiState.first { it.providers.isEmpty() }
+        assertTrue(visible.providers.none { it.format != ApiFormat.ON_DEVICE })
+        assertNull(visible.defaultProvider)
+    }
+
+    @Test
     fun `picking the on-device preset picks the first on-device model`() = runTest {
         val vm = vm(TestGraph(backgroundScope))
         vm.pickPreset(ProviderPresets.all.first { it.format == ApiFormat.ON_DEVICE })
