@@ -76,7 +76,7 @@ class AtomicMemoryFile(private val file: File) : MemoryRepository {
                     record.value,
                     record.createdAtEpochMs.toString(),
                     record.updatedAtEpochMs.toString(),
-                ).joinToString("\\t") { encoder.encodeToString(it.toByteArray(UTF_8)) },
+                ).joinToString("\t") { encoder.encodeToString(it.toByteArray(UTF_8)) },
             )
         }
     }
@@ -85,7 +85,7 @@ class AtomicMemoryFile(private val file: File) : MemoryRepository {
         require(lines.firstOrNull() == HEADER) { "Unsupported or corrupt memory format" }
         return lines.drop(1).filter { it.isNotEmpty() }.mapIndexed { index, line ->
             runCatching {
-                val fields = line.split('\\t').map { String(decoder.decode(it), UTF_8) }
+                val fields = line.split('\t').map { String(decoder.decode(it), UTF_8) }
                 require(fields.size == 6) { "Invalid field count" }
                 MemoryRecord(
                     id = fields[0],
