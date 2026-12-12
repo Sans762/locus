@@ -198,6 +198,32 @@ class LinuxSetupTest {
     }
 
     @Test
+    fun `a background enqueue failure resets the card and allows retry`() = runTest {
+        val linux = FakeLinux()
+        val started = mutableListOf<LinuxSetupRequest>()
+        var failToStart = true
+        val setup = setup(linux, object : LinuxSetup.Background {
+            override fun start(request: LinuxSetupRequest) {
+                if (failToStart) throw java.io.IOException("WorkManager is unavailable")
+                started += request
+            }
+            override fun cancel() = Unit
+        })
+
+        setup.install(emptyList())
+        assertFalse(setup.state.value.running)
+        assertEquals(EngineText.Plain("WorkManager is unavailable"), setup.state.value.error)
+
+        failToStart = false
+        setup.install(emptyList())
+        assertTrue(setup.state.value.running)
+        assertEquals(listOf(LinuxSetupRequest(emptyList())), started)
+        setup.execute(started.single())
+        assertFalse(setup.state.value.running)
+        assertEquals(EngineText.Res(R.string.data_linux_ready), setup.state.value.message)
+    }
+
+    @Test
     fun `reinstall removes Linux first and installs the packages again`() = runTest {
         val linux = FakeLinux(LinuxStatus.Ready).apply { installed += listOf("git", "curl") }
         val setup = setup(linux)
