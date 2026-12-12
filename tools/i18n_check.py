@@ -2,12 +2,12 @@
 """Check Locus string translations against the English strings.xml files.
 
 For every module with `src/main/res/values/strings.xml`, and every translation
-folder it has (values-es, values-pt, values-b+zh+Hans), verify:
+folder it has (values-es, values-pt, values-b+zh+Hans, values-th), verify:
 
   * the same keys, strings and plurals, as English (translatable="false" skipped);
   * the same placeholders per string (%1$s, %2$d, %%, \\n ...);
   * plurals use the CLDR categories of the language (es, pt: one/many/other;
-    zh: other), and every item has the placeholders English has;
+    zh and th: other), and every item has the placeholders English has;
   * no unescaped apostrophe or quote (an Android resource string needs \\' and \\",
     unless the whole string is in double quotes);
   * no leading @ or ? that Android would read as a resource reference;
