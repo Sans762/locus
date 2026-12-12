@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
@@ -161,23 +162,10 @@ class LinuxSetup(
             )
         }
         try {
-            if (background != null) background.start(request) else inline = scope.launch { execute(request) }
+            if (background != null) background.start(request) else inline = launchOrRecover { execute(request) }
         } catch (e: Exception) {
-            // If WorkManager (or the inline scope) cannot accept the job, don't leave the card permanently
-            // "running": pending would block every later install even though no worker will call execute().
-            pending = false
-            _state.update { s ->
-                s.copy(
-                    running = false,
-                    phase = null,
-                    progress = null,
-                    error = e.engineText(),
-                    cancelled = false,
-                    packages = s.packages.mapValues { (_, state) ->
-                        if (state == PackageState.Queued || state == PackageState.Installing) PackageState.Unknown else state
-                    },
-                )
-            }
+            // WorkManager may reject the hand-off; reset the optimistic state because no worker will call execute().
+            dispatchFailed(e)
         }
     }
 
@@ -321,19 +309,59 @@ class LinuxSetup(
         if (_state.value.running || pending) return
         pending = true
         _state.update { it.copy(running = true, operation = operation, phase = EngineText.Res(phase), progress = null, error = null, message = null, cancelled = false) }
-        scope.launch {
-            lock.withLock {
-                try {
-                    val done = block()
-                    _state.update { it.copy(message = done) }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Throwable) {
-                    _state.update { it.copy(error = e.engineText()) }
-                } finally {
-                    finish(cancelled = false)
+        try {
+            launchOrRecover {
+                lock.withLock {
+                    try {
+                        val done = block()
+                        _state.update { it.copy(message = done) }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Throwable) {
+                        _state.update { it.copy(error = e.engineText()) }
+                    } finally {
+                        finish(cancelled = false)
+                    }
                 }
             }
+        } catch (e: Exception) {
+            dispatchFailed(e)
+        }
+    }
+
+    /**
+     * A launch can be cancelled after it is returned but before its body starts. In that case the body's
+     * finally block never runs. Observe completion and reset only when cancellation prevented the body
+     * from starting; once started, the operation owns its normal cleanup path.
+     */
+    private fun launchOrRecover(block: suspend CoroutineScope.() -> Unit): Job {
+        val started = AtomicBoolean(false)
+        val job = scope.launch {
+            started.set(true)
+            block()
+        }
+        job.invokeOnCompletion { cause ->
+            if (cause is CancellationException && !started.get()) {
+                dispatchFailed(IllegalStateException("Linux setup scope is not active"))
+            }
+        }
+        return job
+    }
+
+    /** Resets optimistic running state when no coroutine/worker accepted the operation. */
+    private fun dispatchFailed(error: Exception) {
+        pending = false
+        _state.update { s ->
+            s.copy(
+                running = false,
+                phase = null,
+                progress = null,
+                error = error.engineText(),
+                cancelled = false,
+                packages = s.packages.mapValues { (_, state) ->
+                    if (state == PackageState.Queued || state == PackageState.Installing) PackageState.Unknown else state
+                },
+            )
         }
     }
 
