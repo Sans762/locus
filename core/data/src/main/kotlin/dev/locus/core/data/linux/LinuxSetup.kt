@@ -160,7 +160,25 @@ class LinuxSetup(
                 cancelled = false,
             )
         }
-        if (background != null) background.start(request) else inline = scope.launch { execute(request) }
+        try {
+            if (background != null) background.start(request) else inline = scope.launch { execute(request) }
+        } catch (e: Exception) {
+            // If WorkManager (or the inline scope) cannot accept the job, don't leave the card permanently
+            // "running": pending would block every later install even though no worker will call execute().
+            pending = false
+            _state.update { s ->
+                s.copy(
+                    running = false,
+                    phase = null,
+                    progress = null,
+                    error = e.engineText(),
+                    cancelled = false,
+                    packages = s.packages.mapValues { (_, state) ->
+                        if (state == PackageState.Queued || state == PackageState.Installing) PackageState.Unknown else state
+                    },
+                )
+            }
+        }
     }
 
     /** Cancels an install or reinstall; whatever it downloaded and unpacked so far is deleted. */
