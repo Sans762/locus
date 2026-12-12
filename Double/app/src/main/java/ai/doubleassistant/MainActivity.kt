@@ -116,7 +116,7 @@ private fun DoubleScreen(context: Context) {
         AgentRunner(
             tools = toolRegistry,
             approvals = ApprovalGate { false },
-            verifier = OutputVerifier { _, output -> output.isNotBlank() },
+            verifier = OutputVerifier { action, output -> LocalToolCatalog.verify(action, output) },
             journal = LocalAgentJournal(chatStore),
         )
     }
