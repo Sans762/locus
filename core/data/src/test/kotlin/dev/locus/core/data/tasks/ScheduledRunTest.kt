@@ -93,6 +93,29 @@ class ScheduledRunTest {
     }
 
     @Test
+    fun `cancelling while startup recovery waits leaves the scheduled claim retryable`() = runTest {
+        val f = fixture()
+        val recovery = CompletableDeferred<Unit>()
+        f.graph.runner.beforeStartupRecovery = { recovery.await() }
+
+        val first = async { runCatching { f.go("w1", WorkInfo.STOP_REASON_QUOTA) } }
+        runCurrent()
+        assertEquals("w1", f.task().runWorkId)
+        assertNull(f.task().runConversationId)
+        assertEquals(0, f.chatRequests())
+
+        first.cancel()
+        first.join()
+        assertEquals("w1", f.task().runWorkId)
+        assertNull(f.task().runConversationId)
+
+        recovery.complete(Unit)
+        assertEquals(ScheduledRun.Result.DONE, f.go("w1"))
+        assertEquals(1, f.chatRequests())
+        assertNull(f.task().runWorkId)
+    }
+
+    @Test
     fun `a finished run records its answer, notifies and clears the marker`() = runTest {
         val f = fixture()
         assertEquals(ScheduledRun.Result.DONE, f.go("w1"))
