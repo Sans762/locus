@@ -45,13 +45,13 @@ class LinuxWorkspaceRuntime(context: Context) {
             "The ARM64 PRoot runtime is missing from this APK"
         }
 
-        val archiveName = "alpine-minirootfs-3.25.0-aarch64.tar.gz"
+        val archiveName = "alpine-rootfs.tar.gz"
         val archive = File(appContext.cacheDir, archiveName)
-        appContext.assets.open("linux/$archiveName").use { input ->
+        appContext.assets.open("linux/alpine-rootfs.bin").use { input ->
             archive.outputStream().use { output -> input.copyTo(output) }
         }
 
-        val expectedHash = appContext.assets.open("linux/$archiveName.sha256")
+        val expectedHash = appContext.assets.open("linux/alpine-rootfs.sha256")
             .bufferedReader()
             .use { it.readLine().trim().split(Regex("\\s+")).first() }
         require(expectedHash.matches(Regex("[0-9a-fA-F]{64}"))) {
