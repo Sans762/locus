@@ -1,7 +1,7 @@
 package ai.doubleassistant
 import android.app.DownloadManager
 import android.content.Context
-import android.net.Uri
+import android.os.Environment
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -69,12 +69,10 @@ private fun DoubleScreen(context: Context) {
      Spacer(Modifier.height(8.dp))
      Text(status, color = Color(0xFF73E0C1), fontSize = 12.sp)
      if (!installed) Button(enabled = !busy, onClick = {
-      File(context.filesDir, "models").mkdirs()
-      val dest = LocalModel.file(context)
-      val req = DownloadManager.Request(Uri.parse(LocalModel.MODEL_URL))
+      val req = DownloadManager.Request(android.net.Uri.parse(LocalModel.MODEL_URL))
        .setTitle("Double AI model").setDescription("ดาวน์โหลดโมเดลสำหรับประมวลผลในเครื่อง")
        .setAllowedOverMetered(false).setAllowedOverRoaming(false)
-       .setDestinationUri(Uri.fromFile(dest))
+       .setDestinationInExternalFilesDir(context, Environment.DIRECTORY_DOWNLOADS, LocalModel.FILE_NAME)
       downloadId = (context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(req)
       busy = true; status = "กำลังดาวน์โหลดผ่าน Wi-Fi เท่านั้น"
      }) { Text("ดาวน์โหลดโมเดล (ประมาณ 2.6 GB)") }
