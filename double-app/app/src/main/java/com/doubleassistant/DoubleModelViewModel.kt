@@ -112,8 +112,11 @@ class DoubleModelViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Called after a validated model file has been copied into filesDir. */
     fun onModelImported() {
-        _state.update { it.copy(modelInstalled = true, ready = false, error = null) }
-        loadModel()
+        scope.launch {
+            closeRuntime()
+            _state.update { it.copy(modelInstalled = true, ready = false, error = null) }
+            loadModel()
+        }
     }
 
     private fun closeRuntime() {
