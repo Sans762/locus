@@ -40,7 +40,7 @@ class LocalLlmRuntime(private val modelFile: File) : AutoCloseable {
 
     fun reply(prompt: String): Flow<String> {
         val active = checkNotNull(conversation) { "Local model has not been initialized" }
-        return active.sendMessageAsync(prompt).map { it.text }
+        return active.sendMessageStream(prompt).map { it.text }.filter { it.isNotEmpty() }
     }
 
     override fun close() {
