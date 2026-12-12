@@ -10,6 +10,7 @@ import dev.locus.core.linux.EngineText
 import dev.locus.core.linux.engineText
 import dev.locus.core.linux.LinuxEnvironment
 import dev.locus.core.linux.LinuxStatus
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -18,7 +19,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
@@ -185,7 +185,9 @@ class LinuxSetup(
      * then apk add per package, so each package gets its own progress and result. Failures end up in
      * [state], never thrown; cancellation is rethrown after the state is reset.
      */
-    suspend fun execute(request: LinuxSetupRequest, markStarted: () -> Unit = {}) = lock.withLock {
+    suspend fun execute(request: LinuxSetupRequest) = execute(request) {}
+
+    private suspend fun execute(request: LinuxSetupRequest, markStarted: () -> Unit) = lock.withLock {
         markStarted()
         executing = true
         pending = true
