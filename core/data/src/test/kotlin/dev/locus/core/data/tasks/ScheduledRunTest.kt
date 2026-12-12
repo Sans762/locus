@@ -78,6 +78,21 @@ class ScheduledRunTest {
     }
 
     @Test
+    fun `a failure after marking the chat but before dispatch releases the claim for retry`() = runTest {
+        val f = fixture()
+        f.run.afterMarkSent = { throw java.io.IOException("pre-dispatch bookkeeping failed") }
+
+        val failure = runCatching { f.go("w1") }.exceptionOrNull()
+        assertTrue(failure is java.io.IOException, "expected pre-dispatch failure, got $failure")
+        assertNull(f.task().runWorkId)
+        assertEquals(0, f.chatRequests())
+
+        f.run.afterMarkSent = {}
+        assertEquals(ScheduledRun.Result.DONE, f.go("w1"))
+        assertEquals(1, f.chatRequests())
+    }
+
+    @Test
     fun `a finished run records its answer, notifies and clears the marker`() = runTest {
         val f = fixture()
         assertEquals(ScheduledRun.Result.DONE, f.go("w1"))
