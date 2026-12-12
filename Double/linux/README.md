@@ -20,7 +20,7 @@ PRoot is userspace syscall/path translation, not a virtual machine or kernel iso
 
 Pinned source revision: 6f8ebfd8e24887dfba64c3f2d7d5fe9dc059b60e.
 
-The build artifact is **not yet an installable Linux environment** and is not yet bundled into the Android APK. It must pass a real Android/HyperOS ptrace smoke test before it can be treated as supported. The next integration stage is to package the runtime with its corresponding source/license notices, provision a checksum-verified Alpine ARM64 rootfs, then run /bin/busybox, /bin/sh, uname -m, and apk --version on the target phone.
+The main Android CI now bundles PRoot, its loader, the Alpine 3.25.0 ARM64 minirootfs, its official SHA-256 file, the pinned PRoot source archive and license notices into the ARM64 APK. The app can install/remove that rootfs and run one-shot shell commands while keeping files and packages persistent in its app-private workspace. CI verifies that the PRoot ELF and Alpine archive are present in the APK and rechecks the embedded rootfs checksum. A real Android/HyperOS ptrace smoke test is still required before this is considered supported. On the target phone, the first checks are /bin/busybox, /bin/sh, uname -m, and apk --version.
 
 ## Release gates
 
