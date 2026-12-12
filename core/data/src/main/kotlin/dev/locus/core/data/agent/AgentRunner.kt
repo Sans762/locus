@@ -1410,6 +1410,8 @@ class AgentRunner @Inject constructor(
         /** The task the run belongs to: its outward calls become proposals under it instead of being refused (docs/design/needs-you.md). */
         origin: dev.locus.core.data.needsyou.ProposalOrigin? = null,
     ): BackgroundRun {
+        // Scheduled runs write to the same transcript as chat turns; do not append their prompt before recovery.
+        startupRecovery.await()
         // A marker for the slot: not cancelled by Stop (the worker owns this run's end), not counted as busy.
         val slot = Job()
         quietJobs += slot
