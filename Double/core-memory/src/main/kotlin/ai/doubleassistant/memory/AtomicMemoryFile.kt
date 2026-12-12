@@ -4,15 +4,19 @@ import java.io.File
 import java.nio.charset.StandardCharsets.UTF_8
 import java.util.Base64
 
-/** App-private, versioned, atomic memory file. Android internal storage is protected by OS file encryption. */
+/**
+ * Versioned, app-private memory storage with atomic replacement and strict backup validation.
+ * Android internal storage is protected by OS file-based encryption.
+ */
 class AtomicMemoryFile(private val file: File) : MemoryRepository {
     private val lock = Any()
     private val encoder = Base64.getUrlEncoder().withoutPadding()
     private val decoder = Base64.getUrlDecoder()
 
     override fun all(): List<MemoryRecord> = synchronized(lock) {
-        if (!file.isFile) return@synchronized emptyList()
-        file.readLines(UTF_8).drop(1).mapNotNull(::decode)
+        if (!file.exists()) return@synchronized emptyList()
+        require(file.isFile) { "Memory path is not a regular file" }
+        parse(file.readLines(UTF_8))
     }
 
     override fun put(record: MemoryRecord) = synchronized(lock) {
@@ -31,41 +35,73 @@ class AtomicMemoryFile(private val file: File) : MemoryRepository {
     override fun clear() = synchronized(lock) { write(emptyList()) }
 
     fun exportTo(destination: File) = synchronized(lock) {
-        destination.parentFile?.mkdirs()
-        val temporary = File(destination.parentFile, destination.name + ".tmp")
-        temporary.writeText(encodeFile(all()), UTF_8)
-        check(temporary.renameTo(destination)) { "Could not atomically export memory" }
+        require(destination.absoluteFile != file.absoluteFile) { "Backup destination must differ from live memory" }
+        writeAtomically(destination, encodeFile(all()))
     }
 
     fun importFrom(source: File, replace: Boolean = false) = synchronized(lock) {
-        val imported = source.readLines(UTF_8).let { lines ->
-            require(lines.firstOrNull() == HEADER) { "Unsupported memory backup format" }
-            lines.drop(1).mapNotNull(::decode)
-        }
-        val merged = if (replace) emptyMap() else all().associateBy { it.id }
-        write((merged.values + imported).associateBy { it.id }.values.toList())
+        require(source.isFile) { "Memory backup does not exist" }
+        require(source.absoluteFile != file.absoluteFile) { "Backup source must differ from live memory" }
+        val imported = parse(source.readLines(UTF_8))
+        val existing = if (replace) emptyMap() else all().associateBy { it.id }
+        val merged = (existing.values + imported).associateBy { it.id }.values
+        write(merged.sortedBy { it.createdAtEpochMs })
     }
 
     private fun write(records: List<MemoryRecord>) {
-        file.parentFile?.mkdirs()
-        val temporary = File(file.parentFile, file.name + ".tmp")
-        temporary.writeText(encodeFile(records), UTF_8)
-        check(temporary.renameTo(file)) { "Could not atomically save memory" }
+        writeAtomically(file, encodeFile(records))
+    }
+
+    private fun writeAtomically(destination: File, content: String) {
+        val parent = destination.absoluteFile.parentFile
+        check(parent == null || (parent.exists() || parent.mkdirs())) { "Could not create memory directory" }
+        val directory = parent ?: File(".").absoluteFile
+        val temporary = File.createTempFile(destination.name + ".", ".tmp", directory)
+        try {
+            temporary.writeText(content, UTF_8)
+            check(temporary.renameTo(destination)) { "Could not atomically replace memory file" }
+        } finally {
+            if (temporary.exists()) temporary.delete()
+        }
     }
 
     private fun encodeFile(records: List<MemoryRecord>) = buildString {
         appendLine(HEADER)
         records.forEach { record ->
-            appendLine(listOf(record.id, record.kind.name, record.key, record.value, record.createdAtEpochMs, record.updatedAtEpochMs)
-                .joinToString("\\t") { encoder.encodeToString(it.toString().toByteArray(UTF_8)) })
+            appendLine(
+                listOf(
+                    record.id,
+                    record.kind.name,
+                    record.key,
+                    record.value,
+                    record.createdAtEpochMs.toString(),
+                    record.updatedAtEpochMs.toString(),
+                ).joinToString("\\t") { encoder.encodeToString(it.toByteArray(UTF_8)) },
+            )
         }
     }
 
-    private fun decode(line: String): MemoryRecord? = runCatching {
-        val fields = line.split('\\t').map { String(decoder.decode(it), UTF_8) }
-        require(fields.size == 6)
-        MemoryRecord(fields[0], MemoryKind.valueOf(fields[1]), fields[2], fields[3], fields[4].toLong(), fields[5].toLong())
-    }.getOrNull()
+    private fun parse(lines: List<String>): List<MemoryRecord> {
+        require(lines.firstOrNull() == HEADER) { "Unsupported or corrupt memory format" }
+        return lines.drop(1).filter { it.isNotEmpty() }.mapIndexed { index, line ->
+            runCatching {
+                val fields = line.split('\\t').map { String(decoder.decode(it), UTF_8) }
+                require(fields.size == 6) { "Invalid field count" }
+                MemoryRecord(
+                    id = fields[0],
+                    kind = MemoryKind.valueOf(fields[1]),
+                    key = fields[2],
+                    value = fields[3],
+                    createdAtEpochMs = fields[4].toLong(),
+                    updatedAtEpochMs = fields[5].toLong(),
+                )
+            }.getOrElse { error ->
+                throw IllegalArgumentException("Corrupt memory record at line ${index + 2}", error)
+            }
+        }
+    }
 
-    private companion object { const val HEADER = "DOUBLE_MEMORY_V1" }
+    private companion object {
+        const val HEADER = "DOUBLE_MEMORY_V1"
+    }
 }
