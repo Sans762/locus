@@ -115,7 +115,7 @@ jobs:
       - name: Create development signing key if missing
         run: |
           if [ ! -s Double/debug.keystore ]; then
-            keytool -genkeypair -v \
+            keytool -genkeypair -v -noprompt \
               -keystore Double/debug.keystore \
               -storepass double-debug \
               -alias doubledebug \
