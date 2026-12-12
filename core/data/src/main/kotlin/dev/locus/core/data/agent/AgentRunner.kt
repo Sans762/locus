@@ -938,7 +938,11 @@ class AgentRunner @Inject constructor(
      * in the tree), and the agent is told before its next request. Holds the chat's slot meanwhile. Null when it
      * isn't offered there or a run holds the chat.
      */
-    suspend fun rewind(conversationId: String, messageId: String): RewindResult? = rewinds.rewind(conversationId, messageId)
+    suspend fun rewind(conversationId: String, messageId: String): RewindResult? {
+        // Rewind mutates both the transcript and project files; startup recovery must finish first.
+        startupRecovery.await()
+        return rewinds.rewind(conversationId, messageId)
+    }
 
     /**
      * Runs [block] holding the chat's slot without showing a run (like a branch switch), so no turn starts on the
@@ -948,6 +952,8 @@ class AgentRunner @Inject constructor(
         if (jobs.containsKey(conversationId)) return null
         val job = scope.async(start = CoroutineStart.LAZY) {
             try {
+                // Branch switching repairs the selected transcript, so it must not race startup recovery.
+                startupRecovery.await()
                 block()
             } finally {
                 jobs.remove(conversationId, coroutineContext[Job]!!)
