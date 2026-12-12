@@ -19,7 +19,8 @@ import kotlinx.coroutines.launch
  * restarting it. Before this, a 2.6–3.7 GB model stayed loaded until the process died.
  *
  * [now] is a monotonic clock in milliseconds (virtual time in tests); [unload] may refuse (returns
- * false) when a reply started meanwhile, and the next idle period starts the wait again.
+ * false) when a reply started meanwhile. A refusal is retried every five seconds while still idle;
+ * a busy/unloaded transition cancels the retry loop and a later idle transition starts a fresh wait.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class IdleUnloader(
