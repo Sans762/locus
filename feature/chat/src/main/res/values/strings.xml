@@ -450,7 +450,7 @@
     <string name="chat_screen_running">…running</string>
     <string name="chat_screen_not_run_paren">(not run)</string>
     <!-- ConversationsScreen -->
-    <string name="chat_brand" translatable="false">Locus</string>
+    <string name="chat_brand" translatable="false">Double</string>
     <string name="chat_home_search">Search chats</string>
     <string name="chat_home_settings">Settings</string>
     <string name="chat_home_connect_title">Connect a model</string>
@@ -475,7 +475,7 @@
     <string name="chat_home_recent">Recent</string>
     <string name="chat_home_recent_files">Recent files</string>
     <string name="chat_home_all">All</string>
-    <string name="chat_home_no_chats">No chats yet. Ask anything below; Locus can search the web, work with files, run Linux commands and open your phone\'s apps.</string>
+    <string name="chat_home_no_chats">No chats yet. Give Double a goal below. It can research, work with files, use its tools and run tasks on this phone.</string>
     <string name="chat_home_remote_on">Telegram remote on until %1$s</string>
     <string name="chat_home_remote_description">Telegram remote mode is on until %1$s. Opens Settings, Integrations.</string>
     <string name="chat_home_all_chats">All chats</string>
@@ -535,7 +535,7 @@
     <string name="chat_home_previous_7">Previous 7 days</string>
     <string name="chat_home_previous_30">Previous 30 days</string>
     <string name="chat_home_ask_temporary">Ask in a temporary chat</string>
-    <string name="chat_home_ask">Ask Locus anything</string>
+    <string name="chat_home_ask">Ask Double anything</string>
     <string name="chat_home_setup_identity_title">Name your agent</string>
     <string name="chat_home_setup_identity_body">Give it a name, a tone and a few facts about you, so its replies fit.</string>
     <string name="chat_home_setup_identity_action">Set up identity</string>
