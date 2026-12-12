@@ -802,8 +802,12 @@ class AgentRunner @Inject constructor(
      * gets its missing results (as after a restart), and one whose last turn never finished offers Continue.
      */
     fun switchBranch(conversationId: String, messageId: String) {
-        // Holds the chat's slot while it moves the transcript, so no run starts on it halfway.
-        holdSlot(conversationId) { showBranch(conversationId, messageId) }
+        // Recover the selected branch before taking the slot; otherwise startup recovery would
+        // mistake this waiting branch switch for an already-recovered chat and skip it.
+        scope.launch {
+            startupRecovery.await()
+            holdSlot(conversationId) { showBranch(conversationId, messageId) }?.await()
+        }
     }
 
     private suspend fun showBranch(conversationId: String, messageId: String) {
@@ -938,7 +942,11 @@ class AgentRunner @Inject constructor(
      * in the tree), and the agent is told before its next request. Holds the chat's slot meanwhile. Null when it
      * isn't offered there or a run holds the chat.
      */
-    suspend fun rewind(conversationId: String, messageId: String): RewindResult? = rewinds.rewind(conversationId, messageId)
+    suspend fun rewind(conversationId: String, messageId: String): RewindResult? {
+        // Rewind mutates both the transcript and project files; startup recovery must finish first.
+        startupRecovery.await()
+        return rewinds.rewind(conversationId, messageId)
+    }
 
     /**
      * Runs [block] holding the chat's slot without showing a run (like a branch switch), so no turn starts on the
