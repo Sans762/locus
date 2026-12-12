@@ -20,7 +20,80 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  build-linux-payload:
+    name: Build Android ARM64 Linux payload
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: ""
+
+      - name: Install pinned Android NDK
+        run: yes | sdkmanager --install "ndk;28.2.13676358"
+
+      - name: Fetch pinned PRoot source
+        env:
+          PROOT_COMMIT: 6f8ebfd8e24887dfba64c3f2d7d5fe9dc059b60e
+        run: |
+          git clone https://github.com/berilevi/proot-static.git "$RUNNER_TEMP/proot-static"
+          git -C "$RUNNER_TEMP/proot-static" checkout "$PROOT_COMMIT"
+          test "$(git -C "$RUNNER_TEMP/proot-static" rev-parse HEAD)" = "$PROOT_COMMIT"
+
+      - name: Build PRoot and verify Alpine rootfs
+        working-directory: ${{ runner.temp }}/proot-static
+        env:
+          API: "28"
+          REPO_ARTIFACT_DIR: ${{ runner.temp }}/double-linux-payload
+        run: |
+          export NDK="$ANDROID_HOME/ndk/28.2.13676358"
+          tools/build-static-aarch64.sh
+          test -x "$REPO_ARTIFACT_DIR/proot"
+          test -x "$REPO_ARTIFACT_DIR/loader"
+          readelf -h "$REPO_ARTIFACT_DIR/proot" | grep -E "Machine:.*AArch64"
+          if readelf -l "$REPO_ARTIFACT_DIR/proot" | grep -q INTERP; then
+            echo "PRoot must be statically linked" >&2
+            exit 1
+          fi
+
+          git archive --format=tar.gz --output="$REPO_ARTIFACT_DIR/PROOT-SOURCE.tar.gz" 6f8ebfd8e24887dfba64c3f2d7d5fe9dc059b60e
+          cp COPYING "$REPO_ARTIFACT_DIR/PROOT-COPYING"
+          cp third_party/talloc-2.4.2/COPYING.LESSER "$REPO_ARTIFACT_DIR/TALLOC-LGPL-COPYING"
+          cp third_party/talloc-2.4.2/COPYING.GPL-3 "$REPO_ARTIFACT_DIR/TALLOC-GPL-COPYING"
+
+          ROOTFS_NAME="alpine-minirootfs-3.25.0-aarch64.tar.gz"
+          ROOTFS_URL="https://dl-cdn.alpinelinux.org/alpine/v3.25/releases/aarch64/$ROOTFS_NAME"
+          curl --fail --location --retry 3 "$ROOTFS_URL" -o "$REPO_ARTIFACT_DIR/$ROOTFS_NAME"
+          curl --fail --location --retry 3 "$ROOTFS_URL.sha256" -o "$REPO_ARTIFACT_DIR/$ROOTFS_NAME.sha256"
+          (cd "$REPO_ARTIFACT_DIR" && sha256sum -c "$ROOTFS_NAME.sha256")
+          (cd "$REPO_ARTIFACT_DIR" && sha256sum proot loader "$ROOTFS_NAME" > SHA256SUMS)
+          cat > "$REPO_ARTIFACT_DIR/BUILD-INFO.txt" <<'EOF'
+          Double rootless Linux payload for Android ARM64
+          PRoot source: https://github.com/berilevi/proot-static
+          PRoot source commit: 6f8ebfd8e24887dfba64c3f2d7d5fe9dc059b60e
+          PRoot target: aarch64-linux-android API 28
+          NDK: 28.2.13676358
+          Alpine rootfs: 3.25.0 aarch64 minirootfs
+          Alpine checksum: official Alpine .sha256 file, verified during CI
+          PRoot license: GPL-2.0; talloc license notices included.
+          This payload still requires an actual Android/HyperOS runtime smoke test.
+          EOF
+
+      - name: Upload Linux runtime payload
+        uses: actions/upload-artifact@v4
+        with:
+          name: double-linux-payload
+          path: ${{ runner.temp }}/double-linux-payload/*
+          if-no-files-found: error
+          retention-days: 14
+
   test-and-build:
+    name: Unit tests and debug APK
+    needs: build-linux-payload
     name: Unit tests and debug APK
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -38,6 +111,27 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.13"
+
+      - name: Download Linux runtime payload
+        uses: actions/download-artifact@v4
+        with:
+          name: double-linux-payload
+          path: ${{ runner.temp }}/double-linux-payload
+
+      - name: Bundle Linux runtime into ARM64 APK
+        run: |
+          mkdir -p Double/app/src/main/jniLibs/arm64-v8a
+          mkdir -p Double/app/src/main/assets/linux
+          cp "$RUNNER_TEMP/double-linux-payload/proot" Double/app/src/main/jniLibs/arm64-v8a/libdouble_proot.so
+          cp "$RUNNER_TEMP/double-linux-payload/loader" Double/app/src/main/jniLibs/arm64-v8a/libdouble_loader.so
+          cp "$RUNNER_TEMP/double-linux-payload/alpine-minirootfs-3.25.0-aarch64.tar.gz" Double/app/src/main/assets/linux/
+          cp "$RUNNER_TEMP/double-linux-payload/alpine-minirootfs-3.25.0-aarch64.tar.gz.sha256" Double/app/src/main/assets/linux/
+          cp "$RUNNER_TEMP/double-linux-payload/PROOT-SOURCE.tar.gz" Double/app/src/main/assets/linux/
+          cp "$RUNNER_TEMP/double-linux-payload/PROOT-COPYING" Double/app/src/main/assets/linux/
+          cp "$RUNNER_TEMP/double-linux-payload/TALLOC-LGPL-COPYING" Double/app/src/main/assets/linux/
+          cp "$RUNNER_TEMP/double-linux-payload/TALLOC-GPL-COPYING" Double/app/src/main/assets/linux/
+          cp "$RUNNER_TEMP/double-linux-payload/BUILD-INFO.txt" Double/app/src/main/assets/linux/
+          cp "$RUNNER_TEMP/double-linux-payload/SHA256SUMS" Double/app/src/main/assets/linux/
 
       - name: Run unit tests
         run: gradle -p Double :core:agent:test :core:domain:test :core:memory:test :app:testDebugUnitTest --no-daemon
