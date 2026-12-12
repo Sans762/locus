@@ -757,7 +757,7 @@ private fun DoubleScreen(context: Context) {
                                         val receipt = receipts["$responseIndex-$depth-$index"]
                                         val payload = if (receipt?.state == ReceiptState.VERIFIED) {
                                             val linuxExitCode = if (call.name == "linux_shell") {
-                                                receipt.output?.substringBefore('\\n')
+                                                receipt.output?.substringBefore('\n')
                                                     ?.removePrefix("exit_code=")
                                                     ?.toIntOrNull()
                                             } else {
