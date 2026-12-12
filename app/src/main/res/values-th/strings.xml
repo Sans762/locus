@@ -35,4 +35,16 @@
     <string name="app_automation_never">ไม่อนุญาตเสมอ</string>
     <string name="app_automation_always">อนุญาตเสมอ</string>
     <string name="app_activity_this_task">งานนี้</string>
+    <string name="permission_run_task_description">อนุญาตให้แอปนี้ขอให้ Double เริ่มบทสนทนา เวิร์กโฟลว์ และงานตามกำหนดเวลา โดยยังใช้กฎการอนุมัติเดิม และ Double จะถือว่าข้อมูลจากแอปนี้ไม่น่าเชื่อถือจนกว่าจะตรวจสอบ</string>
+    <string name="app_integrity_title">การตั้งค่าถูกเปลี่ยนจากภายนอก Double</string>
+    <string name="app_storage_reset_title">รีเซ็ตการตั้งค่าแล้ว</string>
+    <string name="app_keys_reset_failed">รีเซ็ตไม่สำเร็จ รายละเอียดอยู่ที่ การตั้งค่า → เกี่ยวกับและความเป็นส่วนตัว → การวินิจฉัย</string>
+    <string name="app_automation_off_message">%1$s ขอให้ Double %2$s ขณะนี้ปิดระบบอัตโนมัติอยู่ เปิดเพื่อพิจารณาคำขอนี้ คุณสามารถปิดได้อีกครั้งในการตั้งค่า → ระบบอัตโนมัติ</string>
+    <string name="app_automation_asked">%1$s ขอให้ Double %2$s</string>
+    <string name="app_automation_note">คำขอจะเริ่มในบทสนทนาใหม่และใช้กฎการอนุมัติเดิม Double จะถือว่าข้อมูลที่แอปส่งมาไม่น่าเชื่อถือ และจะถามก่อนส่งหรือเปลี่ยนแปลงสิ่งใดนอกโทรศัพท์</string>
+    <string name="app_automation_unknown_caller">Android ไม่ได้ระบุว่าแอปใดเป็นผู้ส่งคำขอ Double จึงจะถามทุกครั้ง</string>
+    <string name="app_restore_rolled_back">กู้คืนข้อมูลไม่สำเร็จ ข้อมูลและคีย์เดิมยังอยู่เหมือนเดิม ลองอีกครั้งที่ การตั้งค่า → สำรองและกู้คืน</string>
+    <string name="app_restore_retrying">กู้คืนข้อมูลยังไม่เสร็จ และยังมีข้อมูลบางส่วนที่นำกลับมาไม่ได้ Double จะลองใหม่เมื่อเปิดแอปครั้งถัดไป กรุณาเริ่มแอปใหม่ก่อนลองกู้คืนอีกครั้ง</string>
+    <string name="app_restore_tasks_failed">ตั้งค่างานตามกำหนดเวลาใหม่หลังการกู้คืนไม่สำเร็จ (%1$s) งานจะยังไม่ทำงานจนกว่าจะตั้งค่าได้ Double จะลองอีกครั้งเมื่อเปิดแอปครั้งถัดไป</string>
+    <string name="app_activity_this_task">งานนี้</string>
 </resources>
