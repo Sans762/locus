@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_hub_title">การตั้งค่า</string>
+    <string name="settings_hub_loading">กำลังโหลด…</string>
+    <string name="settings_hub_section_providers">ผู้ให้บริการโมเดล</string>
+    <string name="settings_hub_models_title">โมเดล</string>
+    <string name="settings_hub_section_how_it_works">การทำงานของ Double</string>
+    <string name="settings_hub_agent_title">ผู้ช่วย AI</string>
+    <string name="settings_hub_permissions_title">สิทธิ์การทำงาน</string>
+    <string name="settings_hub_battery_title">แบตเตอรี่และความร้อน</string>
+    <string name="settings_hub_battery_summary">การจัดการงานเมื่อเครื่องร้อนหรือแบตเตอรี่ต่ำ</string>
+    <string name="settings_hub_voice_title">เสียง</string>
+    <string name="settings_hub_voice_summary">การอ่านออกเสียงและโหมดสนทนาด้วยเสียง</string>
+    <string name="settings_hub_automation_title">ระบบอัตโนมัติ</string>
+    <string name="settings_hub_phone_title">โทรศัพท์</string>
+    <string name="settings_hub_section_connections">การเชื่อมต่อ</string>
+    <string name="settings_hub_integrations_title">การเชื่อมต่อบริการและเครื่องมือ</string>
+    <string name="settings_hub_section_data">ข้อมูล</string>
+    <string name="settings_hub_backup_title">สำรองและกู้คืน</string>
+    <string name="settings_hub_language_title">ภาษา</string>
+    <string name="settings_hub_about_title">เกี่ยวกับและความเป็นส่วนตัว</string>
+    <string name="settings_language_same_as_phone">ใช้ภาษาเดียวกับโทรศัพท์</string>
+    <string name="settings_language_title">ภาษา</string>
+    <string name="settings_language_selected">เลือกแล้ว</string>
+    <string name="settings_permissions_title">สิทธิ์การทำงาน</string>
+    <string name="settings_permissions_policy_allow">อนุญาต</string>
+    <string name="settings_permissions_policy_ask">ถามก่อน</string>
+    <string name="settings_permissions_policy_deny">ปฏิเสธ</string>
+    <string name="settings_agent_title">ผู้ช่วย AI</string>
+    <string name="settings_agent_identity_section">ตัวตน</string>
+    <string name="settings_agent_identity_title">ตัวตนของ Double</string>
+    <string name="settings_agent_instructions_section">คำสั่งเพิ่มเติม</string>
+    <string name="settings_agent_budget_section">ขีดจำกัดการทำงาน</string>
+</resources>
