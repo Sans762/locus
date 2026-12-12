@@ -38,9 +38,15 @@ class IdleUnloader(
                 .collectLatest { deadline ->
                     if (deadline == null) return@collectLatest
                     delay((deadline - now()).coerceAtLeast(0))
-                    unload()
+                    // A reply can acquire the model lock just before its busy status reaches this flow.
+                    // If unload declines, retry later; a real busy/unloaded transition cancels this block.
+                    while (!unload()) delay(RETRY_UNLOAD_MS)
                 }
         }
+    }
+
+    private companion object {
+        const val RETRY_UNLOAD_MS = 5_000L
     }
 }
 
