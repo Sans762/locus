@@ -3,6 +3,7 @@ package dev.locus.core.linux
 import android.system.Os
 import java.io.File
 import java.io.InputStream
+import java.io.EOFException
 
 /**
  * Minimal ustar/GNU tar extractor: enough for distro rootfs archives. Keeps permissions and
@@ -91,7 +92,10 @@ internal object Tar {
         var read = 0
         while (read < buf.size) {
             val n = input.read(buf, read, buf.size - read)
-            if (n < 0) return false
+            if (n < 0) {
+                if (read == 0) return false
+                throw EOFException("Truncated tar archive")
+            }
             read += n
         }
         return true
@@ -99,7 +103,7 @@ internal object Tar {
 
     private fun readData(input: InputStream, size: Long): ByteArray {
         val data = ByteArray(size.toInt())
-        readFully(input, data)
+        if (!readFully(input, data)) throw EOFException("Truncated tar entry")
         skipPadding(input, size)
         return data
     }
@@ -130,6 +134,6 @@ internal object Tar {
 
     private fun skipPadding(input: InputStream, size: Long) {
         val pad = ((512 - size % 512) % 512).toInt()
-        if (pad > 0) readFully(input, ByteArray(pad))
+        if (pad > 0 && !readFully(input, ByteArray(pad))) throw EOFException("Truncated tar padding")
     }
 }
