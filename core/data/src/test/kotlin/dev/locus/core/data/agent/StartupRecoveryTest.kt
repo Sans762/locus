@@ -11,6 +11,7 @@ import dev.locus.core.testing.ScriptedProvider
 import dev.locus.core.testing.ScriptedProvider.script
 import dev.locus.core.testing.TestGraph
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -117,7 +118,7 @@ class StartupRecoveryTest {
         val runner = g.runner
         runner.beforeStartupRecovery = { recovery.await() }
 
-        val scheduled = kotlinx.coroutines.async { runner.runInBackground(chat, "scheduled prompt") }
+        val scheduled = async { runner.runInBackground(chat, "scheduled prompt") }
         runCurrent()
         assertTrue(g.conversations.history(chat).isEmpty(), "the prompt must not be appended during recovery")
         assertTrue(g.requests.none { it.url.host == "llm.test" }, "the model must not be called during recovery")
