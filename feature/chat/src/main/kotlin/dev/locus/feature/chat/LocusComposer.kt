@@ -515,7 +515,7 @@ private fun ComposerSheets(
     }
 }
 
-/** The + sheet: what goes with the message, and the less frequent switches (tools have their own bar button). */
+/** The + sheet: what goes with the message, and the less frequent switches (tools are in this sheet). */
 @Composable
 private fun MoreSheet(
     controls: ChatControls,
