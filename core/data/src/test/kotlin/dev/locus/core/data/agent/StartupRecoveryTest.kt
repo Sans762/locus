@@ -73,6 +73,34 @@ class StartupRecoveryTest {
     }
 
     @Test
+    fun `cancelling a turn while it waits for recovery releases its chat slot`() = runTest {
+        val settings = AppSettings(
+            providers = listOf(ScriptedProvider.config),
+            defaultProviderId = ScriptedProvider.config.id,
+            autoTitle = false,
+            suggestFollowUps = false,
+            reflectAfterTasks = false,
+        )
+        val g = TestGraph(backgroundScope, settings)
+        g.script(ScriptedProvider.text("Done."))
+        val chat = g.conversations.create(ScriptedProvider.config.id).id
+        val recovery = CompletableDeferred<Unit>()
+        val runner = g.runner
+        runner.beforeStartupRecovery = { recovery.await() }
+
+        runner.send(chat, "cancel while waiting")
+        runCurrent()
+        runner.cancel(chat)
+        runCurrent()
+        assertFalse(runner.states.value.getValue(chat).running)
+
+        recovery.complete(Unit)
+        runner.send(chat, "retry after recovery")
+        runner.states.first { it[chat]?.running == false && g.requests.any { request -> request.url.host == "llm.test" } }
+        assertTrue(g.requests.any { it.url.host == "llm.test" })
+    }
+
+    @Test
     fun `an imported chat is left as it is`() = runTest {
         val g = TestGraph(backgroundScope)
         val chat = g.importChat(ChatImportSource.CLAUDE, "abc", "Notes", listOf("Hi", "Hello"))
