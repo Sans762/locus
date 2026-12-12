@@ -1,0 +1,49 @@
+name: Double clean-room Android CI
+
+on:
+  push:
+    branches: ["double/clean-room"]
+    paths:
+      - "Double/**"
+      - ".github/workflows/double-clean-room.yml"
+  pull_request:
+    paths:
+      - "Double/**"
+      - ".github/workflows/double-clean-room.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: double-clean-room-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+      - name: Run clean-room unit tests
+        run: gradle -p Double :core:agent:test --no-daemon
+      - name: Assemble standalone APK
+        run: gradle -p Double :app:assembleDebug --no-daemon
+      - name: Verify package identity
+        run: |
+          APK=Double/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          $ANDROID_HOME/build-tools/36.0.0/aapt dump badging "$APK" | grep -F "package: name='ai.doubleassistant'"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: double-clean-room-debug
+          path: Double/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
