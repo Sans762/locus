@@ -90,6 +90,16 @@ class AgentHomeTest {
         val http = HttpClient(MockEngine { respond("ok") })
         val tools = ToolRegistry(homeTools(home, http, SecretResolver { null }, origins = dev.locus.core.agent.home.KeyOrigins { emptySet() }))
         val record = tools["skill_record_outcome"]!!
+        home.draftSkill("android-build", "Builds the Android app.", "Run the Gradle debug build and inspect its result.", emptyMap())
+        home.approveSkill("android-build")
+        val unknownSkillArgs = JsonObject(mapOf(
+            "task" to JsonPrimitive("Build Android debug APK"),
+            "outcome" to JsonPrimitive("VERIFIED_SUCCESS"),
+            "verification" to JsonPrimitive("gradlew assembleDebug: BUILD SUCCESSFUL"),
+            "skill" to JsonPrimitive("not-a-real-skill"),
+        ))
+        assertFailsWith<ToolException> { record.execute(unknownSkillArgs) }
+        assertTrue(home.skillLearning.all().isEmpty())
         val args = JsonObject(mapOf(
             "task" to JsonPrimitive("Build Android debug APK"),
             "outcome" to JsonPrimitive("VERIFIED_SUCCESS"),
@@ -100,7 +110,7 @@ class AgentHomeTest {
         assertEquals(1, home.skillLearning.all().size)
         val report = tools["skill_learning_report"]!!.execute(JsonObject(mapOf("skill" to JsonPrimitive("android-build"))))
         assertTrue("verified successes: 1" in report.content)
-        assertTrue(home.skills().isEmpty()) // Evidence never activates a skill.
+        assertEquals(listOf("android-build"), home.skills().map { it.name }) // Evidence never creates or activates a skill.
     }
     @Test
     fun `snapshot lists memory, active skills and connectors only`() {

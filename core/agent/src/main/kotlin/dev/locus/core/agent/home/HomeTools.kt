@@ -488,7 +488,7 @@ private class SkillRecordOutcome(private val home: AgentHome) : Tool {
         "skill_record_outcome",
         "Record evidence after a real task that used a reusable skill or workflow. Use VERIFIED_SUCCESS only after an observable check passed; use FAILURE when it failed and PARTIAL when incomplete. Include the exact test/build/check result in verification. This records evidence only: it does not change, approve or promote any skill.",
         ObjectSchema()
-            .string("task", "Short description of the task, 1–500 characters.")
+            .string("task", "Short description of the task, 1ï¿½500 characters.")
             .string("outcome", "VERIFIED_SUCCESS, FAILURE, or PARTIAL.")
             .string("verification", "Concrete observed evidence: command and result, test count, output, or specific failure. Required.")
             .string("skill", "Optional existing skill name in lowercase-with-hyphens.")
@@ -501,12 +501,16 @@ private class SkillRecordOutcome(private val home: AgentHome) : Tool {
     override suspend fun execute(args: JsonObject): ToolResult {
         val outcome = runCatching { SkillOutcome.valueOf(args.str("outcome").orEmpty().uppercase()) }
             .getOrElse { throw ToolException("Outcome must be VERIFIED_SUCCESS, FAILURE, or PARTIAL.") }
+        val skillName = args.str("skill")?.takeIf { it.isNotBlank() }
+        if (skillName != null && !home.hasSkill(skillName)) {
+            throw ToolException("No active skill named '$skillName'. Record evidence without a skill name, or use the exact name of an approved active skill.")
+        }
         val entry = try {
             home.skillLearning.record(
                 task = args.str("task").orEmpty(),
                 outcome = outcome,
                 verification = args.str("verification").orEmpty(),
-                skill = args.str("skill")?.takeIf { it.isNotBlank() },
+                skill = skillName,
                 artifact = args.str("artifact")?.takeIf { it.isNotBlank() },
             )
         } catch (e: IllegalArgumentException) {
