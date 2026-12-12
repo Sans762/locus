@@ -97,7 +97,16 @@ class LocalLlmRuntime(
     fun cancelCurrent() {
         if (closing.get()) return
         shutdownScope.launch {
+            // LiteRT-LM cancellation is safe from any thread, but engine lifecycle remains
+            // serialized on nativeDispatcher. Wait for the active Flow to unwind before closing
+            // the cancelled conversation; LiteRT-LM conversations must not be reused after cancel.
             withContext(nativeDispatcher) { conversation?.cancelProcess() }
+            turnMutex.withLock {
+                withContext(nativeDispatcher) {
+                    conversation?.close()
+                    conversation = null
+                }
+            }
         }
     }
 
@@ -150,15 +159,18 @@ class LocalLlmRuntime(
         if (!closing.compareAndSet(false, true)) return
         shutdownScope.launch {
             try {
-                withContext(nativeDispatcher) {
-                    try {
-                        conversation?.close()
-                    } finally {
-                        conversation = null
+                withContext(nativeDispatcher) { conversation?.cancelProcess() }
+                turnMutex.withLock {
+                    withContext(nativeDispatcher) {
                         try {
-                            engine?.close()
+                            conversation?.close()
                         } finally {
-                            engine = null
+                            conversation = null
+                            try {
+                                engine?.close()
+                            } finally {
+                                engine = null
+                            }
                         }
                     }
                 }
