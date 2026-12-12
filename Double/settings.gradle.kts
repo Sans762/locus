@@ -5,3 +5,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "Double"
 include(":app", ":core:agent")
+project(":core:agent").projectDir = file("core-agent")
