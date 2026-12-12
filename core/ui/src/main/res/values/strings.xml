@@ -507,7 +507,7 @@
     <string name="ui_catalog_service_jellyfin_where">Dashboard → API Keys (under Advanced) → +</string>
     <string name="ui_catalog_service_jellyfin_note">Read-only. A Jellyfin API key has administrator access, so keep it for Locus alone and remove it in Jellyfin if you stop using it.</string>
     <!-- Settings → Models → Add, and onboarding (core/model's ProviderPresets): what each preset is; the names are saved and stay -->
-    <string name="ui_catalog_preset_on_device_note">Runs fully on the phone, no internet or key needed. Downloads a 2.6 GB model once.</string>
+    <string name="ui_catalog_preset_on_device_note">After one 2.6 GB download, runs fully on the phone without an API key or network connection.</string>
     <string name="ui_catalog_preset_anthropic_note">Claude models with your Anthropic API key.</string>
     <string name="ui_catalog_preset_chatgpt_note">Sign in with ChatGPT and use your Plus or Pro plan. No API key needed.</string>
     <string name="ui_catalog_preset_openai_note">OpenAI models with your API key, over the Responses API (keeps reasoning between steps).</string>
