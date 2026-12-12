@@ -115,6 +115,7 @@ private fun DoubleScreen(context: Context) {
     val chatStore = remember { LocalChatStore(context) }
     val memoryStore = remember { AtomicMemoryFile(File(context.filesDir, "double-memory.dbtxt")) }
     val toolRegistry = remember { LocalToolCatalog.createRegistry() }
+    var pendingApproval by remember { mutableStateOf<PendingApproval?>(null) }
     val runtime = remember {
         LocalLlmRuntime(LocalModel.file(context).absolutePath, LocalToolCatalog.descriptors)
     }
@@ -137,7 +138,6 @@ private fun DoubleScreen(context: Context) {
 
     var historyLoaded by remember { mutableStateOf(false) }
     var cancelRequested by remember { mutableStateOf(false) }
-    var pendingApproval by remember { mutableStateOf<PendingApproval?>(null) }
     var installed by remember { mutableStateOf(LocalModel.isInstalled(context)) }
     var busy by remember { mutableStateOf(false) }
     var prompt by rememberSaveable { mutableStateOf("") }
