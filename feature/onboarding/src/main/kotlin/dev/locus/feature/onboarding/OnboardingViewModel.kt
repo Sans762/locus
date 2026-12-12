@@ -360,7 +360,13 @@ class OnboardingViewModel @Inject constructor(
         val draft = provider?.takeIf { it.canSave } ?: return
         runJob(providerSave, { providerSave = it }) {
             settings.saveProvider(draft.config(), draft.key.trim().takeIf { it.isNotBlank() })
+            // The on-device provider is Double's runtime, not an optional cloud fallback.
             settings.setDefaultProvider(draft.id)
+            if (draft.onDevice && !models.isReady(draft.model)) {
+                // Saving the local provider starts a resumable Wi-Fi-only model download.
+                // Mobile data remains an explicit opt-in from the progress row.
+                models.download(draft.model, settings.current().power.downloadsUnmeteredOnly)
+            }
             // A new default model deserves a fresh check.
             modelTest = Job()
             UiText.Res(R.string.onboarding_provider_saved_default)
