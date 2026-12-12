@@ -50,6 +50,7 @@ internal fun appLanguageFor(tags: String): AppLanguage? {
         "en" -> "en-US"
         "es" -> "es"
         "pt" -> "pt"
+        "th" -> "th"
         "zh" -> "zh-Hans".takeUnless { locale.script == "Hant" || (locale.script.isEmpty() && locale.country in TRADITIONAL_REGIONS) }
         else -> null
     }
