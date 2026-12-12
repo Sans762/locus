@@ -925,21 +925,27 @@ class ChatViewModel @AssistedInject constructor(
         val (items, rows, tokens, todos, savedNeeds) = transcript
         val browserState = extras.browser
         val attachments = extras.pending
-        val provider = s.provider(conversation?.providerId)
-        // The same rule the runner uses for requests, so header, sheet and requests agree.
-        val model = provider?.effectiveModel(conversation?.modelOverride).orEmpty()
+        val localProviders = s.providers.filter { it.format == dev.locus.core.model.ApiFormat.ON_DEVICE }
+        val storedProvider = s.provider(conversation?.providerId)
+        // The UI mirrors AgentRunner: old hosted chats are shown and run on the local model instead.
+        val provider = storedProvider?.takeIf { it.format == dev.locus.core.model.ApiFormat.ON_DEVICE }
+            ?: localProviders.firstOrNull()
+        val activeConversation = if (provider != null && provider.id != conversation?.providerId) {
+            conversation?.copy(modelOverride = null)
+        } else conversation
+        val model = provider?.effectiveModel(activeConversation?.modelOverride).orEmpty()
         ChatUiState(
             title = conversation?.title.orEmpty(),
             createdAt = conversation?.createdAt ?: 0,
             // A chat-chosen model's window isn't known; better no ring than a wrong one.
             tokens = tokens.copy(window = provider?.contextWindow?.takeIf { model == provider.model }),
             provider = provider?.let(::chatProvider)?.copy(model = model),
-            providers = s.providers.map(::chatProvider),
+            providers = localProviders.map(::chatProvider),
             controls = ChatControls(
                 model = model,
                 modelName = onDeviceModelName(provider?.let(::chatProvider), model, extras.models),
                 modelOverridden = provider != null && model != provider.model,
-                effort = conversation?.effort ?: provider?.let { Effort.ofProvider(it.effort, it.format, it.baseUrl, model) } ?: Effort.HIGH,
+                effort = activeConversation?.effort ?: provider?.let { Effort.ofProvider(it.effort, it.format, it.baseUrl, model) } ?: Effort.HIGH,
                 effortOverridden = conversation?.effort != null,
                 planMode = conversation?.planMode == true,
                 disabledTools = conversation?.disabledTools.orEmpty(),
@@ -957,9 +963,9 @@ class ChatViewModel @AssistedInject constructor(
                 extras.models, s.favoriteModels, s.recentModels, s.modelCatalog, extras.catalog.takeIf { s.modelCatalog },
                 // A chat-only chat declares no tools, so any model can take it as far as tools go.
                 needs = savedNeeds.withComposer(attachments, conversation?.effort).let { if (conversation?.chatOnly == true) it.copy(tools = false) else it },
-                backups = s.fallbackModels,
-                yours = pickerChoices(s, extras.models),
-                defaultProviderId = s.defaultProviderId,
+                backups = emptyList(),
+                yours = pickerChoices(s.copy(providers = localProviders), extras.models),
+                defaultProviderId = localProviders.firstOrNull()?.id,
             ),
             items = items.markWaitingPlan(waiting = !run.running).markCompare(conversationId, s.compareTurns),
             rows = rows.markWaitingPlanRows(waiting = !run.running).markCompareRows(conversationId, s.compareTurns),
@@ -1200,7 +1206,7 @@ class ChatViewModel @AssistedInject constructor(
 
     /** Uses [model] of [providerId] for this chat; null means that provider's default. */
     fun setModel(providerId: String, model: String?) = viewModelScope.launch {
-        val provider = settings.current().providers.firstOrNull { it.id == providerId } ?: return@launch
+        val provider = settings.current().providers.firstOrNull { it.id == providerId && it.format == dev.locus.core.model.ApiFormat.ON_DEVICE } ?: return@launch
         conversations.setModel(conversationId, providerId, provider.overrideFor(model))
         settings.recordRecentModel(ModelRef(providerId, model ?: provider.model))
     }
