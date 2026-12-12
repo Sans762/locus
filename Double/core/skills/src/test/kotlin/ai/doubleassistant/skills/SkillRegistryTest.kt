@@ -32,7 +32,18 @@ class SkillRegistryTest {
         assertFalse(registry.approveAndEnable("missing_skill"))
     }
 
-    @Test fun approvedSkillsSurviveRegistryRestart() {\n        val file = File(System.getProperty("java.io.tmpdir"), "double-skills-\${System.nanoTime()}.properties")\n        val first = SkillRegistry(file)\n        assertIs<SkillValidation.Valid>(first.propose(skill()))\n        assertTrue(first.approveAndEnable("organize_downloads"))\n        val reopened = SkillRegistry(file)\n        assertEquals(1, reopened.enabled().single().version)\n        assertEquals("Inspect candidate files", reopened.get("organize_downloads")!!.steps.single().purpose)\n        file.delete()\n    }\n\n    @Test fun disabledSkillCannotRemainInEnabledList() {
+    @Test fun approvedSkillsSurviveRegistryRestart() {
+        val file = File(System.getProperty("java.io.tmpdir"), "double-skills-${System.nanoTime()}.properties")
+        val first = SkillRegistry(file)
+        assertIs<SkillValidation.Valid>(first.propose(skill()))
+        assertTrue(first.approveAndEnable("organize_downloads"))
+        val reopened = SkillRegistry(file)
+        assertEquals(1, reopened.enabled().single().version)
+        assertEquals("Inspect candidate files", reopened.get("organize_downloads")!!.steps.single().purpose)
+        file.delete()
+    }
+
+    @Test fun disabledSkillCannotRemainInEnabledList() {
         val registry = SkillRegistry()
         registry.propose(skill())
         assertTrue(registry.approveAndEnable("organize_downloads"))
