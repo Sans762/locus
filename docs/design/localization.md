@@ -2,7 +2,7 @@
 
 Status: shipped in main 2026-11-10. Every module's own UI text is in resources and translated into es, pt (Brazilian) and zh-Hans; `MissingTranslation` and `ExtraTranslation` are lint errors. Not yet tried on the phone or by native speakers. What is still English is listed under [Still English](#still-english). Code: `AppLocale` and `UiText` (core/designsystem), `LanguageSettings.kt` (feature/settings), `HardcodedTextGuardTest` (core/designsystem), `tools/i18n_check.py`, `androidResources` in `app/build.gradle.kts`, `lint.xml`.
 
-Locus ships in English, Spanish, Portuguese (Brazil) and Simplified Chinese. The user picks a language for Locus alone in Settings → Language, or in App info → Language on Android 13 and later.
+Double ships in English, Spanish, Portuguese (Brazil), Simplified Chinese, and an initial Thai translation. Thai coverage is still partial; untranslated feature text falls back to English until each module is reviewed. The user picks a language for Locus alone in Settings → Language, or in App info → Language on Android 13 and later.
 
 ## Languages and folders
 
@@ -12,10 +12,11 @@ Locus ships in English, Spanish, Portuguese (Brazil) and Simplified Chinese. The
 | Spanish | `es` | `values-es` |
 | Portuguese (Brazil) | `pt` | `values-pt` |
 | Simplified Chinese | `zh-Hans` | `values-b+zh+Hans` |
+| Thai (initial coverage) | `th` | `values-th` |
 
 - `values-pt` holds Brazilian Portuguese. Most Portuguese speakers are Brazilian, and a phone set to `pt-PT` falls back to `values-pt` too, so one folder serves both. If European Portuguese ever gets its own text, it goes in `values-pt-rPT`, and `values-pt` stays Brazilian.
 - `values-b+zh+Hans` is the BCP 47 form. It matches a phone set to Chinese (China), Singapore or any other Simplified Chinese locale, because Android works out the script from the region. Traditional Chinese (`zh-TW`, `zh-HK`) isn't offered and gets English.
-- `app/src/main/res/resources.properties` says `values` is `en-US`. AGP builds the LocaleConfig Android 13+ shows in App info from the folders (`generateLocaleConfig = true`), and `localeFilters` keeps it, and the APK, to these four. Libraries ship dozens of languages, and Android would otherwise offer a language whose screens are English.
+- `app/src/main/res/resources.properties` says `values` is `en-US`. AGP builds the LocaleConfig Android 13+ shows in App info from the folders (`generateLocaleConfig = true`), and `localeFilters` keeps it, and the APK, to these five. Libraries ship dozens of languages, and Android would otherwise offer a language whose screens are English.
 - Debug builds turn on the pseudo-locales (`isPseudoLocalesEnabled`): English (XA) stretches and accents every resource string, and Arabic (XB) mirrors the layout. Text that stays plain English in en-XA is still hardcoded.
 
 ## The per-app language
@@ -26,7 +27,7 @@ Android's own per-app language, through `AppLocale` (core/designsystem), which c
 - Below API 33 Locus follows the phone's language and Settings doesn't show the Language row. The guide's only way to choose a language there is AppCompat (`AppCompatDelegate` with an `AppCompatActivity` and an AppCompat theme); Locus stays a Compose `ComponentActivity` app with its platform theme, so it doesn't use it.
 - With `generateLocaleConfig`, Android 13+ also lists Locus under Settings → System → Languages → App languages, picker or not.
 
-Changing the language recreates the open screens. Settings → Language lists "Same as phone" (an empty locale list) and the four languages, each named in its own language and never translated, so someone who picked the wrong one can find theirs.
+Changing the language recreates the open screens. Settings → Language lists "Same as phone" (an empty locale list) and the five languages, each named in its own language and never translated, so someone who picked the wrong one can find theirs.
 
 ## Strings
 
