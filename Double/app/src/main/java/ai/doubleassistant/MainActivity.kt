@@ -92,13 +92,28 @@ private fun DoubleScreen(context: Context) {
     var status by remember {
         mutableStateOf(if (installed) "ตรวจสอบโมเดลแล้ว" else "ยังไม่ได้ติดตั้งโมเดล")
     }
-    var downloadId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val downloadPrefs = remember { context.getSharedPreferences("double_model_download", Context.MODE_PRIVATE) }
+    var downloadId by remember {
+        mutableStateOf(downloadPrefs.getLong("active_id", -1L).takeIf { it > 0L })
+    }
     var downloadProgress by remember { mutableFloatStateOf(0f) }
     var downloadLabel by remember { mutableStateOf("") }
     val messages = remember { mutableStateListOf<ChatMessage>() }
 
     DisposableEffect(runtime) {
         onDispose { runtime.close() }
+    }
+
+    // Recover verification after Android kills the process once DownloadManager has finished.
+    LaunchedEffect(Unit) {
+        if (downloadId == null && !installed) {
+            val modelFile = LocalModel.file(context)
+            if (modelFile.isFile && modelFile.length() == LocalModel.EXPECTED_SIZE_BYTES) {
+                status = "กำลังตรวจสอบไฟล์โมเดลที่ดาวน์โหลดไว้…"
+                installed = LocalModel.verify(context)
+                status = if (installed) "ตรวจสอบ SHA-256 ผ่าน พร้อมใช้งาน" else "ตรวจสอบโมเดลไม่ผ่าน"
+            }
+        }
     }
 
     LaunchedEffect(downloadId) {
@@ -109,7 +124,11 @@ private fun DoubleScreen(context: Context) {
         while (isActive) {
             val snapshot = withContext(Dispatchers.IO) { queryDownload(manager, id) }
             if (snapshot == null) {
-                status = "ไม่พบงานดาวน์โหลด"
+                val modelFile = LocalModel.file(context)
+                installed = modelFile.isFile && modelFile.length() == LocalModel.EXPECTED_SIZE_BYTES &&
+                    LocalModel.verify(context)
+                status = if (installed) "ตรวจสอบ SHA-256 ผ่าน พร้อมใช้งาน" else "ไม่พบงานดาวน์โหลดที่กำลังทำงาน"
+                downloadPrefs.edit().remove("active_id").apply()
                 busy = false
                 downloadId = null
                 break
@@ -127,6 +146,7 @@ private fun DoubleScreen(context: Context) {
                     }
                     busy = false
                     downloadProgress = if (valid) 1f else 0f
+                    downloadPrefs.edit().remove("active_id").apply()
                     downloadId = null
                     break
                 }
@@ -134,6 +154,7 @@ private fun DoubleScreen(context: Context) {
                 DownloadManager.STATUS_FAILED -> {
                     status = "ดาวน์โหลดล้มเหลว (รหัส ${snapshot.reason})"
                     busy = false
+                    downloadPrefs.edit().remove("active_id").apply()
                     downloadId = null
                     break
                 }
@@ -197,6 +218,7 @@ private fun DoubleScreen(context: Context) {
                                 val id = downloadId ?: return@OutlinedButton
                                 (context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).remove(id)
                                 downloadId = null
+                                downloadPrefs.edit().remove("active_id").apply()
                                 busy = false
                                 downloadProgress = 0f
                                 status = "ยกเลิกการดาวน์โหลดแล้ว"
@@ -222,9 +244,11 @@ private fun DoubleScreen(context: Context) {
                                         Environment.DIRECTORY_DOWNLOADS,
                                         LocalModel.FILE_NAME,
                                     )
-                                downloadId = (
+                                val id = (
                                     context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
                                 ).enqueue(request)
+                                downloadPrefs.edit().putLong("active_id", id).apply()
+                                downloadId = id
                                 status = "กำลังเตรียมดาวน์โหลดโมเดลประมาณ 2.6 GB"
                             },
                         ) {
