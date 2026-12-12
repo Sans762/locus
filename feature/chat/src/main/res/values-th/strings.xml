@@ -12,7 +12,7 @@
     <string name="chat_home_agents">ผู้ช่วยเขียนโค้ด</string>
     <string name="chat_home_settings">การตั้งค่า</string>
     <string name="chat_home_connect_title">เชื่อมต่อโมเดล AI</string>
-    <string name="chat_home_connect_body">Double ทำงานบนโทรศัพท์และเชื่อมต่อกับโมเดลที่คุณเลือกได้ ทั้งโมเดลในเครื่อง โมเดลในเครือข่ายของคุณ หรือบริการที่ใช้ API key ของคุณเอง</string>
+    <string name="chat_home_connect_body">เริ่มด้วย Gemma ที่ทำงานออฟไลน์บนโทรศัพท์ได้เลย ไม่ต้องใช้ API key หรือสมัครสมาชิก คุณสามารถเชื่อมต่อผู้ให้บริการภายนอกหรือโมเดลในเครือข่ายของคุณภายหลังได้</string>
     <string name="chat_home_choose_model">เลือกโมเดล</string>
     <string name="chat_home_delete_title">ลบบทสนทนานี้หรือไม่</string>
     <string name="chat_home_delete_body">บทสนทนา “%1$s” และประวัติจะถูกลบ ไฟล์ในพื้นที่ทำงานจะไม่ถูกลบ</string>
