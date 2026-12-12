@@ -55,19 +55,12 @@ class AgentPolicy(workspaceDirectory: File) {
     private fun isForbiddenCommand(command: String): Boolean {
         val normalized = command.lowercase()
         val forbiddenPatterns = listOf(
-            "rm -rf /",
-            "rm -rf /*",
-            "mkfs",
-            "dd if=",
-            "shutdown",
-            "reboot",
-            "factory reset",
-            "pm clear",
-            "su ",
-            "sudo ",
-            "wipefs",
-            "> /dev/"
+            Regex("""(^|[;&|]\\s*)(sudo|su)\\b"""),
+            Regex("""\\brm\\s+(-[^\\s]*r[^\\s]*\\s+)?(/|~)(\\s|$)"""),
+            Regex("""\\b(mkfs|dd|shutdown|reboot|wipefs|fastboot)\\b"""),
+            Regex("""\\b(factory\\s+reset|pm\\s+clear)\\b"""),
+            Regex(""">\\s*/dev/""")
         )
-        return forbiddenPatterns.any { normalized.contains(it) }
+        return forbiddenPatterns.any { it.containsMatchIn(normalized) }
     }
 }
