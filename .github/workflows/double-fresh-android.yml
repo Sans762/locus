@@ -1,15 +1,54 @@
-name: Double prototype (retired)
+name: Double Android CI
 
-# The standalone Compose shell under /Double was superseded by the full root application.
-# Keep this workflow manual-only for historical debugging; release validation runs through ci.yml.
 on:
+  push:
+    branches: ["double/fresh-rebuild"]
+    paths:
+      - "Double/**"
+      - ".github/workflows/double-fresh-android.yml"
+  pull_request:
+    paths:
+      - "Double/**"
+      - ".github/workflows/double-fresh-android.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: double-android-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  retired:
+  test-and-build:
+    name: Unit tests and debug APK
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
-      - run: echo "Retired prototype workflow. Use the root application CI matrix in ci.yml."
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+
+      - name: Run unit tests
+        run: gradle -p Double :app:testDebugUnitTest --no-daemon
+
+      - name: Assemble debug APK
+        run: gradle -p Double :app:assembleDebug --no-daemon
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: double-debug-apk
+          path: Double/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
