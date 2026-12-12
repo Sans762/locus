@@ -1502,7 +1502,18 @@ class AgentRunner @Inject constructor(
         planRun: PlanRunning?,
         compare: dev.locus.core.model.ModelRef?,
     ): dev.locus.core.model.ProviderConfig? {
-        val base = if (planRun != null) dev.locus.core.model.PlanRun.available(current, planRun.ref) else current.provider(compare?.providerId ?: conversation.providerId)
+        val selected = if (planRun != null) {
+            dev.locus.core.model.PlanRun.available(current, planRun.ref)
+        } else {
+            current.provider(compare?.providerId ?: conversation.providerId)
+        }
+        // Hard runtime boundary: even legacy conversations that were created with a hosted provider
+        // are served by the local model once one is configured. Compare/plan picks must also be local.
+        val base = when {
+            selected?.format == ApiFormat.ON_DEVICE -> selected
+            planRun == null && compare == null -> current.providers.firstOrNull { it.format == ApiFormat.ON_DEVICE }
+            else -> null
+        }
         if (base == null) {
             val note = if (planRun != null) RunNote.PlanRunUnavailable(planRun.label, PLAN_PROVIDER_GONE.english, PLAN_PROVIDER_GONE.text) else RunNote.NoProvider
             taskEnds[conversationId] = TaskEnd(dev.locus.core.model.TaskOutcome.FAILED, note.english)
@@ -1520,12 +1531,15 @@ class AgentRunner @Inject constructor(
         compare: dev.locus.core.model.ModelRef?,
     ): dev.locus.core.model.ProviderConfig? {
         // The comparison's or the plan's model, with the chat's own effort mapped to its format.
+        // A legacy hosted chat's model override is not meaningful on the local runtime; reset it
+        // to the local provider default when the provider changes.
+        val localConversation = if (conversation.providerId == base.id) conversation else conversation.copy(modelOverride = null)
         val provider = chatProvider(
             base,
             when {
-                compare != null -> conversation.copy(modelOverride = compare.model)
-                planRun != null -> conversation.copy(modelOverride = planRun.ref.model)
-                else -> conversation
+                compare != null -> localConversation.copy(modelOverride = compare.model)
+                planRun != null -> localConversation.copy(modelOverride = planRun.ref.model)
+                else -> localConversation
             },
         )
         if (compare != null) update(conversationId) { it.copy(comparing = FallbackChain.label(provider, provider.model)) }
