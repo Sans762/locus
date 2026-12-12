@@ -1,12 +1,18 @@
 package com.doubleassistant
 
-import java.io.File
+import java.nio.file.Files
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class AgentPolicyTest {
     private val root = kotlin.io.path.createTempDirectory("double-workspace-").toFile()
     private val policy = AgentPolicy(root)
+
+    @After
+    fun cleanUp() {
+        root.deleteRecursively()
+    }
 
     @Test
     fun readInsideWorkspaceIsAllowed() {
@@ -22,6 +28,20 @@ class AgentPolicyTest {
             PolicyDecision.DENY,
             policy.evaluate(AgentAction(AgentCapability.READ_WORKSPACE, "../private.txt"))
         )
+    }
+
+    @Test
+    fun symbolicLinkToOutsideWorkspaceIsDenied() {
+        val outside = kotlin.io.path.createTempDirectory("double-outside-").toFile()
+        try {
+            Files.createSymbolicLink(root.toPath().resolve("escape"), outside.toPath())
+            assertEquals(
+                PolicyDecision.DENY,
+                policy.evaluate(AgentAction(AgentCapability.READ_WORKSPACE, "escape/private.txt"))
+            )
+        } finally {
+            outside.deleteRecursively()
+        }
     }
 
     @Test
