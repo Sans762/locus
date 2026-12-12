@@ -103,7 +103,17 @@ internal object Tar {
                 if (read == 0) return false
                 throw EOFException("Truncated tar archive")
             }
-            read += n
+            if (n == 0) {
+                // Keep extraction moving even when a stream makes no progress on a bulk read.
+                val one = input.read()
+                if (one < 0) {
+                    if (read == 0) return false
+                    throw EOFException("Truncated tar archive")
+                }
+                buf[read++] = one.toByte()
+            } else {
+                read += n
+            }
         }
         return true
     }
