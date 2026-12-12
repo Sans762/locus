@@ -34,7 +34,7 @@ object LocalToolCatalog {
             val expected = CalculatorTool().execute(action.arguments)
             expected is ToolOutcome.Success && expected.output == output
         }
-        "current_time" -> runCatching { OffsetDateTime.parse(output) }.isSuccess
+        "current_time" -> runCatching {\n            val reported = OffsetDateTime.parse(output)\n            val driftSeconds = java.time.Duration.between(reported, OffsetDateTime.now()).seconds\n            driftSeconds in -10..10\n        }.getOrDefault(false)
         else -> false
     }
 
