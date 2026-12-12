@@ -141,7 +141,7 @@ private fun DoubleScreen(context: Context) {
     val messages = remember { mutableStateListOf<ChatMessage>() }
     val memories = remember { mutableStateListOf<MemoryRecord>() }
     var memoryDraft by rememberSaveable { mutableStateOf("") }
-    var backupPassphrase by rememberSaveable { mutableStateOf("") }
+    var backupPassphrase by remember { mutableStateOf("") }
     var showMemory by rememberSaveable { mutableStateOf(false) }
     val exportMemoryLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/octet-stream"),
@@ -166,6 +166,7 @@ private fun DoubleScreen(context: Context) {
                     status = "ส่งออกไม่สำเร็จ: ${error.message ?: "unknown error"}"
                 } finally {
                     passphrase.fill('\u0000')
+                    backupPassphrase = ""
                 }
             }
         }
