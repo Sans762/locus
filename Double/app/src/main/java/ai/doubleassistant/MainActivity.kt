@@ -24,6 +24,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -63,6 +64,7 @@ import ai.doubleassistant.ai.LocalToolResponse
 import ai.doubleassistant.data.LocalAgentJournal
 import ai.doubleassistant.data.LocalChatStore
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -85,6 +87,7 @@ class MainActivity : ComponentActivity() {
 }
 
 private data class ChatMessage(val text: String, val fromUser: Boolean)
+private data class PendingApproval(val action: PlannedAction, val decision: CompletableDeferred<Boolean>)
 
 private data class DownloadSnapshot(
     val status: Int,
@@ -118,7 +121,15 @@ private fun DoubleScreen(context: Context) {
     val agentRunner = remember(chatStore, toolRegistry) {
         AgentRunner(
             tools = toolRegistry,
-            approvals = ApprovalGate { false },
+            approvals = ApprovalGate { action ->
+                val request = PendingApproval(action, CompletableDeferred())
+                pendingApproval = request
+                try {
+                    request.decision.await()
+                } finally {
+                    if (pendingApproval === request) pendingApproval = null
+                }
+            },
             verifier = OutputVerifier { action, output -> LocalToolCatalog.verify(action, output) },
             journal = LocalAgentJournal(chatStore),
         )
@@ -126,6 +137,7 @@ private fun DoubleScreen(context: Context) {
 
     var historyLoaded by remember { mutableStateOf(false) }
     var cancelRequested by remember { mutableStateOf(false) }
+    var pendingApproval by remember { mutableStateOf<PendingApproval?>(null) }
     var installed by remember { mutableStateOf(LocalModel.isInstalled(context)) }
     var busy by remember { mutableStateOf(false) }
     var prompt by rememberSaveable { mutableStateOf("") }
@@ -337,6 +349,26 @@ private fun DoubleScreen(context: Context) {
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(status, color = Color(0xFF73E0C1), fontSize = 12.sp)
+            pendingApproval?.let { request ->
+                AlertDialog(
+                    onDismissRequest = { request.decision.complete(false) },
+                    title = { Text("อนุมัติการทำงานของ Double?") },
+                    text = {
+                        Column {
+                            Text(request.action.description)
+                            Text("เครื่องมือ: ${request.action.toolName}")
+                            Text("ข้อมูลที่จะส่งให้เครื่องมือ: ${request.action.arguments}")
+                            Text("การทำงานนี้ต้องได้รับอนุญาตก่อนเริ่ม")
+                        }
+                    },
+                    confirmButton = {
+                        Button(onClick = { request.decision.complete(true) }) { Text("อนุญาต") }
+                    },
+                    dismissButton = {
+                        OutlinedButton(onClick = { request.decision.complete(false) }) { Text("ไม่อนุญาต") }
+                    },
+                )
+            }
 
                     if (downloadId != null) {
                         Spacer(Modifier.height(10.dp))
