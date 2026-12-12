@@ -62,7 +62,7 @@ class LocalLlmRuntime(private val modelPath: String) : AutoCloseable {
         turnMutex.withLock {
             val active = conversation ?: error("Local model is not initialized")
             try {
-                active.sendMessageStream(prompt).collect { message ->
+                active.sendMessageAsync(prompt).collect { message ->
                     val chunk = message.toString()
                     if (chunk.isNotEmpty()) emit(chunk)
                 }
