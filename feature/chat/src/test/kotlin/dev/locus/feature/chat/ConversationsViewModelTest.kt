@@ -2,6 +2,8 @@ package dev.locus.feature.chat
 
 import dev.locus.core.database.ScheduledTaskEntity
 import dev.locus.core.model.AppSettings
+import dev.locus.core.model.ApiFormat
+import dev.locus.core.model.ProviderConfig
 import dev.locus.core.model.Effort
 import dev.locus.core.model.ToolGroup
 import dev.locus.core.model.SetupItem
@@ -43,8 +45,9 @@ class ConversationsViewModelTest {
     }
 
     private val other = ScriptedProvider.config.copy(id = "other", name = "Other", model = "other-model")
+    private val local = ProviderConfig("double-local", "On this phone", ApiFormat.ON_DEVICE, "", "gemma-4-e2b", requiresKey = false)
     private val settings = AppSettings(
-        providers = listOf(ScriptedProvider.config, other), defaultProviderId = ScriptedProvider.config.id,
+        providers = listOf(ScriptedProvider.config, other, local), defaultProviderId = ScriptedProvider.config.id,
         autoTitle = false, suggestFollowUps = false, reflectAfterTasks = false,
     )
 
@@ -88,8 +91,9 @@ class ConversationsViewModelTest {
         assertEquals(used, row.conversation.id)
         assertEquals("Other", row.providerName)
         assertFalse(row.running)
-        assertEquals("Scripted", s.defaultModel?.providerName)
-        assertEquals("test-model", s.defaultModel?.model)
+        assertEquals("On this phone", s.defaultModel?.providerName)
+        assertEquals("gemma-4-e2b", s.defaultModel?.model)
+        assertTrue(s.defaultModel?.onDevice == true)
     }
 
     @Test
@@ -123,24 +127,25 @@ class ConversationsViewModelTest {
         f.vm.setPlanMode(true)
         f.vm.setToolEnabled(ToolGroup.BROWSER.key, enabled = false)
         val composed = f.vm.composer.first { it.settings.controls.planMode }
-        assertEquals("picked-model", composed.settings.controls.model)
-        assertTrue(composed.settings.controls.modelOverridden)
-        assertEquals("Other", composed.settings.provider?.name)
+        assertEquals("gemma-4-e2b", composed.settings.controls.model)
+        assertFalse(composed.settings.controls.modelOverridden)
+        assertEquals("On this phone", composed.settings.provider?.name)
+        assertEquals(listOf("On this phone"), composed.settings.providers.map { it.name })
 
         var opened: String? = null
         f.vm.start("  plan my week  ") { opened = it }
         runCurrent()
         val id = f.vm.ready { r -> r.rows.any { it.conversation.id == opened } }.rows.first { it.conversation.id == opened }.conversation.id
         val chat = f.graph.conversations.get(id)!!
-        assertEquals("other", chat.providerId)
-        assertEquals("picked-model", chat.modelOverride)
+        assertEquals("double-local", chat.providerId)
+        assertNull(chat.modelOverride)
         assertEquals(Effort.MAX, chat.effort)
         assertTrue(chat.planMode)
         assertEquals(setOf(ToolGroup.BROWSER.key), chat.disabledTools)
         assertEquals("plan my week", f.graph.conversations.history(id).first().userText)
 
         val reset = f.vm.composer.first { !it.settings.controls.planMode }
-        assertEquals("test-model", reset.settings.controls.model)
+        assertEquals("gemma-4-e2b", reset.settings.controls.model)
         assertFalse(reset.settings.controls.effortOverridden)
         assertTrue(reset.settings.controls.disabledTools.isEmpty())
     }
@@ -155,7 +160,7 @@ class ConversationsViewModelTest {
         runCurrent()
         f.vm.ready { r -> r.rows.any { it.conversation.id == opened } }
         assertNull(f.graph.conversations.get(opened!!)!!.modelOverride)
-        assertEquals("other", f.graph.conversations.get(opened!!)!!.providerId)
+        assertEquals("double-local", f.graph.conversations.get(opened!!)!!.providerId)
     }
 
     @Test
