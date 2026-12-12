@@ -129,14 +129,15 @@ jobs:
           mkdir -p Double/app/src/main/assets/linux
           cp "$RUNNER_TEMP/double-linux-payload/proot" Double/app/src/main/jniLibs/arm64-v8a/libdouble_proot.so
           cp "$RUNNER_TEMP/double-linux-payload/loader" Double/app/src/main/jniLibs/arm64-v8a/libdouble_loader.so
-          cp "$RUNNER_TEMP/double-linux-payload/alpine-minirootfs-3.25.0-aarch64.tar.gz" Double/app/src/main/assets/linux/
-          cp "$RUNNER_TEMP/double-linux-payload/alpine-minirootfs-3.25.0-aarch64.tar.gz.sha256" Double/app/src/main/assets/linux/
-          cp "$RUNNER_TEMP/double-linux-payload/PROOT-SOURCE.tar.gz" Double/app/src/main/assets/linux/
-          cp "$RUNNER_TEMP/double-linux-payload/PROOT-COPYING" Double/app/src/main/assets/linux/
-          cp "$RUNNER_TEMP/double-linux-payload/TALLOC-LGPL-COPYING" Double/app/src/main/assets/linux/
-          cp "$RUNNER_TEMP/double-linux-payload/TALLOC-GPL-COPYING" Double/app/src/main/assets/linux/
-          cp "$RUNNER_TEMP/double-linux-payload/BUILD-INFO.txt" Double/app/src/main/assets/linux/
-          cp "$RUNNER_TEMP/double-linux-payload/SHA256SUMS" Double/app/src/main/assets/linux/
+          cp "$RUNNER_TEMP/double-linux-payload/alpine-minirootfs-3.25.0-aarch64.tar.gz" Double/app/src/main/assets/linux/alpine-rootfs.bin
+          cp "$RUNNER_TEMP/double-linux-payload/alpine-minirootfs-3.25.0-aarch64.tar.gz.sha256" Double/app/src/main/assets/linux/alpine-rootfs.sha256
+          cp "$RUNNER_TEMP/double-linux-payload/PROOT-SOURCE.tar.gz" Double/app/src/main/assets/linux/proot-source.bin
+          cp "$RUNNER_TEMP/double-linux-payload/PROOT-COPYING" Double/app/src/main/assets/linux/proot-license.txt
+          cp "$RUNNER_TEMP/double-linux-payload/TALLOC-LGPL-COPYING" Double/app/src/main/assets/linux/talloc-lgpl-license.txt
+          cp "$RUNNER_TEMP/double-linux-payload/TALLOC-GPL-COPYING" Double/app/src/main/assets/linux/talloc-gpl-license.txt
+          cp "$RUNNER_TEMP/double-linux-payload/BUILD-INFO.txt" Double/app/src/main/assets/linux/BUILD-INFO.txt
+          cp "$RUNNER_TEMP/double-linux-payload/SHA256SUMS" Double/app/src/main/assets/linux/SHA256SUMS
+          find Double/app/src/main/assets/linux -maxdepth 1 -type f -printf "%f %s bytes\\n"
 
       - name: Run unit tests
         run: gradle -p Double :core:agent:test :core:domain:test :core:memory:test :app:testDebugUnitTest --no-daemon
@@ -152,19 +153,20 @@ jobs:
           APK="Double/app/build/outputs/apk/debug/app-debug.apk"
           unzip -l "$APK" | grep -F "lib/arm64-v8a/libdouble_proot.so"
           unzip -l "$APK" | grep -F "lib/arm64-v8a/libdouble_loader.so"
-          unzip -l "$APK" | grep -F "assets/linux/alpine-minirootfs-3.25.0-aarch64.tar.gz"
+          unzip -l "$APK" | grep -F "assets/linux/alpine-rootfs.bin"
           unzip -p "$APK" "lib/arm64-v8a/libdouble_proot.so" > "$RUNNER_TEMP/proot-from-apk"
           readelf -h "$RUNNER_TEMP/proot-from-apk" | grep -E "Machine:.*AArch64"
           unzip -p "$APK" "lib/arm64-v8a/libdouble_loader.so" > "$RUNNER_TEMP/loader-from-apk"
           readelf -h "$RUNNER_TEMP/loader-from-apk" | grep -E "Machine:.*AArch64"
-          unzip -l "$APK" | grep -F "assets/linux/PROOT-SOURCE.tar.gz"
-          unzip -l "$APK" | grep -F "assets/linux/PROOT-COPYING"
+          unzip -l "$APK" | grep -F "assets/linux/proot-source.bin"
+          unzip -l "$APK" | grep -F "assets/linux/proot-license.txt"
           if readelf -l "$RUNNER_TEMP/proot-from-apk" | grep -q INTERP; then
             echo "Packaged PRoot unexpectedly has a dynamic interpreter" >&2
             exit 1
           fi
-          unzip -p "$APK" "assets/linux/alpine-minirootfs-3.25.0-aarch64.tar.gz" > "$RUNNER_TEMP/alpine-from-apk.tar.gz"
-          unzip -p "$APK" "assets/linux/alpine-minirootfs-3.25.0-aarch64.tar.gz.sha256" | awk '{print $1}' > "$RUNNER_TEMP/alpine.sha256"
+          unzip -l "$APK" | grep -F "assets/linux/"
+          unzip -p "$APK" "assets/linux/alpine-rootfs.bin" > "$RUNNER_TEMP/alpine-from-apk.tar.gz"
+          unzip -p "$APK" "assets/linux/alpine-rootfs.sha256" | awk '{print $1}' > "$RUNNER_TEMP/alpine.sha256"
           echo "$(cat "$RUNNER_TEMP/alpine.sha256")  $RUNNER_TEMP/alpine-from-apk.tar.gz" | sha256sum -c -
 
       - name: Upload debug APK
