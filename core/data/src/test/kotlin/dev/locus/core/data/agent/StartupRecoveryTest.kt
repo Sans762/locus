@@ -1,11 +1,14 @@
 package dev.locus.core.data.agent
 
+import dev.locus.core.model.AppSettings
 import dev.locus.core.model.ChatImportSource
 import dev.locus.core.model.Message
 import dev.locus.core.model.Part
 import dev.locus.core.model.Role
 import dev.locus.core.model.SubagentStatus
 import dev.locus.core.model.SubagentTools
+import dev.locus.core.testing.ScriptedProvider
+import dev.locus.core.testing.ScriptedProvider.script
 import dev.locus.core.testing.TestGraph
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runCurrent
@@ -46,8 +49,16 @@ class StartupRecoveryTest {
 
     @Test
     fun `a new turn waits until startup recovery has finished`() = runTest {
-        val g = TestGraph(backgroundScope)
-        val chat = g.conversations.create(null).id
+        val settings = AppSettings(
+            providers = listOf(ScriptedProvider.config),
+            defaultProviderId = ScriptedProvider.config.id,
+            autoTitle = false,
+            suggestFollowUps = false,
+            reflectAfterTasks = false,
+        )
+        val g = TestGraph(backgroundScope, settings)
+        g.script(ScriptedProvider.text("Done."))
+        val chat = g.conversations.create(ScriptedProvider.config.id).id
         val recovery = CompletableDeferred<Unit>()
         val runner = g.runner
         runner.beforeStartupRecovery = { recovery.await() }
