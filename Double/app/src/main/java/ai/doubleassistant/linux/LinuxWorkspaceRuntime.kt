@@ -5,6 +5,9 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.security.MessageDigest
@@ -26,6 +29,8 @@ class LinuxWorkspaceRuntime(context: Context) {
     private val proot = File(nativeDirectory, "libdouble_proot.so")
     private val loader = File(nativeDirectory, "libdouble_loader.so")
     private val activeProcess = AtomicReference<Process?>(null)
+    private val _isRunning = MutableStateFlow(false)
+    val isRunning: StateFlow<Boolean> = _isRunning.asStateFlow()
 
     fun isInstalled(): Boolean =
         File(rootfs, "etc/alpine-release").isFile &&
@@ -136,6 +141,7 @@ class LinuxWorkspaceRuntime(context: Context) {
             process.destroyForcibly()
             "A Linux command is already running"
         }
+        _isRunning.value = true
         val output = StringBuilder()
         try {
             process.inputStream.bufferedReader().use { reader ->
@@ -150,6 +156,7 @@ class LinuxWorkspaceRuntime(context: Context) {
         } finally {
             if (process.isAlive) process.destroyForcibly()
             activeProcess.compareAndSet(process, null)
+            _isRunning.value = false
         }
     }
 
