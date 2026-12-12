@@ -76,6 +76,7 @@ import java.util.UUID
 import ai.doubleassistant.memory.AtomicMemoryFile
 import ai.doubleassistant.memory.MemoryKind
 import ai.doubleassistant.memory.MemoryRecord
+import ai.doubleassistant.linux.LinuxWorkspaceRuntime
 
 private const val MAX_TOOL_ROUNDS = 3
 
@@ -119,6 +120,7 @@ private fun DoubleScreen(context: Context) {
     val runtime = remember {
         LocalLlmRuntime(LocalModel.file(context).absolutePath, LocalToolCatalog.descriptors)
     }
+    val linuxRuntime = remember { LinuxWorkspaceRuntime(context) }
     val agentRunner = remember(chatStore, toolRegistry) {
         AgentRunner(
             tools = toolRegistry,
@@ -157,6 +159,11 @@ private fun DoubleScreen(context: Context) {
     var editingMemoryDraft by rememberSaveable { mutableStateOf("") }
     var backupPassphrase by remember { mutableStateOf("") }
     var showMemory by rememberSaveable { mutableStateOf(false) }
+    var showLinux by rememberSaveable { mutableStateOf(false) }
+    var linuxInstalled by remember { mutableStateOf(linuxRuntime.isInstalled()) }
+    var linuxBusy by remember { mutableStateOf(false) }
+    var linuxCommand by rememberSaveable { mutableStateOf("uname -a && cat /etc/alpine-release") }
+    var linuxOutput by remember { mutableStateOf("") }
     val exportMemoryLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/octet-stream"),
     ) { uri ->
@@ -220,6 +227,7 @@ private fun DoubleScreen(context: Context) {
     DisposableEffect(runtime, chatStore) {
         onDispose {
             runtime.close()
+            linuxRuntime.stop()
             chatStore.close()
         }
     }
@@ -333,8 +341,15 @@ private fun DoubleScreen(context: Context) {
             Text("DOUBLE", color = Color(0xFF73E0C1), fontSize = 25.sp)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("LOCAL AI • ANDROID", color = Color.LightGray, fontSize = 11.sp)
-                OutlinedButton(onClick = { showMemory = !showMemory }) {
-                    Text(if (showMemory) "กลับไปแชต" else "ความจำ")
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedButton(onClick = {
+                        showMemory = !showMemory
+                        showLinux = false
+                    }) { Text(if (showMemory) "แชต" else "ความจำ") }
+                    OutlinedButton(onClick = {
+                        showLinux = !showLinux
+                        showMemory = false
+                    }) { Text(if (showLinux) "แชต" else "Linux") }
                 }
             }
             Spacer(Modifier.height(18.dp))
@@ -426,7 +441,104 @@ private fun DoubleScreen(context: Context) {
             }
 
             Spacer(Modifier.height(12.dp))
-            if (showMemory) {
+            if (showLinux) {
+                Text("LINUX WORKSPACE • ALPINE ARM64", color = Color.White, fontSize = 17.sp)
+                Text(
+                    "Linux userland จริงบนมือถือ ผ่าน PRoot แบบไม่ใช้ Root • พื้นที่ทำงานแยกจาก Android",
+                    color = Color.LightGray,
+                    fontSize = 11.sp,
+                )
+                Spacer(Modifier.height(8.dp))
+                if (!linuxInstalled) {
+                    Text(
+                        "ยังไม่ได้ติดตั้ง Alpine Linux ในพื้นที่ส่วนตัวของ Double",
+                        color = Color.LightGray,
+                    )
+                    Button(
+                        enabled = !linuxBusy,
+                        onClick = {
+                            scope.launch {
+                                linuxBusy = true
+                                status = "กำลังติดตั้ง Alpine Linux จากไฟล์ที่ตรวจสอบ checksum แล้ว…"
+                                try {
+                                    linuxRuntime.installBundledAlpine()
+                                    linuxInstalled = linuxRuntime.isInstalled()
+                                    linuxOutput = "Alpine Linux ARM64 พร้อมใช้งาน\nuname -a && cat /etc/alpine-release"
+                                    status = if (linuxInstalled) "ติดตั้ง Linux สำเร็จ" else "ติดตั้งแล้วแต่ตรวจสอบ rootfs ไม่ผ่าน"
+                                } catch (error: Exception) {
+                                    status = "ติดตั้ง Linux ไม่สำเร็จ: ${error.message ?: "unknown error"}"
+                                } finally {
+                                    linuxBusy = false
+                                }
+                            }
+                        },
+                    ) { Text(if (linuxBusy) "กำลังติดตั้ง…" else "ติดตั้ง Linux (Alpine ARM64)") }
+                } else {
+                    OutlinedTextField(
+                        value = linuxCommand,
+                        onValueChange = { linuxCommand = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("คำสั่ง Linux") },
+                        minLines = 2,
+                    )
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Button(
+                            enabled = !linuxBusy && linuxCommand.isNotBlank(),
+                            onClick = {
+                                val command = linuxCommand
+                                scope.launch {
+                                    linuxBusy = true
+                                    linuxOutput = ""
+                                    status = "กำลังทำงานใน Alpine Linux…"
+                                    try {
+                                        val result = linuxRuntime.runCommand(command) { line ->
+                                            linuxOutput = (linuxOutput + line + "\n").takeLast(12_000)
+                                        }
+                                        status = "Linux command จบด้วย exit code ${result.exitCode}"
+                                    } catch (error: Exception) {
+                                        status = "Linux command ผิดพลาด: ${error.message ?: "unknown error"}"
+                                    } finally {
+                                        linuxBusy = false
+                                    }
+                                }
+                            },
+                        ) { Text("Run") }
+                        OutlinedButton(
+                            enabled = linuxBusy,
+                            onClick = { linuxRuntime.stop() },
+                        ) { Text("Stop") }
+                        OutlinedButton(
+                            enabled = !linuxBusy,
+                            onClick = {
+                                scope.launch {
+                                    try {
+                                        linuxRuntime.removeWorkspace()
+                                        linuxInstalled = false
+                                        linuxOutput = ""
+                                        status = "ลบ Linux workspace แล้ว"
+                                    } catch (error: Exception) {
+                                        status = "ลบ Linux ไม่สำเร็จ: ${error.message ?: "unknown error"}"
+                                    }
+                                }
+                            },
+                        ) { Text("Remove") }
+                    }
+                    Text("ผลลัพธ์", color = Color.LightGray, fontSize = 12.sp)
+                    Card(
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF05090D)),
+                    ) {
+                        LazyColumn(
+                            Modifier.fillMaxSize().padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            items(linuxOutput.lines()) { line ->
+                                Text(line, color = Color(0xFFB8E6D7), fontSize = 11.sp)
+                            }
+                        }
+                    }
+                }
+            } else if (showMemory) {
                 Text("ความจำของ Double", color = Color.White, fontSize = 18.sp)
                 Text(
                     "บันทึกข้อมูลที่ต้องการให้ Double นำไปประกอบคำตอบ ข้อมูลเก็บในเครื่องนี้",
