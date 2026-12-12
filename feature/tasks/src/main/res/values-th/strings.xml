@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_list_title">งานตามกำหนดเวลา</string>
+    <string name="tasks_list_status_paused">หยุดชั่วคราวทั้งหมด</string>
+    <string name="tasks_list_error_title">โหลดรายการงานไม่สำเร็จ</string>
+    <string name="tasks_list_empty_title">ยังไม่มีงาน</string>
+    <string name="tasks_list_new">สร้างงานใหม่</string>
+    <string name="tasks_list_section_tasks">งาน</string>
+    <string name="tasks_list_morning_title">สรุปประจำเช้า</string>
+    <string name="tasks_list_news_title">สรุปข่าว</string>
+    <string name="tasks_feedback_open_chat">เปิดบทสนทนา</string>
+    <string name="tasks_row_last_result">ผลลัพธ์ล่าสุด</string>
+    <string name="tasks_row_action_open_last_run">เปิดผลการทำงานล่าสุด</string>
+    <string name="tasks_row_action_history">ประวัติการทำงาน</string>
+</resources>
