@@ -188,9 +188,14 @@ class ScheduledRun @Inject constructor(
         }
         // Prepare everything that can fail without sending a prompt before changing the marker to "sent".
         // The event's text is scrubbed of every vault value and marked untrusted (docs/design/event-triggers.md).
-        val eventNote = event?.let { e ->
-            val source = TriggerSource.entries.firstOrNull { it.name == e.source }?.noun ?: "event"
-            EventNote.of(source, e.payload, SecretScrubber(vault.valuesForScrubbing()))
+        val eventNote = try {
+            event?.let { e ->
+                val source = TriggerSource.entries.firstOrNull { it.name == e.source }?.noun ?: "event"
+                EventNote.of(source, e.payload, SecretScrubber(vault.valuesForScrubbing()))
+            }
+        } catch (e: Throwable) {
+            withContext(NonCancellable) { tasks.clearMarker(taskId, workId) }
+            throw e
         }
         // Written immediately before dispatch: from here on, a retry must not send the prompt twice.
         // False only if a run took over this claim as stale, which no live worker lets happen; leave it to that run.
