@@ -1,7 +1,6 @@
 package ai.doubleassistant
 
 import android.content.Context
-import ai.doubleassistant.memory.MemoryStore
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.Conversation
@@ -12,7 +11,6 @@ import java.io.File
 import java.util.concurrent.Executors
 import java.util.concurrent.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -43,7 +41,6 @@ class LocalModelRuntime(context: Context) {
     private var engine: Engine? = null
     private var conversation: Conversation? = null
     private var loadedPath: String? = null
-    private var generation: Job? = null
 
     private val mutableState = MutableStateFlow(LocalModelState())
     val state: StateFlow<LocalModelState> = mutableState.asStateFlow()
@@ -129,7 +126,6 @@ class LocalModelRuntime(context: Context) {
             val activeConversation = conversation ?: return@launch
             if (mutableState.value.busy || !mutableState.value.ready) return@launch
             mutableState.update { it.copy(busy = true, reply = "", error = null) }
-            generation = coroutineContextJob()
             try {
                 activeConversation.sendMessageStream(prompt, maxOutputToken = 512).collect { message ->
                     if (message.finishReason == null) {
@@ -144,7 +140,6 @@ class LocalModelRuntime(context: Context) {
             } catch (error: Exception) {
                 mutableState.update { it.copy(error = error.message ?: "การสร้างคำตอบล้มเหลว") }
             } finally {
-                generation = null
                 mutableState.update { it.copy(busy = false) }
             }
         }
@@ -162,11 +157,5 @@ class LocalModelRuntime(context: Context) {
 
     fun reportImportError(message: String) {
         mutableState.update { it.copy(error = message) }
-    }
-
-    private fun coroutineContextJob(): Job? = kotlinx.coroutines.currentCoroutineContextOrNull()
-
-    companion object {
-        private fun kotlinx.coroutines.currentCoroutineContextOrNull(): Job? = null
     }
 }
