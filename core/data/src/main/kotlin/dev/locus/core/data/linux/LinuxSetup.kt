@@ -162,7 +162,7 @@ class LinuxSetup(
             )
         }
         try {
-            if (background != null) background.start(request) else inline = launchOrRecover { execute(request) }
+            if (background != null) background.start(request) else inline = launchOrRecover { markStarted -> execute(request, markStarted) }
         } catch (e: Exception) {
             // WorkManager may reject the hand-off; reset the optimistic state because no worker will call execute().
             dispatchFailed(e)
@@ -185,7 +185,8 @@ class LinuxSetup(
      * then apk add per package, so each package gets its own progress and result. Failures end up in
      * [state], never thrown; cancellation is rethrown after the state is reset.
      */
-    suspend fun execute(request: LinuxSetupRequest) = lock.withLock {
+    suspend fun execute(request: LinuxSetupRequest, markStarted: () -> Unit = {}) = lock.withLock {
+        markStarted()
         executing = true
         pending = true
         val chosen = request.packages
@@ -310,8 +311,9 @@ class LinuxSetup(
         pending = true
         _state.update { it.copy(running = true, operation = operation, phase = EngineText.Res(phase), progress = null, error = null, message = null, cancelled = false) }
         try {
-            launchOrRecover {
+            launchOrRecover { markStarted ->
                 lock.withLock {
+                    markStarted()
                     try {
                         val done = block()
                         _state.update { it.copy(message = done) }
@@ -334,11 +336,10 @@ class LinuxSetup(
      * finally block never runs. Observe completion and reset only when cancellation prevented the body
      * from starting; once started, the operation owns its normal cleanup path.
      */
-    private fun launchOrRecover(block: suspend CoroutineScope.() -> Unit): Job {
+    private fun launchOrRecover(block: suspend CoroutineScope.(markStarted: () -> Unit) -> Unit): Job {
         val started = AtomicBoolean(false)
         val job = scope.launch {
-            started.set(true)
-            block()
+            block { started.set(true) }
         }
         job.invokeOnCompletion { cause ->
             if (cause is CancellationException && !started.get()) {
