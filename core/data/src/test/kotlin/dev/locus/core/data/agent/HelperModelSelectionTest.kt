@@ -20,6 +20,16 @@ class HelperModelSelectionTest {
     private val settings = AppSettings(providers = listOf(anthropic, openRouter, groq), defaultProviderId = "a")
 
     @Test
+    fun `helper side jobs use the local provider even when cloud helper settings exist`() = runTest {
+        val local = ProviderConfig("local", "On this phone", ApiFormat.ON_DEVICE, "", "gemma-4-e4b", requiresKey = false)
+        val g = TestGraph(backgroundScope, settings.copy(providers = settings.providers + local, helperProviderId = "a", helperModel = "claude-opus-5-5"))
+        val helper = g.helper.providerFor(anthropic)
+        assertEquals("local", helper?.id)
+        assertEquals("gemma-4-e4b", helper?.model)
+        assertEquals(ApiFormat.ON_DEVICE, helper?.format)
+    }
+
+    @Test
     fun `automatic is the default and picks the cheaper model of the chat's provider`() = runTest {
         val g = TestGraph(backgroundScope, settings)
         val helper = g.helper.providerFor(anthropic)!!
