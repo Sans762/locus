@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: double-linux-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-proot:
     name: Build rootless PRoot for Android ARM64
@@ -22,6 +26,8 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: ""
 
       - name: Install pinned Android NDK
         run: yes | sdkmanager --install "ndk;28.2.13676358"
