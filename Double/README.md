@@ -18,12 +18,12 @@ Double is an independent Android application and on-device agent project. It is 
 
 This is still an early engineering build, not a finished personal AI agent.
 
-- The memory repository exists and has JVM tests, but it is not yet connected to a user-facing memory manager or automatic retrieval in chat.
-- The current planner and model tool-call orchestration are not yet a complete autonomous multi-step agent.
+- The memory repository is connected to a basic in-app manager for manual add/list/delete. Up to 30 recent notes (bounded to 8,000 characters) are passed as untrusted context to each model request. Automatic extraction, provenance review, edit-in-place and encrypted portable backup/restore are not implemented.
+- The current agent is a limited tool-call executor, not a reliable autonomous planner. It supports bounded multi-round calls for calculator and device time; unknown tools fail closed, and built-in outputs use tool-specific checks. Exact-action approval UI and broader tools are not implemented.
 - The local model adapter is CPU-based at present; target-device performance and thermal behavior are not verified.
-- No on-device Linux runtime is shipped yet. The project plan requires testing an unrooted ARM64 userspace/VM approach on Android 17 / HyperOS before claiming support.
+- No on-device Linux runtime is shipped yet. Rootless PRoot can run an ARM64 Linux userland but is not a VM or kernel isolation; real root, systemd, namespaces/cgroups and kernel-module features are unavailable, and syscall tracing adds overhead. An embedded standalone runtime and target-device validation are still required.
 - No voice/phone-call mode, browser automation, unrestricted device control or self-training is shipped.
-- Memory export is not passphrase-encrypted yet. Do not treat an exported backup as a secure portable secret.
+- The current memory backup format is not passphrase-encrypted. Do not treat an exported backup as a secure portable secret.
 - A green CI build is not equivalent to a Xiaomi 17T Pro device test.
 
 ## Engineering rules
