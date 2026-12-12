@@ -122,6 +122,8 @@ internal fun ModelsSettings(
     onOpenAgents: (() -> Unit)? = null,
 ) {
     var editing by remember { mutableStateOf<Editing?>(null) }
+    // Double's app-level runtime is on-device. Legacy remote providers are not offered as active choices.
+    val localProviders = state.providers.filter { it.config.format == ApiFormat.ON_DEVICE }
     LaunchedEffect(openDraft, state.providerDrafts) {
         if (openDraft != null && state.providerDrafts.any { it.draft.id == openDraft }) {
             editing = Editing.Draft(openDraft)
@@ -133,7 +135,7 @@ internal fun ModelsSettings(
 
     SettingsPageScaffold(stringResource(R.string.settings_models_title), onBack) {
         // Providers still on the old "high" default, where the model's own effort is lower: one offer each.
-        state.providers.filter { it.offersModelDefault && it.modelEffort != null }.forEach { row ->
+        localProviders.filter { it.offersModelDefault && it.modelEffort != null }.forEach { row ->
             item(key = "effort-offer-${row.config.id}") {
                 EffortOfferBanner(
                     title = stringResource(R.string.settings_models_effort_offer_title_named, row.config.name),
@@ -147,7 +149,7 @@ internal fun ModelsSettings(
         item { SectionLabel(stringResource(R.string.settings_models_providers_section), SectionPadding) }
         item {
             CardGroup {
-                state.providers.forEachIndexed { i, row ->
+                localProviders.forEachIndexed { i, row ->
                     if (i > 0) GroupDivider(inset = Insets.iconRow)
                     ListRow(
                         title = providerName(row.config.name),
@@ -168,7 +170,7 @@ internal fun ModelsSettings(
                 }
                 // Drafts the agent proposed: listed with the providers, inert until reviewed.
                 state.providerDrafts.forEachIndexed { i, row ->
-                    if (i > 0 || state.providers.isNotEmpty()) GroupDivider(inset = Insets.iconRow)
+                    if (i > 0 || localProviders.isNotEmpty()) GroupDivider(inset = Insets.iconRow)
                     ProviderDraftListRow(row) { editing = Editing.Draft(row.draft.id) }
                 }
                 if (state.providers.isNotEmpty() || state.providerDrafts.isNotEmpty()) GroupDivider(inset = Insets.iconRow)
@@ -196,12 +198,12 @@ internal fun ModelsSettings(
             }
         }
 
-        if (state.providers.any { it.config.format != ApiFormat.ON_DEVICE }) {
+        if (false) {
             item { SectionLabel(stringResource(R.string.settings_models_backup_section), SectionPadding) }
             item {
                 BackupModels(
                     chain = state.fallbackModels,
-                    providers = state.providers.map { it.config },
+                    providers = localProviders.map { it.config },
                     onChange = onSetFallbacks,
                     onAdd = { editing = Editing.AddFallback },
                 )
@@ -263,13 +265,13 @@ internal fun ModelsSettings(
                     ProviderConfig(UUID.randomUUID().toString(), preset.name, preset.format, preset.baseUrl, preset.model, requiresKey = preset.requiresKey),
                     isNew = true,
                     hasKey = false,
-                    isDefault = state.providers.isEmpty(),
+                    isDefault = localProviders.isEmpty(),
                 )
             },
             onDismiss = { editing = null },
         )
         Editing.AddFallback -> FallbackPicker(
-            providers = state.providers.map { it.config }.filter { it.format != ApiFormat.ON_DEVICE },
+            providers = emptyList(),
             onListModels = onListModels,
             onAdd = { ref ->
                 onSetFallbacks(FallbackChain.add(state.fallbackModels, ref))
@@ -291,7 +293,7 @@ internal fun ModelsSettings(
         is Editing.Provider -> ProviderEditor(
             editing = e,
             // Read live, so Keep High or the move (here or on the page) hides the offer at once.
-            effortOffer = state.providers.firstOrNull { it.config.id == e.config.id }?.takeIf { it.offersModelDefault }?.modelEffort,
+            effortOffer = localProviders.firstOrNull { it.config.id == e.config.id }?.takeIf { it.offersModelDefault }?.modelEffort,
             onUseModelEffort = { onUseModelEffort(e.config.id) },
             onKeepEffort = { onKeepEffort(e.config.id) },
             chatGptSignedIn = e.config.id in state.chatGptAccounts,
@@ -436,7 +438,7 @@ private fun FallbackPicker(
 private fun PresetPicker(onPick: (ProviderPreset) -> Unit, onDismiss: () -> Unit) {
     LocusSheet(title = stringResource(R.string.settings_models_add_provider), subtitle = stringResource(R.string.settings_models_preset_subtitle), onDismiss = onDismiss) {
         CardGroup {
-            ProviderPresets.all.forEachIndexed { i, preset ->
+            ProviderPresets.all.filter { it.format == ApiFormat.ON_DEVICE }.forEachIndexed { i, preset ->
                 if (i > 0) GroupDivider(inset = Insets.iconRow)
                 ListRow(
                     title = preset.displayName(LocalResources.current),
