@@ -444,7 +444,7 @@ private fun DoubleScreen(context: Context) {
             if (showLinux) {
                 Text("LINUX WORKSPACE • ALPINE ARM64", color = Color.White, fontSize = 17.sp)
                 Text(
-                    "Linux userland จริงบนมือถือ ผ่าน PRoot แบบไม่ใช้ Root • พื้นที่ทำงานแยกจาก Android",
+                    "Linux userland บนมือถือผ่าน PRoot แบบไม่ใช้ Root • ไฟล์งานเก็บในพื้นที่ส่วนตัวของแอป",
                     color = Color.LightGray,
                     fontSize = 11.sp,
                 )
@@ -505,7 +505,13 @@ private fun DoubleScreen(context: Context) {
                         ) { Text("Run") }
                         OutlinedButton(
                             enabled = linuxBusy,
-                            onClick = { linuxRuntime.stop() },
+                            onClick = {
+                                scope.launch {
+                                    linuxRuntime.stopAndWait()
+                                    linuxBusy = false
+                                    status = "หยุด Linux process แล้ว"
+                                }
+                            },
                         ) { Text("Stop") }
                         OutlinedButton(
                             enabled = !linuxBusy,
