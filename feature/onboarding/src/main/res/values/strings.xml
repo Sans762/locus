@@ -42,7 +42,7 @@
     <string name="onboarding_intro_local_title">Runs here</string>
     <string name="onboarding_intro_local_body">The agent, its tools, your files and its memory all live on this phone.</string>
     <string name="onboarding_intro_keys_title">Your keys</string>
-    <string name="onboarding_intro_keys_body">Bring a key from the AI provider you choose, or run a model on the phone itself. No Double account.</string>
+    <string name="onboarding_intro_keys_body">Run a supported model on this phone without an API key, or optionally connect an AI provider you choose. No Double account.</string>
     <string name="onboarding_intro_control_title">You decide</string>
     <string name="onboarding_intro_control_body">Every action goes through your approval rules, and everything it does is logged.</string>
     <string name="onboarding_intro_footer">Setup takes a few minutes. Everything after the model step is optional and can be changed later in Settings.</string>
@@ -79,7 +79,7 @@
 
     <!-- Model -->
     <string name="onboarding_provider_title">Choose a model</string>
-    <string name="onboarding_provider_body">Double talks to the AI model you pick, with your own key. Or run Gemma on this phone, offline.</string>
+    <string name="onboarding_provider_body">Start with Gemma running on this phone, offline. No paid API key is required; external AI providers are optional.</string>
     <string name="onboarding_provider_your_models">Your models</string>
     <string name="onboarding_provider_no_model">No model chosen</string>
     <string name="onboarding_provider_default">Default</string>
