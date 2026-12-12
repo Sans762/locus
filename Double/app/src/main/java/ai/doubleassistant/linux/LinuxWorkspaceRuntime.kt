@@ -131,8 +131,9 @@ class LinuxWorkspaceRuntime(context: Context) {
         }
         val output = StringBuilder()
         try {
-            process.inputStream.bufferedReader().useLines { lines ->
-                lines.forEach { line ->
+            process.inputStream.bufferedReader().use { reader ->
+                while (true) {
+                    val line = reader.readLine() ?: break
                     if (output.length < 65_536) output.append(line).append('\n')
                     withContext(Dispatchers.Main.immediate) { onOutput(line) }
                 }
