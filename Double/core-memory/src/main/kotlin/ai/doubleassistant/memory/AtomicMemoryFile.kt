@@ -39,6 +39,13 @@ class AtomicMemoryFile(private val file: File) : MemoryRepository {
         writeAtomically(destination, encodeFile(all()))
     }
 
+    fun exportEncryptedTo(destination: File, passphrase: CharArray) = synchronized(lock) {
+        require(destination.absoluteFile != file.absoluteFile) { "Backup destination must differ from live memory" }
+        val plaintext = encodeFile(all()).toByteArray(UTF_8)
+        val encrypted = EncryptedMemoryBackup.encrypt(plaintext, passphrase)
+        writeAtomically(destination, encrypted)
+    }
+
     fun importFrom(source: File, replace: Boolean = false) = synchronized(lock) {
         require(source.isFile) { "Memory backup does not exist" }
         require(source.absoluteFile != file.absoluteFile) { "Backup source must differ from live memory" }
@@ -48,17 +55,34 @@ class AtomicMemoryFile(private val file: File) : MemoryRepository {
         write(merged.sortedBy { it.createdAtEpochMs })
     }
 
+    fun importEncryptedFrom(
+        source: File,
+        passphrase: CharArray,
+        replace: Boolean = false,
+    ) = synchronized(lock) {
+        require(source.isFile) { "Encrypted memory backup does not exist" }
+        require(source.absoluteFile != file.absoluteFile) { "Backup source must differ from live memory" }
+        val plaintext = EncryptedMemoryBackup.decrypt(source.readBytes(), passphrase)
+        val imported = parse(String(plaintext, UTF_8).lineSequence().toList())
+        val existing = if (replace) emptyMap() else all().associateBy { it.id }
+        val merged = (existing.values + imported).associateBy { it.id }.values
+        write(merged.sortedBy { it.createdAtEpochMs })
+    }
+
     private fun write(records: List<MemoryRecord>) {
         writeAtomically(file, encodeFile(records))
     }
 
-    private fun writeAtomically(destination: File, content: String) {
+    private fun writeAtomically(destination: File, content: String) =
+        writeAtomically(destination, content.toByteArray(UTF_8))
+
+    private fun writeAtomically(destination: File, content: ByteArray) {
         val parent = destination.absoluteFile.parentFile
         check(parent == null || (parent.exists() || parent.mkdirs())) { "Could not create memory directory" }
         val directory = parent ?: File(".").absoluteFile
         val temporary = File.createTempFile(destination.name + ".", ".tmp", directory)
         try {
-            temporary.writeText(content, UTF_8)
+            temporary.outputStream().use { output -> output.write(content) }
             check(temporary.renameTo(destination)) { "Could not atomically replace memory file" }
         } finally {
             if (temporary.exists()) temporary.delete()
