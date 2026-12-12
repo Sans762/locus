@@ -8,6 +8,7 @@ import ai.doubleassistant.agent.ToolOutcome
 import java.time.OffsetDateTime
 import com.google.ai.edge.litertlm.OpenApiTool
 import ai.doubleassistant.linux.LinuxWorkspaceRuntime
+import kotlinx.coroutines.CancellationException
 
 /**
  * The model receives schemas only. Tool execution is disabled inside LiteRT-LM and is routed through
@@ -107,6 +108,8 @@ object LocalToolCatalog {
             return try {
                 val result = runtime.runCommand(command)
                 ToolOutcome.Success("exit_code=${result.exitCode}\n${result.output}")
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (error: Exception) {
                 ToolOutcome.Failure(error.message ?: "Linux command failed to start")
             }
