@@ -1,15 +1,13 @@
-# Double — rebuild status
+# Double — independent Android AI agent
 
-**This folder is a superseded prototype, not the distributable Double application.**
+Double is a new Android application in this folder. It is not a renamed Locus app. The root Locus project is separate and must remain unchanged.
 
-The earlier standalone Compose shell was the wrong foundation: it duplicated only a tiny chat screen while this repository's root Android app already contains the agent, planning, tool execution, approvals, memory, browser, Linux workspace, terminal, model routing and test infrastructure.
+- Application ID: `ai.doubleassistant`
+- Runtime target: Android phone itself; Xiaomi 17T Pro is the primary device target.
+- Architecture and release gates: [REBUILD_PLAN.md](REBUILD_PLAN.md).
 
-The rebuild will transform the root application into Double in controlled, testable stages. The root app is the source of truth; do not install or distribute the prototype in this folder.
+## Honest status
 
-See [the full rebuild plan](REBUILD_PLAN.md) for product constraints, architecture, migration rules, release gates and the verified current status.
+The current app is an early local-model chat foundation, not yet a complete AI agent. It does not yet include the full agent loop, persistent memory, general-purpose tools, voice or optional Linux workspace. No APK or device test is claimed until CI and device validation pass.
 
-## Current prototype status
-
-- Not a complete AI agent.
-- Build currently fails: `LocalLlmRuntime.reply` expects `Flow<String>`, but LiteRT-LM emits `Flow<Message>`.
-- No verified APK and no verified Xiaomi 17T Pro device test.
+The LiteRT-LM stream adapter has been corrected to convert emitted `Message` chunks into text. CI must verify this change before it is treated as working.
