@@ -24,12 +24,12 @@ The build artifact is **not yet an installable Linux environment** and is not ye
 
 ## Release gates
 
-1. Static ARM64 PRoot and loader compile reproducibly.
-2. PRoot starts a known-good ARM64 rootfs under Android's app UID.
-3. Rootfs download is checksum-verified, safely extracted and atomically installed.
-4. Shell commands run inside the guest, not Android host shell.
-5. Stop/cancel reliably terminates the guest process tree.
-6. App data deletion removes the guest; no background daemon survives app stop.
-7. Xiaomi 17T Pro / HyperOS compatibility and thermal impact are tested.
+1. **Passed in CI:** static ARM64 PRoot and loader compile reproducibly.
+2. **Passed in CI:** Alpine ARM64 rootfs checksum is verified before APK packaging; the APK's embedded copy is checked again.
+3. **Implemented, not device-tested:** rootfs is extracted into a staging directory and atomically installed in app-private storage.
+4. **Implemented, not device-tested:** shell commands are launched through PRoot, not Android's host shell.
+5. **Implemented, not device-tested:** stop waits for process termination and escalates if required.
+6. **Implemented, not device-tested:** explicit removal deletes the rootfs and workspace; no background daemon is started.
+7. **Pending:** Xiaomi 17T Pro / HyperOS ptrace compatibility, shell launch and thermal impact are tested.
 
 Until these gates pass, Linux Workspace remains **in development**.
