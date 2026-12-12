@@ -3,6 +3,8 @@ package com.doubleassistant
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 data class AgentMessage(val role: String, val content: String)
 
@@ -59,7 +61,7 @@ class AgentOrchestrator(
 
     init {
         require(toolsByName.size == tools.size) { "Tool names must be unique." }
-        require(toolsByName.keys == toolsByName.keys.filter { it in toolsByName }.toSet())
+        require(toolsByName.keys.all { it.matches(Regex("[a-z][a-z0-9_]{1,63}")) }) { "Invalid tool identifier." }
         require(maxRounds in 1..10)
         require(maxToolCalls in 0..8)
         require(maxToolOutputChars in 128..16_000)
@@ -128,10 +130,12 @@ class AgentOrchestrator(
                         )
                     )
                     messages += AgentMessage("assistant", raw)
-                    messages += AgentMessage(
-                        "tool",
-                        """{"call_id":"${call.callId}","ok":${result.ok},"content":${kotlinx.serialization.json.JsonPrimitive(safeContent)}}"""
-                    )
+                    val toolReply = buildJsonObject {
+                        put("call_id", call.callId)
+                        put("ok", result.ok)
+                        put("content", safeContent)
+                    }
+                    messages += AgentMessage("tool", toolReply.toString())
                 }
             }
         }
