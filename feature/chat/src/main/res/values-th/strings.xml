@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_error_bad_request">%1$s ไม่สามารถรับคำขอนี้ได้ (HTTP 400)</string>
+    <string name="chat_error_key_refused">%1$s ไม่ยอมรับ API key (HTTP 401) ตรวจสอบที่ การตั้งค่า → โมเดล</string>
+    <string name="chat_error_forbidden">%1$s ปฏิเสธคำขอ (HTTP 403) ตรวจสอบสิทธิ์ของโมเดล</string>
+    <string name="chat_error_not_found">ไม่พบโมเดลหรือที่อยู่ของ %1$s (HTTP 404)</string>
+    <string name="chat_error_timed_out">%1$s ใช้เวลาตอบกลับนานเกินไป ลองอีกครั้ง</string>
+    <string name="chat_error_rate_limited">ส่งคำขอไปยัง %1$s ถี่เกินไป รอสักครู่แล้วลองใหม่</string>
+    <string name="chat_error_unavailable">ขณะนี้ %1$s ยังไม่พร้อมใช้งาน ลองอีกครั้งภายหลัง</string>
+    <string name="chat_error_overloaded">ขณะนี้ %1$s มีคำขอมากเกินไป ลองอีกครั้งภายหลัง</string>
+</resources>
