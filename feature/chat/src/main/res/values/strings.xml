@@ -20,13 +20,13 @@
     <string name="chat_error_server_error">%1$s had a server error (HTTP %2$s). This is usually temporary. Try again.</string>
     <string name="chat_error_status_title">%1$s returned HTTP %2$s (%3$s).</string>
     <string name="chat_error_status">%1$s returned HTTP %2$s.</string>
-    <string name="chat_error_billing">%1$s: %2$s\nThis is a billing or spend limit, not a rate limit, so Locus won\'t retry. Add credits or raise the limit in your %1$s account, then try again.</string>
+    <string name="chat_error_billing">%1$s: %2$s\nThis is a billing or spend limit, not a rate limit, so Double won\'t retry. Add credits or raise the limit in your %1$s account, then try again.</string>
     <string name="chat_error_out_of_credit">out of credit</string>
     <string name="chat_error_daily_quota">%1$s: %2$s\nThis is a daily quota, so retrying now won\'t help.</string>
     <string name="chat_error_daily_quota_reached">daily quota reached</string>
-    <string name="chat_error_chatgpt_limit">You\'ve reached your ChatGPT usage limit for Locus. Review it or raise the limit in ChatGPT Settings → Usage (%1$s).</string>
+    <string name="chat_error_chatgpt_limit">You\'ve reached your ChatGPT usage limit for Double. Review it or raise the limit in ChatGPT Settings → Usage (%1$s).</string>
     <string name="chat_error_chatgpt_resets">It resets at %1$s.</string>
-    <string name="chat_error_chatgpt_not_included">This ChatGPT plan doesn\'t include use in other apps like Locus. Check the plan in ChatGPT, or pick another model.</string>
+    <string name="chat_error_chatgpt_not_included">This ChatGPT plan doesn\'t include use in other apps like Double. Check the plan in ChatGPT, or pick another model.</string>
     <string name="chat_error_chatgpt_out_of_credit">ChatGPT: out of credit for this plan</string>
     <string name="chat_error_chatgpt_usage_unavailable">ChatGPT couldn\'t check your plan\'s usage right now. Try again in a moment.</string>
     <string name="chat_error_chatgpt_not_eligible">This ChatGPT account or workspace can\'t use its plan in other apps. ChatGPT plan use needs Plus or Pro.</string>
@@ -77,11 +77,11 @@
     <string name="chat_run_refused_detail">The model declined this request (%1$s).</string>
     <string name="chat_run_budget_go_on">Send a message to go on.</string>
     <string name="chat_run_branch_unfinished">This branch stopped before the agent finished. Continue where it left off?</string>
-    <string name="chat_run_closed_mid_task">This task stopped when Locus was closed. Continue where it left off?</string>
-    <string name="chat_run_background_helper">A helper finished while Locus was in the background. Continue with its report?</string>
-    <string name="chat_run_background_queued">Locus couldn\'t send your queued message while it was in the background. Continue?</string>
+    <string name="chat_run_closed_mid_task">This task stopped when Double was closed. Continue where it left off?</string>
+    <string name="chat_run_background_helper">A helper finished while Double was in the background. Continue with its report?</string>
+    <string name="chat_run_background_queued">Double couldn\'t send your queued message while it was in the background. Continue?</string>
     <string name="chat_run_tool_gone">Couldn\'t run it: that tool is no longer available.</string>
-    <string name="chat_run_busy_not_started">Locus is still working in this chat, so that wasn\'t sent. Try again when it\'s done.</string>
+    <string name="chat_run_busy_not_started">Double is still working in this chat, so that wasn\'t sent. Try again when it\'s done.</string>
     <string name="chat_run_no_provider">Add a model provider in Settings → Models first.</string>
     <string name="chat_budget_paused_reached">Paused: reached the %1$s budget for this task.</string>
     <string name="chat_budget_stopped_reached">Stopped: reached the %1$s budget for this task.</string>
@@ -185,8 +185,8 @@
         <item quantity="other">%1$d timed out</item>
     </plurals>
     <plurals name="chat_receipt_completion_items">
-        <item quantity="one">Locus asked it to finish %1$d open item</item>
-        <item quantity="other">Locus asked it to finish %1$d open items</item>
+        <item quantity="one">Double asked it to finish %1$d open item</item>
+        <item quantity="other">Double asked it to finish %1$d open items</item>
     </plurals>
     <plurals name="chat_receipt_summary_files">
         <item quantity="one">%1$d file</item>
@@ -216,8 +216,8 @@
     </plurals>
     <string name="chat_changes_lines_removed">%1$s removed</string>
     <string name="chat_changes_undo_all">Undo all</string>
-    <string name="chat_changes_blocked_file">The diff still shows every line that changed. Open it to put the file back by hand, or ask Locus in this chat to change it back.</string>
-    <string name="chat_changes_blocked_files">The diff still shows every line that changed. Open it to put the files back by hand, or ask Locus in this chat to change them back.</string>
+    <string name="chat_changes_blocked_file">The diff still shows every line that changed. Open it to put the file back by hand, or ask Double in this chat to change it back.</string>
+    <string name="chat_changes_blocked_files">The diff still shows every line that changed. Open it to put the files back by hand, or ask Double in this chat to change them back.</string>
     <string name="chat_changes_show_diff">Show diff and history</string>
     <string name="chat_changes_last_changed">last changed %1$s</string>
     <string name="chat_changes_undone_description">undone</string>
@@ -234,7 +234,7 @@
     <string name="chat_changes_skip_too_slow">A command\'s changes weren\'t tracked: reading the project took longer than %1$s seconds.</string>
     <string name="chat_changes_skip_too_many_changes">A command changed more than %1$s files, too many to track: its changes can\'t be undone here.</string>
     <string name="chat_changes_skip_busy">A command\'s changes weren\'t tracked: another command was running in this project.</string>
-    <string name="chat_changes_skip_failed">A command\'s changes weren\'t tracked: Locus couldn\'t read the project\'s folder.</string>
+    <string name="chat_changes_skip_failed">A command\'s changes weren\'t tracked: Double couldn\'t read the project\'s folder.</string>
     <plurals name="chat_changes_skip_times">
         <item quantity="one">%1$d command</item>
         <item quantity="other">%1$d commands</item>
@@ -250,7 +250,7 @@
         <item quantity="one">Edit history · edited %1$d time</item>
         <item quantity="other">Edit history · edited %1$d times</item>
     </plurals>
-    <string name="chat_changes_no_history">No per-edit history for this change: it was recorded before Locus kept one, or came back from a backup. The net change above is complete.</string>
+    <string name="chat_changes_no_history">No per-edit history for this change: it was recorded before Double kept one, or came back from a backup. The net change above is complete.</string>
     <string name="chat_changes_hide_edit">Hide this edit\'s diff</string>
     <string name="chat_changes_show_edit">Show this edit\'s diff</string>
     <string name="chat_changes_edit_outside">No per-edit detail: only the file tools record their own diffs</string>
@@ -284,7 +284,7 @@
     <string name="chat_budget_set_chat">Set for this chat</string>
     <string name="chat_budget_set_chat_hint">Its own limits, whatever the default.</string>
     <string name="chat_budget_change_default">Change the default in</string>
-    <string name="chat_budget_limit_note">When a task reaches a limit, Locus pauses between steps (never in the middle of an action) and asks. Continue allows one more of the same; Stop ends the task. Helpers count toward it.</string>
+    <string name="chat_budget_limit_note">When a task reaches a limit, Double pauses between steps (never in the middle of an action) and asks. Continue allows one more of the same; Stop ends the task. Helpers count toward it.</string>
     <string name="chat_budget_tokens_note">Tokens are what the model reads and writes; text it has already read in this chat counts at a tenth. Supported Claude models are also told the token budget so they pace themselves.</string>
     <string name="chat_effort_title">Thinking</string>
     <string name="chat_effort_subtitle_model">How hard %1$s thinks in this chat.</string>
@@ -295,7 +295,7 @@
     <string name="chat_effort_note_keeps_cache">On this model a change mid-chat keeps the chat\'s cache, so it costs nothing extra. It applies from your next message. On current Claude models “Off” means the lowest effort, since their thinking can\'t be switched off.</string>
     <string name="chat_effort_hint">A provider\'s default is set when you edit it in</string>
     <string name="chat_mode_title">Chat mode</string>
-    <string name="chat_mode_subtitle">What Locus may change in this chat.</string>
+    <string name="chat_mode_subtitle">What Double may change in this chat.</string>
     <string name="chat_mode_hint">A mode only narrows: the tools menu and your tool permissions still apply, and risky steps still ask. Helpers follow the chat\'s mode. Tool permissions are in</string>
     <string name="chat_controls_selected">Selected</string>
     <string name="chat_tools_title">Tools for this chat</string>
@@ -343,7 +343,7 @@
     <string name="chat_screen_add_to_project">Add to a project</string>
     <string name="chat_screen_no_project">No project</string>
     <string name="chat_screen_not_moved">Not moved</string>
-    <string name="chat_screen_stopped">Locus stopped.</string>
+    <string name="chat_screen_stopped">Double stopped.</string>
     <plurals name="chat_screen_queued_not_sent">
         <item quantity="one">%1$d queued message wasn\'t sent.</item>
         <item quantity="other">%1$d queued messages weren\'t sent.</item>
@@ -355,7 +355,7 @@
     <string name="chat_screen_send">Send</string>
     <string name="chat_screen_no_reply">No reply to your last message.</string>
     <string name="chat_screen_run_again">Run again</string>
-    <string name="chat_screen_browser_title">Locus needs you in the browser</string>
+    <string name="chat_screen_browser_title">Double needs you in the browser</string>
     <string name="chat_screen_open">Open</string>
     <string name="chat_screen_editing_body">Sending makes a new branch; the original and its replies stay. Close to send it as a new message instead.</string>
     <string name="chat_screen_editing_title">Editing a message</string>
@@ -382,13 +382,13 @@
     <string name="chat_screen_temporary_title">A temporary chat</string>
     <string name="chat_screen_welcome">What should we work on?</string>
     <string name="chat_screen_temporary_body">No memory, and it\'s deleted when you leave. Files it writes stay in the workspace; approvals work as usual.</string>
-    <string name="chat_screen_welcome_body">Locus can use the web, files, a Linux shell and your phone\'s apps. It asks before anything risky.</string>
+    <string name="chat_screen_welcome_body">Double can use the web, files, a Linux shell and your phone\'s apps. It asks before anything risky.</string>
     <string name="chat_screen_mid_task">Told while working</string>
     <string name="chat_screen_message_actions">Message actions</string>
     <string name="chat_screen_copy">Copy</string>
     <string name="chat_screen_edit">Edit</string>
     <string name="chat_screen_fork">Fork into new chat</string>
-    <string name="chat_screen_queued_running">Locus reads this after the current step</string>
+    <string name="chat_screen_queued_running">Double reads this after the current step</string>
     <string name="chat_screen_queued_idle">Not sent yet</string>
     <string name="chat_screen_cancel">Cancel</string>
     <string name="chat_screen_previous">Previous version</string>
@@ -421,7 +421,7 @@
     <string name="chat_tokens_of_window">" of %1$s tokens"</string>
     <string name="chat_tokens_unit">" tokens"</string>
     <string name="chat_tokens_used_description">Context used</string>
-    <string name="chat_tokens_nearly_full">The context is nearly full. Locus summarises older messages automatically before it runs out.</string>
+    <string name="chat_tokens_nearly_full">The context is nearly full. Double summarises older messages automatically before it runs out.</string>
     <string name="chat_tokens_percent_used">%1$d%% used. The whole chat is sent with every request; cached parts are cheaper and faster.</string>
     <string name="chat_tokens_unknown_window">This model\'s context window isn\'t known. To see how full it is, pick the model from the list or enter its window in</string>
     <string name="chat_tokens_this_chat">This chat</string>
@@ -440,21 +440,21 @@
     </plurals>
     <string name="chat_screen_hide">Hide</string>
     <string name="chat_screen_show">Show</string>
-    <string name="chat_screen_summary_note">Locus works from this summary now; the messages above are kept for you.</string>
+    <string name="chat_screen_summary_note">Double works from this summary now; the messages above are kept for you.</string>
     <string name="chat_screen_jump">Jump to latest</string>
     <string name="chat_screen_full_screen">Full screen</string>
     <string name="chat_screen_open_terminal">Open terminal</string>
     <string name="chat_screen_close_panel">Close panel</string>
-    <string name="chat_screen_browser_empty">The browser opens here when Locus visits a page.</string>
-    <string name="chat_screen_terminal_empty">Commands Locus runs in its Linux environment or on your SSH machines show up here, with their output.</string>
+    <string name="chat_screen_browser_empty">The browser opens here when Double visits a page.</string>
+    <string name="chat_screen_terminal_empty">Commands Double runs in its Linux environment or on your SSH machines show up here, with their output.</string>
     <string name="chat_screen_running">…running</string>
     <string name="chat_screen_not_run_paren">(not run)</string>
     <!-- ConversationsScreen -->
-    <string name="chat_brand" translatable="false">Locus</string>
+    <string name="chat_brand" translatable="false">Double</string>
     <string name="chat_home_search">Search chats</string>
     <string name="chat_home_settings">Settings</string>
     <string name="chat_home_connect_title">Connect a model</string>
-    <string name="chat_home_connect_body">Locus runs on your phone and talks to the model you choose: your own API key, a model server on your network, or a model that runs fully offline on this phone.</string>
+    <string name="chat_home_connect_body">Double runs on your phone and talks to the model you choose: your own API key, a model server on your network, or a model that runs fully offline on this phone.</string>
     <string name="chat_home_choose_model">Choose a model</string>
     <string name="chat_home_delete_title">Delete this chat?</string>
     <string name="chat_home_delete_body">“%1$s” and its history will be removed. Files in the workspace are not affected.</string>
@@ -475,7 +475,7 @@
     <string name="chat_home_recent">Recent</string>
     <string name="chat_home_recent_files">Recent files</string>
     <string name="chat_home_all">All</string>
-    <string name="chat_home_no_chats">No chats yet. Ask anything below; Locus can search the web, work with files, run Linux commands and open your phone\'s apps.</string>
+    <string name="chat_home_no_chats">No chats yet. Ask anything below; Double can search the web, work with files, run Linux commands and open your phone\'s apps.</string>
     <string name="chat_home_remote_on">Telegram remote on until %1$s</string>
     <string name="chat_home_remote_description">Telegram remote mode is on until %1$s. Opens Settings, Integrations.</string>
     <string name="chat_home_all_chats">All chats</string>
@@ -535,7 +535,7 @@
     <string name="chat_home_previous_7">Previous 7 days</string>
     <string name="chat_home_previous_30">Previous 30 days</string>
     <string name="chat_home_ask_temporary">Ask in a temporary chat</string>
-    <string name="chat_home_ask">Ask Locus anything</string>
+    <string name="chat_home_ask">Ask Double anything</string>
     <string name="chat_home_setup_identity_title">Name your agent</string>
     <string name="chat_home_setup_identity_body">Give it a name, a tone and a few facts about you, so its replies fit.</string>
     <string name="chat_home_setup_identity_action">Set up identity</string>
@@ -595,7 +595,7 @@
     <string name="chat_heat_title_battery_saver">Battery saver is on</string>
     <string name="chat_heat_body_hot">A reply from the on-device model works the processor hard for a while, so the phone will get hotter and Android will slow it down.</string>
     <string name="chat_heat_body_battery_saver">A reply from the on-device model uses a lot of battery.</string>
-    <string name="chat_heat_body_critical">At this temperature Locus stops on-device replies early to let the phone cool; what was written is kept.</string>
+    <string name="chat_heat_body_critical">At this temperature Double stops on-device replies early to let the phone cool; what was written is kept.</string>
     <plurals name="chat_heat_light_cpu">
         <item quantity="one">Light mode keeps replies to about %1$d tokens and runs the model on %2$d processor core, so it heats the phone more slowly but answers more slowly too. It turns itself off once the phone is back to normal.</item>
         <item quantity="other">Light mode keeps replies to about %1$d tokens and runs the model on %2$d processor cores, so it heats the phone more slowly but answers more slowly too. It turns itself off once the phone is back to normal.</item>
@@ -617,19 +617,19 @@
     <string name="chat_link_full_address">Full address</string>
     <string name="chat_link_copied">Copied</string>
     <string name="chat_link_copy">Copy link</string>
-    <string name="chat_link_why_outside">This reply was written after Locus read outside content (a page, a mail, a tool\'s reply), and you haven\'t named this site in the chat.</string>
+    <string name="chat_link_why_outside">This reply was written after Double read outside content (a page, a mail, a tool\'s reply), and you haven\'t named this site in the chat.</string>
     <plurals name="chat_link_why_long">
         <item quantity="one">The address carries %1$d character after its “?” or “#”, which could hold your data.</item>
         <item quantity="other">The address carries %1$d characters after its “?” or “#”, which could hold your data.</item>
     </plurals>
     <string name="chat_link_why_not_web">It isn\'t a web link, so it may open another app.</string>
     <string name="chat_link_why_check">Check where it goes before you open it.</string>
-    <!-- LocusComposer -->
-    <string name="chat_composer_placeholder">Message Locus</string>
+    <!-- DoubleComposer -->
+    <string name="chat_composer_placeholder">Message Double</string>
     <string name="chat_composer_placeholder_aside">Ask a side question…</string>
     <string name="chat_composer_placeholder_answer">Type your answer…</string>
-    <string name="chat_composer_placeholder_running">Tell Locus while it works…</string>
-    <string name="chat_composer_placeholder_plan">Describe the task; Locus plans first</string>
+    <string name="chat_composer_placeholder_running">Tell Double while it works…</string>
+    <string name="chat_composer_placeholder_plan">Describe the task; Double plans first</string>
     <string name="chat_composer_panel_open">Open</string>
     <string name="chat_composer_panel_closed">Closed</string>
     <string name="chat_composer_more">More options</string>
@@ -660,16 +660,16 @@
     <string name="chat_composer_speak">Speak</string>
     <string name="chat_composer_voice_mode">Voice mode</string>
     <string name="chat_composer_send_aside">Ask side question: answered apart, not added to the chat</string>
-    <string name="chat_composer_send_tell">Tell Locus: read after the current step, without stopping the task</string>
+    <string name="chat_composer_send_tell">Tell Double: read after the current step, without stopping the task</string>
     <string name="chat_composer_send">Send</string>
     <string name="chat_composer_options">Options</string>
-    <string name="chat_composer_voice_mode_hint">Talk with Locus hands-free; it reads replies aloud. Also: hold the mic.</string>
+    <string name="chat_composer_voice_mode_hint">Talk with Double hands-free; it reads replies aloud. Also: hold the mic.</string>
     <string name="chat_composer_photos">Photos</string>
     <string name="chat_composer_photos_hint">Pick photos or videos; only the ones you choose are shared.</string>
     <string name="chat_composer_camera">Camera</string>
     <string name="chat_composer_camera_hint">Take a photo with your camera app.</string>
     <string name="chat_composer_files">Files</string>
-    <string name="chat_composer_files_hint">Attach any file; Locus copies it into the workspace.</string>
+    <string name="chat_composer_files_hint">Attach any file; Double copies it into the workspace.</string>
     <string name="chat_composer_workflow">Run a workflow</string>
     <string name="chat_composer_workflow_hint">Start a task you saved, with new inputs.</string>
     <string name="chat_composer_plan_hint">Look first and propose a plan; nothing changes until you approve.</string>
@@ -680,7 +680,7 @@
     <string name="chat_composer_summarise_unavailable">Available once the chat is longer and nothing is running.</string>
     <string name="chat_composer_options_note">Model, thinking and tools are one tap away in the bar below the text box.</string>
     <string name="chat_composer_remove">Remove %1$s</string>
-    <string name="chat_composer_paste_busy">Pictures can be added once Locus has finished: paste again then.</string>
+    <string name="chat_composer_paste_busy">Pictures can be added once Double has finished: paste again then.</string>
     <plurals name="chat_composer_paste_refused">
         <item quantity="one">Only pictures can be pasted here. Attach other files with +.</item>
         <item quantity="other">Only pictures can be pasted here: %1$d files weren\'t added. Attach them with +.</item>
@@ -700,13 +700,13 @@
     </plurals>
     <string name="chat_memory_show">Show memory notes</string>
     <string name="chat_memory_sheet_title">Memory this turn read</string>
-    <string name="chat_memory_sheet_subtitle">Forget a note to delete it from Locus\'s memory</string>
+    <string name="chat_memory_sheet_subtitle">Forget a note to delete it from Double\'s memory</string>
     <string name="chat_memory_label_general">%1$s · general memory</string>
     <string name="chat_memory_forgotten">Forgotten</string>
     <string name="chat_memory_forget">Forget</string>
     <string name="chat_memory_confirm_title">Forget “%1$s”?</string>
-    <string name="chat_memory_confirm_general">Locus deletes this note from your general memory, so no chat will know it from now on. This chat has already read it.</string>
-    <string name="chat_memory_confirm_project">Locus deletes this note from its memory and won\'t know it in new chats. This chat has already read it.</string>
+    <string name="chat_memory_confirm_general">Double deletes this note from your general memory, so no chat will know it from now on. This chat has already read it.</string>
+    <string name="chat_memory_confirm_project">Double deletes this note from its memory and won\'t know it in new chats. This chat has already read it.</string>
     <!-- ModelSheet -->
     <string name="chat_modelsheet_title">Model</string>
     <string name="chat_modelsheet_subtitle">For this chat only; other chats keep their own.</string>
@@ -808,7 +808,7 @@
     <string name="chat_projecteditor_snapshots_title">Snapshot before shell commands</string>
     <string name="chat_projecteditor_snapshots_on">Files a command changes show under its turn, and can be undone.</string>
     <string name="chat_projecteditor_snapshots_off">Off: only the file tools\' changes can be undone.</string>
-    <string name="chat_projecteditor_snapshots_note">Before each command, Locus copies the project\'s files into its own storage; a file that didn\'t change is kept once. It skips the snapshot, and says so, when the folder has more than %1$s files or %2$s, or reading it takes over %3$s seconds. Left out: links, and folders such as .git, node_modules, build, dist, .venv and __pycache__. Snapshots are kept for the latest %4$s turns, up to %5$s days.</string>
+    <string name="chat_projecteditor_snapshots_note">Before each command, Double copies the project\'s files into its own storage; a file that didn\'t change is kept once. It skips the snapshot, and says so, when the folder has more than %1$s files or %2$s, or reading it takes over %3$s seconds. Left out: links, and folders such as .git, node_modules, build, dist, .venv and __pycache__. Snapshots are kept for the latest %4$s turns, up to %5$s days.</string>
     <string name="chat_projecteditor_permissions">Permissions</string>
     <string name="chat_projecteditor_permissions_hint">These can only make a tool stricter in this project; Allow needs your confirmation. Changes apply at once, also to running chats. Everywhere else, tools follow</string>
     <plurals name="chat_projecteditor_set">
@@ -946,16 +946,16 @@
     <string name="chat_remote_run_on">Run on %1$s</string>
     <string name="chat_remote_add_ssh">Add an SSH machine</string>
     <string name="chat_remote_add_ssh_hint">In Settings → SSH machines; confirm its host key there</string>
-    <string name="chat_remote_own_machine">Builds can run on a machine of your own once it\'s added and its host key is confirmed. There\'s no Locus server in between.</string>
-    <string name="chat_remote_own_machines_hint">Your own machines, with a confirmed host key. There\'s no Locus server in between. Add or change them in</string>
+    <string name="chat_remote_own_machine">Builds can run on a machine of your own once it\'s added and its host key is confirmed. There\'s no Double server in between.</string>
+    <string name="chat_remote_own_machines_hint">Your own machines, with a confirmed host key. There\'s no Double server in between. Add or change them in</string>
     <string name="chat_remote_folder_subtitle">Choose the folder this project is copied to.</string>
     <string name="chat_remote_preview">Preview what\'s copied</string>
-    <string name="chat_remote_leave_body">The project\'s files are copied to %1$s and its commands run there, so they leave the phone. Secrets never do: .env files, keys, credentials and any file holding an API key you saved in Locus. Approvals stay on this phone.</string>
+    <string name="chat_remote_leave_body">The project\'s files are copied to %1$s and its commands run there, so they leave the phone. Secrets never do: .env files, keys, credentials and any file holding an API key you saved in Double. Approvals stay on this phone.</string>
     <string name="chat_remote_leave_title">Files leave the phone</string>
     <string name="chat_remote_folder_fix">Choose another folder, or make this one writable on %1$s.</string>
     <string name="chat_remote_checking">Checking the folder</string>
     <string name="chat_remote_folder_label">Folder on %1$s</string>
-    <string name="chat_remote_folder_help">Absolute or under ~, e.g. ~/locus/app. Locus only deletes files there that it copied.</string>
+    <string name="chat_remote_folder_help">Absolute or under ~, e.g. ~/double/app. Double only deletes files there that it copied.</string>
     <string name="chat_remote_copy_title">Copy to %1$s?</string>
     <string name="chat_remote_folder_exists">%1$s (exists)</string>
     <string name="chat_remote_folder_new">%1$s (will be made)</string>
@@ -967,7 +967,7 @@
     <string name="chat_remote_secrets">Never copied: secrets</string>
     <string name="chat_remote_none_found">None found</string>
     <string name="chat_remote_stays">Stay where they are</string>
-    <string name="chat_remote_stays_what">git, dependencies, builds, .locusignore, files over 100 MB</string>
+    <string name="chat_remote_stays_what">git, dependencies, builds, .doubleignore, files over 100 MB</string>
     <string name="chat_remote_after">After this, files sync before and after each command. Build outputs stay on %1$s.</string>
     <string name="chat_remote_copying">Copying to %1$s</string>
     <plurals name="chat_remote_progress">
@@ -978,7 +978,7 @@
     <string name="chat_remote_files_copied">Files copied</string>
     <string name="chat_remote_copying_note">Commands keep running on this phone until the copy finishes. Cancel leaves the files already copied on %1$s.</string>
     <string name="chat_remote_unlink_title">Run on this phone again?</string>
-    <string name="chat_remote_unlink_body">New commands run in Linux on the phone. The copy on %1$s stays there; Locus doesn\'t delete it.</string>
+    <string name="chat_remote_unlink_body">New commands run in Linux on the phone. The copy on %1$s stays there; Double doesn\'t delete it.</string>
     <string name="chat_remote_unlink_confirm">Run on this phone</string>
     <plurals name="chat_remote_and_more">
         <item quantity="one">…and %1$d more</item>
@@ -1019,8 +1019,8 @@
     <string name="chat_sent_title">What was sent</string>
     <string name="chat_sent_loading">Loading…</string>
     <plurals name="chat_sent_missing">
-        <item quantity="one">Not kept for this reply. Locus keeps the last %1$d request of recent chats in memory only, never on disk, so older replies and replies from before the app last started can\'t be shown.</item>
-        <item quantity="other">Not kept for this reply. Locus keeps the last %1$d requests of recent chats in memory only, never on disk, so older replies and replies from before the app last started can\'t be shown.</item>
+        <item quantity="one">Not kept for this reply. Double keeps the last %1$d request of recent chats in memory only, never on disk, so older replies and replies from before the app last started can\'t be shown.</item>
+        <item quantity="other">Not kept for this reply. Double keeps the last %1$d requests of recent chats in memory only, never on disk, so older replies and replies from before the app last started can\'t be shown.</item>
     </plurals>
     <string name="chat_sent_copied">Copied</string>
     <string name="chat_sent_copy_text">Copy text</string>
@@ -1097,7 +1097,7 @@
     <string name="chat_helper_failed">Failed</string>
     <!-- TemporaryChatUi -->
     <string name="chat_temporary_no_memory_title">No memory</string>
-    <string name="chat_temporary_no_memory_body">Locus doesn\'t read or save memory here, look at your other chats, or learn skills from it.</string>
+    <string name="chat_temporary_no_memory_body">Double doesn\'t read or save memory here, look at your other chats, or learn skills from it.</string>
     <string name="chat_temporary_deleted_title">Deleted when you leave</string>
     <string name="chat_temporary_deleted_body">It\'s not in your chat list or search. A task still running finishes first, for up to 24 hours.</string>
     <string name="chat_temporary_files_title">Files stay</string>
@@ -1148,20 +1148,20 @@
     <string name="chat_voice_deny">Deny</string>
     <string name="chat_voice_allow">Allow</string>
     <string name="chat_voice_needs_mic">Voice mode needs the microphone</string>
-    <string name="chat_voice_privacy">Locus listens only while this screen shows “Microphone on”, and only while Locus is open. Speech becomes text (on the phone when it can); no audio is kept.</string>
+    <string name="chat_voice_privacy">Double listens only while this screen shows “Microphone on”, and only while Double is open. Speech becomes text (on the phone when it can); no audio is kept.</string>
     <string name="chat_voice_allow_mic">Allow microphone</string>
     <string name="chat_voice_not_now">Not now</string>
     <string name="chat_voice_listening">Listening…</string>
     <string name="chat_voice_allow_or_deny">Allow or deny?</string>
     <string name="chat_voice_say_confirm">Say “confirm” to allow</string>
     <string name="chat_voice_speaking">Speaking</string>
-    <string name="chat_voice_locus" translatable="false">Locus</string>
-    <string name="chat_voice_locus_asks">Locus asks</string>
+    <string name="chat_voice_double" translatable="false">Double</string>
+    <string name="chat_voice_double_asks">Double asks</string>
     <string name="chat_voice_tap_answer">Tap to answer</string>
     <string name="chat_voice_paused">Paused</string>
     <string name="chat_voice_stopped">Voice mode stopped</string>
     <string name="chat_voice_ended">Ended</string>
-    <string name="chat_voice_working_hint">Tap to tell Locus something while it works.</string>
+    <string name="chat_voice_working_hint">Tap to tell Double something while it works.</string>
     <string name="chat_voice_tap_stop">Stop talking and listen</string>
     <string name="chat_voice_tap_done">Done talking</string>
     <string name="chat_voice_tap_go_on">Go on</string>
@@ -1422,14 +1422,14 @@
     <string name="chat_rewind_file_changed_since">Changed since: left as it is</string>
     <string name="chat_rewind_file_gone">Earlier version no longer in the trash</string>
     <string name="chat_rewind_trash_note">What\'s there now moves to the workspace trash first, so nothing is lost.</string>
-    <string name="chat_rewind_changed_since_title">Changed outside Locus since</string>
+    <string name="chat_rewind_changed_since_title">Changed outside Double since</string>
     <string name="chat_rewind_gone_title">Can\'t be put back</string>
     <string name="chat_rewind_effects_title">Stays as it is</string>
     <plurals name="chat_rewind_more">
         <item quantity="one">and %1$d more</item>
         <item quantity="other">and %1$d more</item>
     </plurals>
-    <string name="chat_rewind_agent_note">Locus tells the agent what changed before its next reply.</string>
+    <string name="chat_rewind_agent_note">Double tells the agent what changed before its next reply.</string>
     <string name="chat_rewind_action">Rewind</string>
     <string name="chat_later_branch">The later messages are on another branch.</string>
     <string name="chat_later_branch_show">Show them</string>
@@ -1447,8 +1447,8 @@
     <string name="chat_summary_empty">A summary can\'t be empty.</string>
     <string name="chat_summary_review">Review</string>
     <string name="chat_summary_pending_title">Summary ready to review</string>
-    <string name="chat_screen_summary_note_partial">Locus works from this summary for the messages it covers; the ones before them are still sent as they were.</string>
-    <string name="chat_screen_summary_note_kept_after">Locus works from this summary for the earlier messages; the latest ones above it, written while it was being prepared, are still sent as they were.</string>
+    <string name="chat_screen_summary_note_partial">Double works from this summary for the messages it covers; the ones before them are still sent as they were.</string>
+    <string name="chat_screen_summary_note_kept_after">Double works from this summary for the earlier messages; the latest ones above it, written while it was being prepared, are still sent as they were.</string>
     <string name="chat_screen_summary_edited">You edited this summary.</string>
     <string name="chat_screen_summary_edit">Edit summary</string>
     <string name="chat_run_summarising_from">Summarising from the chosen message</string>
@@ -1461,8 +1461,8 @@
         <item quantity="other">%1$d files go back</item>
     </plurals>
     <plurals name="chat_rewind_changed_since_body">
-        <item quantity="one">%1$d file changed after the agent left it (by you, a command or another app). Locus leaves it as it is.</item>
-        <item quantity="other">%1$d files changed after the agent left them (by you, a command or another app). Locus leaves them as they are.</item>
+        <item quantity="one">%1$d file changed after the agent left it (by you, a command or another app). Double leaves it as it is.</item>
+        <item quantity="other">%1$d files changed after the agent left them (by you, a command or another app). Double leaves them as they are.</item>
     </plurals>
     <plurals name="chat_rewind_effects_command">
         <item quantity="one">%1$d shell command ran after this; its effects stay.</item>
@@ -1529,7 +1529,7 @@
     <string name="chat_imported_marker">Imported from %1$s</string>
     <string name="chat_imported_title">Read-only archive</string>
     <string name="chat_imported_body">Imported from %1$s; it started on %2$s. It can\'t be continued here, but a new chat can read it.</string>
-    <string name="chat_imported_continue">Continue in Locus</string>
+    <string name="chat_imported_continue">Continue in Double</string>
     <string name="chat_imported_continue_draft">Continue from my chat “%1$s”, imported from %2$s (id %3$s): read it with chat_history_read first.</string>
     <!-- The "questions waiting" banner on home and in a chat: other chats waiting for the user. -->
     <plurals name="chat_waiting_title">
@@ -1578,7 +1578,7 @@
     <string name="chat_needs_you_dismiss">Dismiss</string>
     <string name="chat_needs_you_running">Running now</string>
     <string name="chat_needs_you_failed">Approved, but it failed or was stopped</string>
-    <string name="chat_needs_you_interrupted">Locus closed while it ran: check if it happened</string>
+    <string name="chat_needs_you_interrupted">Double closed while it ran: check if it happened</string>
     <string name="chat_needs_you_stale">From a restored backup: it won\'t run</string>
     <string name="chat_needs_you_result_new">New result</string>
     <string name="chat_needs_you_result_done">Done</string>
@@ -1591,7 +1591,7 @@
     <string name="chat_needs_you_show_less">Show less</string>
     <string name="chat_needs_you_ran">Done. Its chat has the result.</string>
     <string name="chat_needs_you_ran_failed">It ran but failed. Its chat has the error.</string>
-    <string name="chat_needs_you_blocked">Locus\'s checks stopped it, so it didn\'t run. Its chat says why.</string>
+    <string name="chat_needs_you_blocked">Double\'s checks stopped it, so it didn\'t run. Its chat says why.</string>
     <string name="chat_needs_you_expired_message">It expired, so it didn\'t run.</string>
     <string name="chat_needs_you_gone">It was already answered.</string>
     <string name="chat_needs_you_busy">Its chat is working. Try again when it\'s done.</string>
@@ -1603,13 +1603,13 @@
     <string name="chat_rule_finish_passed">Rule “%1$s” passed before finishing</string>
     <string name="chat_rule_after_edit_failed">Rule “%1$s” failed after an edit (exit code %2$d)</string>
     <string name="chat_rule_finish_failed">Rule “%1$s” failed before finishing (exit code %2$d)</string>
-    <string name="chat_rule_finish_failed_final">Rule “%1$s” still fails (exit code %2$d); Locus stopped sending the agent back</string>
+    <string name="chat_rule_finish_failed_final">Rule “%1$s” still fails (exit code %2$d); Double stopped sending the agent back</string>
     <string name="chat_rule_passed">Passed</string>
     <string name="chat_rule_failed">Failed</string>
     <string name="chat_rule_output">Output</string>
     <string name="chat_rules_title">Rules</string>
     <string name="chat_rules_add">Add a rule</string>
-    <string name="chat_rules_suspended_title">Rules changed outside Locus</string>
+    <string name="chat_rules_suspended_title">Rules changed outside Double</string>
     <string name="chat_rules_suspended_banner">Suspended rules do nothing. Open each one, read it, and resume it if it\'s yours.</string>
     <string name="chat_rules_no_linux">Linux isn\'t installed, so rules that run commands are inactive. Block rules still apply.</string>
     <string name="chat_rules_no_linux_short">Linux isn\'t installed: this rule won\'t run until it is.</string>
@@ -1622,7 +1622,7 @@
     <string name="chat_rules_trigger_after_edit_note">Runs a command after the agent changes matching files. The agent reads its output.</string>
     <string name="chat_rules_trigger_before_finish_note">Runs a command when the agent is about to finish a task. If it fails, the agent gets up to 2 more tries.</string>
     <string name="chat_rules_trigger_before_command_note">Blocks matching commands before they run, and tells the agent why.</string>
-    <string name="chat_rules_footer">Only you can add or change rules, here. The agent can\'t see or edit this list. A rule changed outside Locus is suspended until you check it.</string>
+    <string name="chat_rules_footer">Only you can add or change rules, here. The agent can\'t see or edit this list. A rule changed outside Double is suspended until you check it.</string>
     <string name="chat_rules_switch">Use rule “%1$s”</string>
     <string name="chat_rules_any_command">Every command</string>
     <string name="chat_rules_any_file">Any file</string>
@@ -1635,7 +1635,7 @@
     <string name="chat_rules_edit">Edit rule</string>
     <string name="chat_rules_save">Save</string>
     <string name="chat_rules_resume">Resume</string>
-    <string name="chat_rules_suspended_editor">This rule was changed outside Locus. Read it all before you resume it; delete it if you didn\'t write it.</string>
+    <string name="chat_rules_suspended_editor">This rule was changed outside Double. Read it all before you resume it; delete it if you didn\'t write it.</string>
     <string name="chat_rules_name">Name</string>
     <string name="chat_rules_name_hint">Lint after edit</string>
     <string name="chat_rules_when">When</string>
@@ -1708,7 +1708,7 @@
     <string name="chat_compare_confirm_cache">%1$s hasn\'t seen this chat, so its provider writes the whole prompt to its cache: it\'s priced as a cache write.</string>
     <string name="chat_run_compare_failed">%1$s couldn\'t answer the comparison: %2$s</string>
     <string name="chat_publish_title">Publish as a web page</string>
-    <string name="chat_publish_subtitle">A static page on your own hosting account. Nothing goes through a Locus server.</string>
+    <string name="chat_publish_subtitle">A static page on your own hosting account. Nothing goes through a Double server.</string>
     <string name="chat_publish_where">Where</string>
     <string name="chat_publish_selected">Selected</string>
     <string name="chat_publish_none_title">Nowhere to publish yet</string>
@@ -1731,7 +1731,7 @@
     <string name="chat_publish_sandboxed">Sandboxed · no network</string>
     <string name="chat_publish_removed_note">Replaced with [secret] before anything leaves the phone.</string>
     <string name="chat_publish_blocked_title">This page can\'t be published</string>
-    <string name="chat_publish_blocked">It still holds a value from your vault after scrubbing, so Locus won\'t upload it. Remove it from the chat or the page and try again.</string>
+    <string name="chat_publish_blocked">It still holds a value from your vault after scrubbing, so Double won\'t upload it. Remove it from the chat or the page and try again.</string>
     <string name="chat_publish_confirm_title">Publish this page?</string>
     <string name="chat_publish_public_title">Public page</string>
     <string name="chat_publish_public">Anyone with the link can see it. It isn\'t listed anywhere, but links get passed on.</string>
@@ -1760,9 +1760,9 @@
     <string name="chat_publish_page_meta">%1$s · %2$s</string>
     <string name="chat_publish_unpublish">Unpublish</string>
     <string name="chat_publish_unpublish_title">Unpublish this page?</string>
-    <string name="chat_publish_unpublish_netlify">Locus deletes the Netlify site it made for this page. %1$s stops working.</string>
-    <string name="chat_publish_unpublish_cloudflare">Locus deletes the Cloudflare Worker it made for this page. %1$s stops working.</string>
-    <string name="chat_publish_unpublish_vercel">Locus deletes the Vercel project it made for this page. %1$s stops working.</string>
+    <string name="chat_publish_unpublish_netlify">Double deletes the Netlify site it made for this page. %1$s stops working.</string>
+    <string name="chat_publish_unpublish_cloudflare">Double deletes the Cloudflare Worker it made for this page. %1$s stops working.</string>
+    <string name="chat_publish_unpublish_vercel">Double deletes the Vercel project it made for this page. %1$s stops working.</string>
     <string name="chat_publish_unpublished">Unpublished</string>
     <string name="chat_publish_unpublish_failed">Couldn\'t unpublish</string>
     <string name="chat_publish_remove_netlify">To remove it yourself: in Netlify, open the site %1$s, then Site configuration → Delete this site.</string>
@@ -1774,8 +1774,8 @@
     <string name="chat_share_publish_note">A page on your own Netlify, Cloudflare or Vercel account that anyone with the link can open.</string>
     <string name="chat_share_publish">Publish…</string>
     <string name="chat_publish_page_you">You</string>
-    <string name="chat_publish_page_subtitle">%1$s · Published from Locus</string>
-    <string name="chat_publish_page_no_date">Published from Locus</string>
+    <string name="chat_publish_page_subtitle">%1$s · Published from Double</string>
+    <string name="chat_publish_page_no_date">Published from Double</string>
     <string name="chat_publish_page_summarised">Earlier messages were summarised here.</string>
     <string name="chat_publish_page_attached">Attached: %1$s</string>
     <string name="chat_publish_page_sent">Sent %1$s</string>
@@ -1783,10 +1783,10 @@
     <string name="chat_publish_page_memory">Memory isn\'t published.</string>
     <string name="chat_publish_page_plan">Proposed a plan: %1$s</string>
     <string name="chat_publish_page_changed">Changed %1$s</string>
-    <string name="chat_publish_address_netlify" translatable="false">locus-….netlify.app</string>
-    <string name="chat_publish_address_cloudflare" translatable="false">locus-….workers.dev</string>
-    <string name="chat_publish_address_vercel" translatable="false">locus-….vercel.app</string>
-    <string name="chat_publish_page_locus" translatable="false">Locus</string>
+    <string name="chat_publish_address_netlify" translatable="false">double-….netlify.app</string>
+    <string name="chat_publish_address_cloudflare" translatable="false">double-….workers.dev</string>
+    <string name="chat_publish_address_vercel" translatable="false">double-….vercel.app</string>
+    <string name="chat_publish_page_double" translatable="false">Double</string>
     <plurals name="chat_publish_removed">
         <item quantity="one">%1$d secret removed</item>
         <item quantity="other">%1$d secrets removed</item>
@@ -1819,24 +1819,24 @@
     <string name="chat_page_see">See the page</string>
     <string name="chat_page_title">The page at this step</string>
     <string name="chat_page_loading">Loading the page</string>
-    <string name="chat_page_failed">Locus couldn\'t read what it kept of this page.</string>
+    <string name="chat_page_failed">Double couldn\'t read what it kept of this page.</string>
     <string name="chat_page_retry">Try again</string>
     <string name="chat_page_no_picture">No picture: the browser wasn\'t on screen at this step.</string>
-    <string name="chat_page_text_label">What Locus read on the page</string>
+    <string name="chat_page_text_label">What Double read on the page</string>
     <string name="chat_page_private">Kept on this phone for you only, and deleted with the chat. It is never sent to the model again.</string>
     <string name="chat_page_not_kept_title">Not kept</string>
-    <string name="chat_page_not_kept_message">Locus has no copy of this page. It keeps the latest pages of each chat, not those from before this was added, from a restored backup or a copied chat. The step\'s details still show what it read.</string>
+    <string name="chat_page_not_kept_message">Double has no copy of this page. It keeps the latest pages of each chat, not those from before this was added, from a restored backup or a copied chat. The step\'s details still show what it read.</string>
     <string name="chat_page_when">Seen %1$s</string>
     <string name="chat_page_picture">The page as it looked</string>
     <!-- Clipboard labels: how a clipboard manager names what Copy put there. -->
-    <string name="chat_clip_request">Locus request</string>
+    <string name="chat_clip_request">Double request</string>
     <string name="chat_clip_code">Code</string>
-    <string name="chat_clip_error">Locus error</string>
+    <string name="chat_clip_error">Double error</string>
     <string name="chat_clip_link">Link</string>
-    <!-- Share chat → Markdown or PDF (ChatExport.kt): the export's own words. %1$s in dated is the chat's date; speaker takes "You" or "Locus"; field is a label and its value; provider_draft takes the provider's name, its address and the Settings page. -->
+    <!-- Share chat → Markdown or PDF (ChatExport.kt): the export's own words. %1$s in dated is the chat's date; speaker takes "You" or "Double"; field is a label and its value; provider_draft takes the provider's name, its address and the Settings page. -->
     <string name="chat_export_untitled">Chat</string>
-    <string name="chat_export_dated">%1$s · exported from Locus</string>
-    <string name="chat_export_undated">Exported from Locus</string>
+    <string name="chat_export_dated">%1$s · exported from Double</string>
+    <string name="chat_export_undated">Exported from Double</string>
     <string name="chat_export_speaker">%1$s:</string>
     <string name="chat_export_summarised">Earlier messages were summarised here to save space.</string>
     <string name="chat_export_ran_anyway">You ran the blocked call anyway: %1$s</string>
@@ -1854,13 +1854,13 @@
     <!-- Voice mode's own words (voice/VoiceWords.kt): the English is VoiceWords()'s, word for word (VoiceWordsTest). -->
     <string name="chat_voice_say_tap_to_talk">Tap to talk</string>
     <string name="chat_voice_say_nothing_heard">Didn\'t hear anything. Tap to talk</string>
-    <string name="chat_voice_say_note_ack">Got it. Locus will read that after this step.</string>
+    <string name="chat_voice_say_note_ack">Got it. Double will read that after this step.</string>
     <string name="chat_voice_say_no_reply">The task ended without a reply to read.</string>
     <string name="chat_voice_say_mic_needed">Voice mode needs the microphone. Allow it, then tap to try again.</string>
-    <string name="chat_voice_say_paused_transient">Paused while another app uses audio. Locus goes on when it\'s done.</string>
+    <string name="chat_voice_say_paused_transient">Paused while another app uses audio. Double goes on when it\'s done.</string>
     <string name="chat_voice_say_paused_focus">Paused because another app is playing audio. Tap to go on.</string>
-    <string name="chat_voice_say_paused_background">Paused while Locus was in the background. Tap to go on.</string>
-    <string name="chat_voice_say_did_not_start">Locus didn\'t start on that.</string>
+    <string name="chat_voice_say_paused_background">Paused while Double was in the background. Tap to go on.</string>
+    <string name="chat_voice_say_did_not_start">Double didn\'t start on that.</string>
     <string name="chat_voice_say_needs_screen">%1$s Check the chat, then tap to talk again.</string>
     <string name="chat_voice_say_recognizer_busy">Another app is using speech recognition. Tap to try again.</string>
     <string name="chat_voice_say_answering">Answering</string>
@@ -1873,14 +1873,14 @@
     <string name="chat_voice_say_went_wrong">Something went wrong. %1$s</string>
     <string name="chat_voice_say_first_status">Working on it. %1$s.</string>
     <string name="chat_voice_say_status">%1$s.</string>
-    <string name="chat_voice_say_tap_memory">This changes what Locus remembers, and the note is on the screen, so it needs a look and a tap.</string>
+    <string name="chat_voice_say_tap_memory">This changes what Double remembers, and the note is on the screen, so it needs a look and a tap.</string>
     <string name="chat_voice_say_tap_reviewer">The safety reviewer flagged this, so it needs a tap.</string>
     <string name="chat_voice_say_tap_unknown">This needs a tap.</string>
     <string name="chat_voice_say_tap_must_confirm">This looks like a payment or another action that must be confirmed, so it needs a tap.</string>
-    <string name="chat_voice_say_tap_tainted">Locus read outside content during this task, so this needs a tap.</string>
+    <string name="chat_voice_say_tap_tainted">Double read outside content during this task, so this needs a tap.</string>
     <string name="chat_voice_say_tap_private_data">This task read your private data and this opens a new address, so it needs a tap.</string>
     <string name="chat_voice_say_tap_scope">This goes beyond what the task was set up to do, so it needs a tap.</string>
-    <string name="chat_voice_say_locus_wants">Locus wants to: %1$s</string>
+    <string name="chat_voice_say_double_wants">Double wants to: %1$s</string>
     <string name="chat_voice_say_helper_wants">%1$s wants to: %2$s</string>
     <string name="chat_voice_say_ask_prompt">%1$s. Say allow, or deny.</string>
     <string name="chat_voice_say_confirm_prompt">To allow it, say confirm. Or say no.</string>
@@ -1909,7 +1909,7 @@
     <string name="chat_voice_say_prefer_offline_note">Asked to stay on the phone; whether it does is up to that app.</string>
     <string name="chat_voice_say_online_note">This recognizer may send your voice to its own service.</string>
     <string name="chat_voice_say_blocked_model">The chat\'s model can\'t take that message.</string>
-    <string name="chat_voice_say_blocked_heat">The phone is hot or in battery saver, so Locus is asking before an on-device reply.</string>
+    <string name="chat_voice_say_blocked_heat">The phone is hot or in battery saver, so Double is asking before an on-device reply.</string>
     <!-- The words that answer an approval by voice, separated by spaces: what the recognizer writes when someone says them in this language. English is always understood too. Negators turn the allow or confirm word right after them into a no. -->
     <string name="chat_voice_answer_yes" tools:ignore="Typos">yes yeah yep yup allow allowed approve approved ok okay sure accept</string>
     <string name="chat_voice_answer_confirm" tools:ignore="Typos">confirm confirmed</string>
@@ -1977,28 +1977,28 @@
     <string name="agents_where_this_phone">This phone</string>
     <string name="agents_where_on_machine">On %1$s</string>
     <string name="agents_linux_missing_title">Set up Linux first</string>
-    <string name="agents_linux_missing_body">Agents on the phone run in Locus\'s Linux. Set it up in Files, then install an agent here.</string>
+    <string name="agents_linux_missing_body">Agents on the phone run in Double\'s Linux. Set it up in Files, then install an agent here.</string>
     <string name="agents_set_up_linux">Set up Linux</string>
     <string name="agents_start_chat">Start chat</string>
     <string name="agents_about">%1$s works on its own in a chat here: it reads your code, runs commands and edits files with its own tools, and you answer its questions.</string>
     <string name="agents_custom_about">A program you added that speaks the Agent Client Protocol.</string>
     <string name="agents_cant_start_yet">Install it on the phone first, or link a project to a computer over SSH to run it there.</string>
     <string name="agents_on_phone">On this phone</string>
-    <string name="agents_custom_command">Locus starts it with:</string>
-    <string name="agents_no_phone_build">%1$s doesn\'t run in Locus\'s Linux on the phone yet. Use it on a computer a project is linked to.</string>
-    <string name="agents_install_steps">Install runs these steps in Locus\'s Linux:</string>
+    <string name="agents_custom_command">Double starts it with:</string>
+    <string name="agents_no_phone_build">%1$s doesn\'t run in Double\'s Linux on the phone yet. Use it on a computer a project is linked to.</string>
+    <string name="agents_install_steps">Install runs these steps in Double\'s Linux:</string>
     <string name="agents_step_number" translatable="false">%1$d.</string>
     <string name="agents_step_packages">Add the packages it needs: %1$s</string>
     <string name="agents_step_npm">Install %1$s with npm, checked against its published checksum</string>
     <string name="agents_step_download">Download its release, check it against the published checksum, and unpack it</string>
     <string name="agents_step_setting">Change one of its settings: %1$s</string>
-    <string name="agents_step_node_launcher">Run it with Alpine\'s Node.js: its own single-file build doesn\'t run in Locus\'s Linux</string>
+    <string name="agents_step_node_launcher">Run it with Alpine\'s Node.js: its own single-file build doesn\'t run in Double\'s Linux</string>
     <string name="agents_install">Install</string>
-    <string name="agents_installed_body">Installed in Locus\'s Linux.</string>
+    <string name="agents_installed_body">Installed in Double\'s Linux.</string>
     <string name="agents_proot_risk_title">May not run on every phone</string>
     <string name="agents_proot_risk">It\'s built with Bun, which Android stops on some phones (\"Bad system call\"). If that happens, run it on a computer over SSH.</string>
     <string name="agents_sign_in">Sign in</string>
-    <string name="agents_sign_in_body">Sign in with %1$s\'s own sign-in, in Locus\'s terminal. Locus never sees your account or its token.</string>
+    <string name="agents_sign_in_body">Sign in with %1$s\'s own sign-in, in Double\'s terminal. Double never sees your account or its token.</string>
     <string name="agents_sign_in_terminal">Sign in in the terminal</string>
     <string name="agents_sign_in_in_chat">%1$s offers its sign-in options in the chat when it needs them.</string>
     <string name="agents_on_computer">On a computer</string>
@@ -2010,9 +2010,9 @@
     <string name="agents_remove_title">Remove %1$s?</string>
     <string name="agents_remove_body">Its chats stay; they can\'t start it again until you add it back.</string>
     <string name="agents_explain_title">Before your first agent chat</string>
-    <string name="agents_explain_tools">%1$s works with its own tools. It runs commands and changes files in the folder you choose without Locus\'s approvals, safety reviewer or rules.</string>
-    <string name="agents_explain_shown">You see what it does, answer the questions it asks, and can undo the files it writes through Locus on the phone.</string>
-    <string name="agents_explain_keys">Locus never gives it your saved keys or passwords. %1$s uses its own sign-in.</string>
+    <string name="agents_explain_tools">%1$s works with its own tools. It runs commands and changes files in the folder you choose without Double\'s approvals, safety reviewer or rules.</string>
+    <string name="agents_explain_shown">You see what it does, answer the questions it asks, and can undo the files it writes through Double on the phone.</string>
+    <string name="agents_explain_keys">Double never gives it your saved keys or passwords. %1$s uses its own sign-in.</string>
     <string name="agents_explain_stop">Stop ends its turn; leaving the chat stops it once it\'s done.</string>
     <string name="agents_explain_continue">Continue</string>
     <string name="agents_start_title">Chat with %1$s</string>
@@ -2053,14 +2053,14 @@
     <string name="external_reconnect">Reconnect</string>
     <string name="external_delete">Delete chat</string>
     <string name="external_delete_title">Delete this chat?</string>
-    <string name="external_delete_body">Its messages go from Locus. %1$s keeps its own session history.</string>
+    <string name="external_delete_body">Its messages go from Double. %1$s keeps its own session history.</string>
     <string name="external_gone_title">This chat is gone</string>
     <string name="external_gone_body">It was deleted.</string>
     <string name="external_back">Back</string>
     <string name="external_header" translatable="false">%1$s · %2$s</string>
     <string name="external_empty_title">Chat with %1$s</string>
     <string name="external_empty_where">%1$s, in %2$s</string>
-    <string name="external_empty_tools">%1$s uses its own tools here: it runs commands and edits files without Locus\'s approvals. It asks you when it wants permission.</string>
+    <string name="external_empty_tools">%1$s uses its own tools here: it runs commands and edits files without Double\'s approvals. It asks you when it wants permission.</string>
     <string name="external_tool_untitled">Tool call</string>
     <string name="external_working">%1$s is working…</string>
     <string name="external_tool_failed">Failed</string>
@@ -2075,8 +2075,8 @@
     <string name="external_notice_failed">The message failed</string>
     <string name="external_notice_failed_detail">The message failed: %1$s</string>
     <string name="external_permission_title">%1$s asks</string>
-    <string name="external_permission_locus_title">Let %1$s change this file?</string>
-    <string name="external_permission_locus_body">It sets up an agent or runs code when the project is opened or committed.</string>
+    <string name="external_permission_double_title">Let %1$s change this file?</string>
+    <string name="external_permission_double_body">It sets up an agent or runs code when the project is opened or committed.</string>
     <string name="external_permission_allow">Allow</string>
     <string name="external_permission_deny">Deny</string>
     <string name="external_composer_placeholder">Message %1$s</string>
@@ -2088,17 +2088,17 @@
     <string name="external_connecting_session">Opening the session…</string>
     <string name="external_cancel">Cancel</string>
     <string name="external_sign_in_title">Sign in to %1$s</string>
-    <string name="external_sign_in_terminal_body">Sign in with %1$s\'s own sign-in in Locus\'s terminal, then come back.</string>
+    <string name="external_sign_in_terminal_body">Sign in with %1$s\'s own sign-in in Double\'s terminal, then come back.</string>
     <string name="external_sign_in_methods">%1$s needs you to sign in first.</string>
     <string name="external_sign_in_machine">%1$s on %2$s needs you to sign in there first.</string>
     <string name="external_open_terminal">Open terminal</string>
     <string name="external_signed_in">I\'ve signed in</string>
     <string name="external_problem_linux_title">Linux isn\'t set up</string>
     <string name="external_problem_missing_title">%1$s isn\'t installed</string>
-    <string name="external_problem_missing_phone">%1$s isn\'t in Locus\'s Linux yet.</string>
+    <string name="external_problem_missing_phone">%1$s isn\'t in Double\'s Linux yet.</string>
     <string name="external_problem_missing_machine">%1$s isn\'t installed on %2$s, or isn\'t on its login shell\'s PATH. Install it there:</string>
     <string name="external_problem_syscall_title">Android stopped %1$s</string>
-    <string name="external_problem_syscall_body">Android\'s system-call filter stopped %1$s under Locus\'s Linux (\"Bad system call\"), and Locus can\'t work around it. Run it on a computer instead: link this project to one over SSH and start a chat there.</string>
+    <string name="external_problem_syscall_body">Android\'s system-call filter stopped %1$s under Double\'s Linux (\"Bad system call\"), and Double can\'t work around it. Run it on a computer instead: link this project to one over SSH and start a chat there.</string>
     <string name="external_problem_exited_title">%1$s stopped</string>
     <string name="external_problem_exited_body">It exited with code %1$d. Its last output is below.</string>
     <string name="external_problem_timeout_title">%1$s didn\'t answer</string>
@@ -2107,7 +2107,7 @@
     <string name="external_problem_dropped_title">The connection to %1$s dropped</string>
     <string name="external_problem_dropped_body">%1$s stopped with it. Reconnect to go on.</string>
     <string name="external_problem_version_title">Another protocol version</string>
-    <string name="external_problem_version_body">%1$s speaks version %2$d of the Agent Client Protocol; Locus speaks version 1. Update it, or Locus.</string>
+    <string name="external_problem_version_body">%1$s speaks version %2$d of the Agent Client Protocol; Double speaks version 1. Update it, or Double.</string>
     <string name="external_problem_failed_title">%1$s couldn\'t start</string>
     <string name="external_mode_title">Mode</string>
     <string name="agents_custom_command_hint" translatable="false">my-agent --acp</string>
@@ -2131,7 +2131,7 @@
     <string name="signin_clip_code">Sign-in code</string>
     <string name="signin_clip_command">Sign-in command</string>
     <string name="signin_waiting_browser">Waiting for the browser…</string>
-    <string name="signin_browser_body">Sign in on the page that opens, then come back. The sign-in keeps running in Locus meanwhile and finishes by itself.</string>
+    <string name="signin_browser_body">Sign in on the page that opens, then come back. The sign-in keeps running in Double meanwhile and finishes by itself.</string>
     <string name="signin_paste_body">Sign in on the page. If it ends by showing a code, copy it and paste it here.</string>
     <string name="signin_paste_label">Paste the code</string>
     <string name="signin_paste_submit">Continue</string>
@@ -2149,11 +2149,11 @@
     <string name="signin_machine_body">%1$s runs on %2$s, so it signs in there. Run this on that computer, then try again here:</string>
     <string name="signin_machine_body_own">%1$s runs on %2$s, so it signs in there with its own sign-in. Sign in on that computer, then try again here.</string>
     <string name="signin_copy_command">Copy command</string>
-    <string name="agents_sign_in_sheet_body">Sign in with %1$s\'s own sign-in. Locus runs it in its Linux and shows you the link and code; it never sees your account or its token.</string>
+    <string name="agents_sign_in_sheet_body">Sign in with %1$s\'s own sign-in. Double runs it in its Linux and shows you the link and code; it never sees your account or its token.</string>
     <string name="agents_signed_in_body">%1$s is signed in on this phone.</string>
     <string name="agents_sign_out">Sign out</string>
     <string name="agents_sign_out_title">Sign out of %1$s?</string>
-    <string name="agents_sign_out_body">Runs %1$s\'s own sign-out in Locus\'s Linux. Chats with it ask you to sign in again.</string>
+    <string name="agents_sign_out_body">Runs %1$s\'s own sign-out in Double\'s Linux. Chats with it ask you to sign in again.</string>
     <string name="agents_signed_out">Signed out of %1$s</string>
     <string name="agents_sign_out_failed">Couldn\'t sign out of %1$s</string>
     <string name="external_connecting_sign_in">Signing in to %1$s…</string>
@@ -2226,8 +2226,8 @@
     <string name="quota_from_session_file">From %1$s\'s last session on this phone</string>
     <string name="quota_after_turn">%1$s reports its plan limits with its replies. They show here after the next one.</string>
     <string name="quota_not_checked">Not checked yet. Refresh asks %1$s.</string>
-    <string name="quota_read_note">Read with %1$s\'s own command on this phone, at most every few minutes. Locus never sees its sign-in.</string>
-    <string name="quota_terminal_body">Google doesn\'t support other apps reading %1$s\'s quota, so Locus doesn\'t. Run agy usage in the terminal to see it.</string>
+    <string name="quota_read_note">Read with %1$s\'s own command on this phone, at most every few minutes. Double never sees its sign-in.</string>
+    <string name="quota_terminal_body">Google doesn\'t support other apps reading %1$s\'s quota, so Double doesn\'t. Run agy usage in the terminal to see it.</string>
     <string name="quota_terminal_action">Check in terminal</string>
     <string name="quota_provider_dependent">%1$s uses the provider you sign it in to, so its plan limits are that provider\'s.</string>
     <string name="quota_sign_in_first">Sign %1$s in to see how much of its plan is left.</string>
@@ -2236,7 +2236,7 @@
     <string name="quota_credits_value">%1$s credits</string>
     <string name="quota_problem_offline">Couldn\'t reach %1$s\'s servers. Check the connection, then refresh.</string>
     <string name="quota_problem_signed_out">%1$s says it isn\'t signed in.</string>
-    <string name="quota_problem_unreadable">%1$s answered in a form Locus doesn\'t know yet, so no numbers are shown.</string>
+    <string name="quota_problem_unreadable">%1$s answered in a form Double doesn\'t know yet, so no numbers are shown.</string>
     <string name="quota_problem_timed_out">%1$s didn\'t answer within 30 seconds.</string>
     <string name="quota_problem_linux">Set up Linux to read the plan.</string>
     <string name="quota_problem_failed">Couldn\'t read the plan from %1$s.</string>
@@ -2247,7 +2247,7 @@
     <string name="agents_pick_manage">Set up coding agents</string>
     <string name="agents_pick_note_home">Your message starts a chat with it on this phone, in the whole workspace.</string>
     <string name="agents_pick_note_new">Starts a new chat with it in this chat\'s project, with what you typed. This chat stays as it is.</string>
-    <string name="agents_pick_note_convert">This empty chat becomes a chat with it. It works with its own tools, not Locus\'s.</string>
+    <string name="agents_pick_note_convert">This empty chat becomes a chat with it. It works with its own tools, not Double\'s.</string>
     <string name="agents_pick_over_ssh">Runs over SSH</string>
     <string name="agents_pick_phone_or">This phone or %1$s</string>
     <string name="agents_pick_needs_linux">Needs Linux on this phone</string>
@@ -2260,6 +2260,6 @@
     <string name="agents_pick_no_match">No coding agent matches “%1$s”.</string>
     <string name="agents_pill_description">Coding agent: %1$s</string>
     <string name="agents_slash_acp">Pick a coding agent for this chat</string>
-    <string name="agents_unadopt">Use Locus instead</string>
+    <string name="agents_unadopt">Use Double instead</string>
     <string name="agents_switch_to">Switch to</string>
 </resources>
