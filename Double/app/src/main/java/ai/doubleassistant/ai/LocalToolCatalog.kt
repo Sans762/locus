@@ -3,6 +3,9 @@ package ai.doubleassistant.ai
 import ai.doubleassistant.agent.CalculatorTool
 import ai.doubleassistant.agent.CurrentTimeTool
 import ai.doubleassistant.agent.ToolRegistry
+import ai.doubleassistant.agent.PlannedAction
+import ai.doubleassistant.agent.ToolOutcome
+import java.time.OffsetDateTime
 import com.google.ai.edge.litertlm.OpenApiTool
 
 /**
@@ -21,6 +24,19 @@ object LocalToolCatalog {
             CurrentTimeTool(),
         ),
     )
+
+    /**
+     * Verify built-in tool output against a deterministic re-evaluation or a strict format check.
+     * Unknown tools fail closed until they provide a dedicated verifier.
+     */
+    suspend fun verify(action: PlannedAction, output: String): Boolean = when (action.toolName) {
+        "calculator" -> {
+            val expected = CalculatorTool().execute(action.arguments)
+            expected is ToolOutcome.Success && expected.output == output
+        }
+        "current_time" -> runCatching { OffsetDateTime.parse(output) }.isSuccess
+        else -> false
+    }
 
     private class CalculatorDescriptor : OpenApiTool {
         override fun getToolDescriptionJsonString() = """
