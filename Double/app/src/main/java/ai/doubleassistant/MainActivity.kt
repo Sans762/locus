@@ -6,6 +6,8 @@ import android.os.Bundle
 import android.os.Environment
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,6 +28,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
@@ -136,8 +139,66 @@ private fun DoubleScreen(context: Context) {
     var downloadProgress by remember { mutableFloatStateOf(0f) }
     var downloadLabel by remember { mutableStateOf("") }
     val messages = remember { mutableStateListOf<ChatMessage>() }
+    val exportMemoryLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/octet-stream"),
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val passphrase = backupPassphrase.toCharArray()
+                try {
+                    withContext(Dispatchers.IO) {
+                        val temporary = File(context.cacheDir, "double-memory-export-${UUID.randomUUID()}.tmp")
+                        try {
+                            memoryStore.exportEncryptedTo(temporary, passphrase)
+                            val output = context.contentResolver.openOutputStream(uri)
+                                ?: error("Cannot open selected backup destination")
+                            temporary.inputStream().use { input -> output.use { input.copyTo(it) } }
+                        } finally {
+                            temporary.delete()
+                        }
+                    }
+                    status = "ส่งออกความจำแบบเข้ารหัสแล้ว"
+                } catch (error: Exception) {
+                    status = "ส่งออกไม่สำเร็จ: ${error.message ?: "unknown error"}"
+                } finally {
+                    passphrase.fill('\\u0000')
+                }
+            }
+        }
+    }
+    val importMemoryLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val passphrase = backupPassphrase.toCharArray()
+                try {
+                    val restored = withContext(Dispatchers.IO) {
+                        val temporary = File(context.cacheDir, "double-memory-import-${UUID.randomUUID()}.tmp")
+                        try {
+                            val input = context.contentResolver.openInputStream(uri)
+                                ?: error("Cannot open selected backup")
+                            input.use { source -> temporary.outputStream().use { source.copyTo(it) } }
+                            memoryStore.importEncryptedFrom(temporary, passphrase, replace = true)
+                            memoryStore.all()
+                        } finally {
+                            temporary.delete()
+                        }
+                    }
+                    memories.clear()
+                    memories.addAll(restored)
+                    status = "กู้คืนความจำจากไฟล์เข้ารหัสแล้ว"
+                } catch (error: Exception) {
+                    status = "นำเข้าความจำไม่สำเร็จ: ${error.message ?: "unknown error"}"
+                } finally {
+                    passphrase.fill('\\u0000')
+                }
+            }
+        }
+    }
     val memories = remember { mutableStateListOf<MemoryRecord>() }
     var memoryDraft by rememberSaveable { mutableStateOf("") }
+    var backupPassphrase by rememberSaveable { mutableStateOf("") }
     var showMemory by rememberSaveable { mutableStateOf(false) }
 
     DisposableEffect(runtime, chatStore) {
@@ -361,6 +422,26 @@ private fun DoubleScreen(context: Context) {
                         }
                     },
                 ) { Text("บันทึกความจำ") }
+                OutlinedTextField(
+                    value = backupPassphrase,
+                    onValueChange = { backupPassphrase = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("รหัสผ่านสำรอง (อย่างน้อย 12 ตัวอักษร)") },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        enabled = backupPassphrase.length >= 12,
+                        onClick = { exportMemoryLauncher.launch("Double-memory.doublemem") },
+                        modifier = Modifier.weight(1f),
+                    ) { Text("ส่งออกแบบเข้ารหัส") }
+                    OutlinedButton(
+                        enabled = backupPassphrase.length >= 12,
+                        onClick = { importMemoryLauncher.launch(arrayOf("application/octet-stream", "*/*")) },
+                        modifier = Modifier.weight(1f),
+                    ) { Text("กู้คืนความจำ") }
+                }
                 LazyColumn(
                     Modifier.weight(1f).fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
