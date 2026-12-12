@@ -1187,9 +1187,9 @@ class AgentLoop(
         }
         budget?.record(turn.usage, serving.servedBy.first, turn.servedModel ?: serving.servedBy.second)
         turn.declinedAttempts.forEach { budget?.record(it.usage, serving.servedBy.first, it.model) }
-        val text = turn.text.trim()
-        if (text.length < Compaction.MIN_SUMMARY_CHARS) {
-            emit(AgentEvent.CompactionFailed("the model returned no summary"))
+        val text = Compaction.summaryText(turn)
+        if (text == null) {
+            emit(AgentEvent.CompactionFailed("the model returned no complete plain-text summary"))
             return false
         }
         val checkpoint = Message(ids(), conversation.id, Role.USER, listOf(Compaction.checkpoint(text, transcript, setup.contextWindow, tainted)), clock())
@@ -1310,13 +1310,17 @@ class AgentLoop(
         if (!early.done) emit(AgentEvent.Compacting(overflow = false))
         val taken = early.take() ?: return false
         val (turn, durationMs) = taken.result.getOrNull() ?: return false
+        val text = Compaction.summaryText(turn)
+        if (text == null) {
+            unused(taken)
+            return false
+        }
         val covered = taken.started.covered
         val servedBy = taken.started.servedBy
-        val text = turn.text.trim()
         val last = covered.lastOrNull()
         val kept = transcript.drop(covered.size)
         val limit = setup.limit
-        val usable = last != null && text.length >= Compaction.MIN_SUMMARY_CHARS && limit != null &&
+        val usable = last != null && limit != null &&
             // The run's transcript still starts with what it summarised.
             transcript.size >= covered.size && transcript[covered.size - 1].id == last.id &&
             // The turns kept after it must not depend on the exact transcript before them (preserved thinking,
