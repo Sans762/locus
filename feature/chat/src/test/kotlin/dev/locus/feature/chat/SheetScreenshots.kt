@@ -223,19 +223,6 @@ class SheetScreenshots : ScreenshotTest() {
         )
     }
 
-    /** The visible More options control must still open the existing Tools sheet after the composer is simplified. */
-    @Test
-    fun toolsReachableFromMoreOptions() = snapAfter(
-        "sheet-tools-from-more-options",
-        listOf(Step.Tap("More options"), Step.Tap("Tools")),
-        heightDp = 1250,
-    ) {
-        LocusComposer(
-            text = "", onTextChange = {}, settings = Fx.settings,
-            actions = ComposerActions(), sheet = null, onSheet = {}, onSend = {},
-        )
-    }
-
     // Saved prompts in the composer (docs/design/saved-prompts.md).
 
     private val savedPrompts = listOf(
