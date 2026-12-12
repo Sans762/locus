@@ -46,7 +46,7 @@ class AgentExecutor(
                 val verified = tool.verify(action.arguments, output)
                 receipts += ActionReceipt(action.id, verified, output, verified)
                 if (!verified) return AgentOutcome(receipts, false, "Verification failed: ${action.id}")
-            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            } catch (cancelled: kotlin.coroutines.cancellation.CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
                 return AgentOutcome(receipts, false, error.message ?: "Action failed")
