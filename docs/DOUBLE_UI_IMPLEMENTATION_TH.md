@@ -70,3 +70,10 @@ The current app locale list and resource tree do not include Thai. Thai must be 
 ## First implementation slice
 
 Change only the presentation of the chat composer and its secondary controls. Preserve the existing send callback and ViewModel wiring. The first slice is not complete until the scripted-agent instrumentation test proves that the same request still reaches the real AgentLoop and returns its final result.
+
+## CI trigger and acceptance
+
+- The pull request must run the active `.github/workflows/ci.yml` workflow after every branch update.
+- This UI change must at minimum pass unit tests, lint/detekt, debug APK assembly, and chat screenshot recording.
+- A zero-run Actions page is not a pass. Do not merge or distribute an APK until the relevant checks have completed successfully.
+- The separate instrumentation workflow is not a PR gate; run it explicitly before claiming agent-runtime non-regression.
