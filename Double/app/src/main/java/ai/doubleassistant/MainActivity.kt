@@ -1,8 +1,12 @@
 package ai.doubleassistant
 
 import android.os.Bundle
+import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,6 +19,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -27,6 +33,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -51,7 +58,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val memoryStore = MemoryStore(File(filesDir, "double/memory.properties"))
         val skillRegistry = SkillRegistry(File(filesDir, "double/skills.properties"))
-        setContent { DoubleApp(memoryStore, skillRegistry) }
+        val modelRuntime = (application as DoubleApplication).modelRuntime
+        val savedModel = File(filesDir, "double/models/active.litertlm")
+        if (savedModel.isFile) modelRuntime.load(savedModel)
+        setContent { DoubleApp(memoryStore, skillRegistry, modelRuntime) }
     }
 }
 
@@ -63,7 +73,43 @@ private enum class Destination(val label: String, val symbol: String) {
 }
 
 @Composable
-private fun DoubleApp(memoryStore: MemoryStore, skillRegistry: SkillRegistry) {
+private fun DoubleApp(
+    memoryStore: MemoryStore,
+    skillRegistry: SkillRegistry,
+    modelRuntime: LocalModelRuntime,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val modelPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri != null) {
+            scope.launch {
+                try {
+                    val displayName = withContext(Dispatchers.IO) {
+                        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                            ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+                    } ?: error("อ่านชื่อไฟล์โมเดลไม่ได้")
+                    require(displayName.endsWith(".litertlm", ignoreCase = true)) {
+                        "กรุณาเลือกไฟล์นามสกุล .litertlm"
+                    }
+                    val target = File(context.filesDir, "double/models/active.litertlm")
+                    val temporary = File(target.parentFile, "active.litertlm.part")
+                    withContext(Dispatchers.IO) {
+                        target.parentFile?.mkdirs()
+                        val input = context.contentResolver.openInputStream(uri)
+                            ?: error("เปิดไฟล์โมเดลไม่ได้")
+                        input.use { source -> temporary.outputStream().use { sink -> source.copyTo(sink) } }
+                        if (!temporary.renameTo(target)) {
+                            temporary.copyTo(target, overwrite = true)
+                            temporary.delete()
+                        }
+                    }
+                    modelRuntime.load(target)
+                } catch (error: Exception) {
+                    modelRuntime.reportImportError(error.message ?: "นำเข้าโมเดลไม่สำเร็จ")
+                }
+            }
+        }
+    }
     var destination by remember { mutableStateOf(Destination.ASSISTANT) }
     MaterialTheme {
         Scaffold(
@@ -91,7 +137,7 @@ private fun DoubleApp(memoryStore: MemoryStore, skillRegistry: SkillRegistry) {
                 }
                 Spacer(Modifier.height(18.dp))
                 when (destination) {
-                    Destination.ASSISTANT -> AssistantScreen()
+                    Destination.ASSISTANT -> AssistantScreen(modelRuntime) { modelPicker.launch(arrayOf("*/*")) }
                     Destination.MEMORY -> MemoryScreen(memoryStore)
                     Destination.LINUX -> StatusScreen(
                         title = "Linux Workspace",
@@ -107,32 +153,74 @@ private fun DoubleApp(memoryStore: MemoryStore, skillRegistry: SkillRegistry) {
 }
 
 @Composable
-private fun AssistantScreen() {
+private fun AssistantScreen(runtime: LocalModelRuntime, onChooseModel: () -> Unit) {
+    val state by runtime.state.collectAsState()
     var prompt by remember { mutableStateOf("") }
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("ผู้ช่วยส่วนตัว", color = Color.White, style = MaterialTheme.typography.titleLarge)
         Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(20.dp)) {
-            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Double Core", color = Mint, style = MaterialTheme.typography.titleMedium)
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("DOUBLE CORE", color = Mint, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "โครงสร้างแอปใหม่กำลังพัฒนา ระบบวางแผนและเรียกใช้เครื่องมือจะทำงานในเครื่อง โดยต้องตรวจสอบผลก่อนแจ้งว่างานสำเร็จ",
-                    color = Color.White,
+                    when {
+                        state.loading -> "กำลังเตรียมโมเดล AI ในเครื่อง..."
+                        state.ready -> "พร้อมใช้งาน · " + (state.modelName ?: "Local model")
+                        else -> "ยังไม่มีโมเดล AI ในเครื่อง"
+                    },
+                    color = if (state.ready) Mint else Muted,
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                Text("สถานะ: ยังไม่ได้เชื่อมโมเดลภาษาในเครื่อง", color = Muted, style = MaterialTheme.typography.bodySmall)
+                Button(onClick = onChooseModel, modifier = Modifier.fillMaxWidth(), enabled = !state.loading) {
+                    Text(if (state.ready) "เปลี่ยนโมเดล AI" else "เลือกไฟล์โมเดล .litertlm")
+                }
+                state.error?.let { Text(it, color = Color(0xFFFF9B91), style = MaterialTheme.typography.bodySmall) }
             }
         }
-        Spacer(Modifier.weight(1f))
+        Column(
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (state.reply.isNotEmpty()) {
+                Card(colors = CardDefaults.cardColors(containerColor = Panel)) {
+                    Text(state.reply, color = Color.White, modifier = Modifier.padding(14.dp))
+                }
+            } else if (state.ready) {
+                Text("โมเดลทำงานในเครื่อง ข้อความไม่ถูกส่งไปยัง API ภายนอก", color = Muted, style = MaterialTheme.typography.bodySmall)
+            } else {
+                Text(
+                    "เลือกไฟล์โมเดล .litertlm ที่ดาวน์โหลดไว้ในโทรศัพท์ก่อน จึงจะเริ่มสนทนาได้",
+                    color = Muted,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
         OutlinedTextField(
             value = prompt,
             onValueChange = { prompt = it },
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("บอก Double ว่าต้องการทำอะไร") },
+            placeholder = { Text("พิมพ์ข้อความถึง Double") },
             shape = RoundedCornerShape(16.dp),
-            enabled = false,
-            singleLine = true,
+            enabled = state.ready && !state.busy,
+            singleLine = false,
+            maxLines = 4,
         )
-        Text("ช่องสนทนาจะเปิดใช้งานเมื่อเชื่อม Local Model และ Agent Runtime ผ่านการทดสอบ", color = Muted, style = MaterialTheme.typography.bodySmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                onClick = {
+                    val request = prompt.trim()
+                    prompt = ""
+                    runtime.send(request)
+                },
+                modifier = Modifier.weight(1f),
+                enabled = state.ready && !state.busy && prompt.isNotBlank(),
+            ) { Text("ส่งข้อความ") }
+            if (state.busy) {
+                TextButton(onClick = runtime::stop) { Text("หยุด") }
+            }
+        }
+        if (state.busy) {
+            Text("Double กำลังคิด...", color = Mint, style = MaterialTheme.typography.labelSmall)
+        }
     }
 }
 
