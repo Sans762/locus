@@ -1,3 +1,5 @@
+val doubleBuildNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+
 plugins {
  id("com.android.application")
  id("org.jetbrains.kotlin.android")
@@ -10,8 +12,8 @@ android {
   applicationId = "ai.doubleassistant"
   minSdk = 28
   targetSdk = 36
-  versionCode = 1
-  versionName = "0.1.0"
+  versionCode = doubleBuildNumber
+  versionName = "0.1.$doubleBuildNumber"
   ndk { abiFilters += "arm64-v8a" }
  }
  buildFeatures { compose = true }
