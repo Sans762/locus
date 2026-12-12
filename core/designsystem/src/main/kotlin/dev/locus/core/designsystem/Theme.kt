@@ -22,8 +22,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
 
-// Paper and ink neutrals with a single moss accent. Error and the "needs approval" amber are the
-// only other hues, so state colours stay meaningful.
+// Double's midnight-blue identity uses a restrained electric-blue accent and cool neutral surfaces.
+// Cyan is secondary; status colours retain their operational meaning.
 private val Light = lightColorScheme(
     primary = Color(0xFF3156D8),
     onPrimary = Color(0xFFFFFFFF),
