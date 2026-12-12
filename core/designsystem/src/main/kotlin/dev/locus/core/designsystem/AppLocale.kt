@@ -1,4 +1,4 @@
-package dev.double.core.designsystem
+package dev.locus.core.designsystem
 
 import android.app.LocaleManager
 import android.content.Context
