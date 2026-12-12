@@ -43,15 +43,30 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ai.doubleassistant.agent.ActionRisk
+import ai.doubleassistant.agent.AgentPlan
+import ai.doubleassistant.agent.AgentRunner
+import ai.doubleassistant.agent.ApprovalGate
+import ai.doubleassistant.agent.OutputVerifier
+import ai.doubleassistant.agent.PlannedAction
+import ai.doubleassistant.agent.ReceiptState
 import ai.doubleassistant.ai.LocalLlmRuntime
 import ai.doubleassistant.ai.LocalModel
+import ai.doubleassistant.ai.LocalRuntimeEvent
+import ai.doubleassistant.ai.LocalToolCall
+import ai.doubleassistant.ai.LocalToolCatalog
+import ai.doubleassistant.ai.LocalToolResponse
+import ai.doubleassistant.data.LocalAgentJournal
 import ai.doubleassistant.data.LocalChatStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+private const val MAX_TOOL_ROUNDS = 3
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -85,8 +100,19 @@ private fun queryDownload(manager: DownloadManager, id: Long): DownloadSnapshot?
 @Composable
 private fun DoubleScreen(context: Context) {
     val scope = rememberCoroutineScope()
-    val runtime = remember { LocalLlmRuntime(LocalModel.file(context).absolutePath) }
     val chatStore = remember { LocalChatStore(context) }
+    val toolRegistry = remember { LocalToolCatalog.createRegistry() }
+    val runtime = remember {
+        LocalLlmRuntime(LocalModel.file(context).absolutePath, LocalToolCatalog.descriptors)
+    }
+    val agentRunner = remember(chatStore, toolRegistry) {
+        AgentRunner(
+            tools = toolRegistry,
+            approvals = ApprovalGate { false },
+            verifier = OutputVerifier { _, output -> output.isNotBlank() },
+            journal = LocalAgentJournal(chatStore),
+        )
+    }
 
     var historyLoaded by remember { mutableStateOf(false) }
     var cancelRequested by remember { mutableStateOf(false) }
@@ -122,7 +148,6 @@ private fun DoubleScreen(context: Context) {
         }
     }
 
-    // Recover verification after Android kills the process once DownloadManager has finished.
     LaunchedEffect(Unit) {
         if (downloadId == null && !installed) {
             val modelFile = LocalModel.file(context)
@@ -324,10 +349,74 @@ private fun DoubleScreen(context: Context) {
                                 withContext(Dispatchers.IO) { chatStore.appendUser(text) }
                                 runtime.initialize()
                                 val answer = StringBuilder()
-                                runtime.reply(text).collect { chunk ->
-                                    answer.append(chunk)
-                                    messages[responseIndex] = ChatMessage(answer.toString(), fromUser = false)
+
+                                suspend fun consume(events: Flow<LocalRuntimeEvent>, depth: Int) {
+                                    val calls = mutableListOf<LocalToolCall>()
+                                    events.collect { event ->
+                                        when (event) {
+                                            is LocalRuntimeEvent.Text -> {
+                                                answer.append(event.value)
+                                                messages[responseIndex] = ChatMessage(answer.toString(), fromUser = false)
+                                            }
+                                            is LocalRuntimeEvent.ToolCalls -> {
+                                                calls += event.calls
+                                                status = "Double กำลังเรียกเครื่องมือ…"
+                                            }
+                                        }
+                                    }
+
+                                    if (calls.isEmpty()) return
+                                    if (depth >= MAX_TOOL_ROUNDS) {
+                                        status = "ถึงขีดจำกัดจำนวนรอบเรียกเครื่องมือ"
+                                        val limitResponses = calls.map {
+                                            LocalToolResponse(
+                                                it.name,
+                                                mapOf("ok" to false, "error" to "Tool-call round limit reached"),
+                                            )
+                                        }
+                                        runtime.sendToolResponses(limitResponses).collect { event ->
+                                            if (event is LocalRuntimeEvent.Text) {
+                                                answer.append(event.value)
+                                                messages[responseIndex] = ChatMessage(answer.toString(), fromUser = false)
+                                            }
+                                        }
+                                        return
+                                    }
+
+                                    val actions = calls.mapIndexed { index, call ->
+                                        PlannedAction(
+                                            id = "$responseIndex-$depth-$index",
+                                            description = "Local model requested ${call.name}",
+                                            toolName = call.name,
+                                            arguments = call.arguments,
+                                            risk = ActionRisk.SAFE,
+                                        )
+                                    }
+                                    val result = agentRunner.execute(
+                                        AgentPlan("Local model tool call round ${depth + 1}", actions),
+                                    )
+                                    val receipts = result.receipts.associateBy { it.actionId }
+                                    val responses = calls.mapIndexed { index, call ->
+                                        val receipt = receipts["$responseIndex-$depth-$index"]
+                                        val payload = if (receipt?.state == ReceiptState.VERIFIED) {
+                                            mapOf("ok" to true, "result" to receipt.output)
+                                        } else {
+                                            mapOf(
+                                                "ok" to false,
+                                                "error" to (receipt?.reason ?: result.reason ?: "Tool was not executed"),
+                                            )
+                                        }
+                                        LocalToolResponse(call.name, payload)
+                                    }
+                                    status = when (result.status) {
+                                        ai.doubleassistant.agent.RunStatus.COMPLETED -> "เครื่องมือทำงานสำเร็จ"
+                                        ai.doubleassistant.agent.RunStatus.DENIED -> "เครื่องมือถูกปฏิเสธ"
+                                        ai.doubleassistant.agent.RunStatus.FAILED -> "เครื่องมือทำงานไม่สำเร็จ"
+                                    }
+                                    consume(runtime.sendToolResponses(responses), depth + 1)
                                 }
+
+                                consume(runtime.reply(text), 0)
                                 if (answer.isEmpty()) {
                                     messages[responseIndex] = ChatMessage("โมเดลไม่ได้ส่งข้อความตอบกลับ", fromUser = false)
                                 } else {
