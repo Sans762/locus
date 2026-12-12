@@ -25,6 +25,9 @@ Application architecture, UI, agent orchestration, policy, memory model, persist
 - Local memory store: create, list, search, delete, and file-based export/import; data remains inside app storage unless the user exports it.
 - Versioned skill registry: validates workflow metadata, persists it locally, requires explicit approval before activation, and supports disabling. The current skills screen manages definitions only; it does not execute them.
 - Unit tests for agent safety, plan validation, memory persistence, and skill approval/persistence.
+- LiteRT-LM Android runtime integration with CPU backend, single-thread ownership, streaming text generation, and explicit native cancellation.
+- User-selected `.litertlm` model import into app-private storage; the model is kept outside the APK and reused on later launches.
+- The assistant chat UI is connected to the local runtime. It remains unavailable until the user imports a compatible model file.
 
 ## Rebuild gates
 
