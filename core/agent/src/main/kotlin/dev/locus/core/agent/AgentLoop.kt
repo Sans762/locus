@@ -1586,10 +1586,13 @@ class AgentLoop(
         // Mark the current index consumed before awaiting/settling it. If settle throws after a store has
         // durably written its audit entry, retrying it in recovery could write that entry twice.
         var nextIndex = 0
+        var currentCallRan = false
         try {
             for (j in running.indices) {
                 nextIndex = j + 1
+                currentCallRan = false
                 val (ran, events) = running[j].await().getOrThrow()
+                currentCallRan = true
                 events.forEach { emit(it) }
                 val (part, event) = settle(conversationId, ran, taint)
                 into += part
@@ -1600,7 +1603,8 @@ class AgentLoop(
             // Calls after it that already finished keep their real results, audit entries and taint.
             withContext(NonCancellable) {
                 if (nextIndex > 0 && into.size < first + nextIndex) {
-                    into += skipped(batch[nextIndex - 1].original, internalError(e))
+                    val currentFailure = if (e is CancellationException && !currentCallRan) CANCELLED else internalError(e)
+                    into += skipped(batch[nextIndex - 1].original, currentFailure)
                 }
                 for (j in nextIndex until batch.size) {
                     val deferred = running[j]
