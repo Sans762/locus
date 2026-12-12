@@ -117,7 +117,7 @@ class LocalLlmRuntime(
         turnMutex.withLock {
             val active = conversation ?: error("Local model is not initialized")
             try {
-                active.sendMessageAsync(prompt).collect { message -> emitMessage(message) }
+                active.sendMessageStream(prompt).collect { message -> emitMessage(message) }
             } catch (cancelled: CancellationException) {
                 runCatching { active.cancelProcess() }
                 throw cancelled
@@ -135,7 +135,7 @@ class LocalLlmRuntime(
             val toolMessage = Message.tool(
                 Contents.of(responses.map { Content.ToolResponse(it.name, it.response) }),
             )
-            active.sendMessageAsync(toolMessage).collect { message -> emitMessage(message) }
+            active.sendMessageStream(toolMessage).collect { message -> emitMessage(message) }
         }
     }.flowOn(nativeDispatcher)
 
@@ -147,7 +147,7 @@ class LocalLlmRuntime(
                 ),
             )
         }
-        val chunk = message.toString()
+        val chunk = message.contents.toString()
         if (chunk.isNotEmpty()) emit(LocalRuntimeEvent.Text(chunk))
     }
 
