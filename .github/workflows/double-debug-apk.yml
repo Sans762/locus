@@ -36,6 +36,15 @@ jobs:
           if [ -z "$NDK_VERSION" ]; then echo "::error::No NDK version in gradle/libs.versions.toml."; exit 1; fi
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" > /dev/null
 
+      - name: Test local-only Double runtime and setup flows
+        run: |
+          ./gradlew \
+            :core:agent:test --tests dev.locus.core.agent.PersonaTest \
+            :core:data:testDebugUnitTest --tests dev.locus.core.data.agent.HelperModelSelectionTest --tests dev.locus.core.data.agent.StartRunTest \
+            :feature:onboarding:testDebugUnitTest --tests dev.locus.feature.onboarding.OnboardingViewModelTest \
+            :feature:chat:testDebugUnitTest --tests dev.locus.feature.chat.ConversationsViewModelTest \
+            :feature:settings:testDebugUnitTest
+
       - name: Build ARM64 debug APK
         run: ./gradlew :app:assembleDebug
 
