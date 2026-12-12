@@ -301,7 +301,7 @@ class EarlySummaryTest {
         val checkpoint = checkpointIn(store)
         assertEquals(summary.text, checkpoint.checkpoint().summary)
         assertNull(checkpoint.checkpoint().coversUpTo, "the ordinary summary covers the full transcript")
-        assertEquals(1, model.mainRequests.size - 2, "the run continues after compaction")
+        assertEquals(3, model.mainRequests.size, "the run continues after compaction")
     }
 
     @Test
