@@ -67,15 +67,18 @@ internal object Tar {
             }
         }
         hardLinks.forEach { (file, linkName) ->
-            // A hard-link target is an archive path too: never read a host file outside the rootfs.
-            // canonicalFile also resolves existing symlinked parents before the containment check.
+            // A hard-link source and destination are archive paths: neither may resolve outside rootfs.
+            // Resolve both after extraction too, because a later archive entry may have added a symlink.
             val source = File(root, linkName).canonicalFile
                 .takeIf { it == root || it.path.startsWith(root.path + File.separator) }
                 ?: return@forEach
+            val target = file.canonicalFile
+                .takeIf { it == root || it.path.startsWith(root.path + File.separator) }
+                ?: return@forEach
             if (source.isFile) {
-                file.parentFile?.mkdirs()
-                source.inputStream().use { input -> file.outputStream().use { out -> copy(input, out, source.length(), onBytesExtracted) } }
-                runCatching { Os.chmod(file.path, Os.stat(source.path).st_mode and 0x1ff) }
+                target.parentFile?.mkdirs()
+                source.inputStream().use { input -> target.outputStream().use { out -> copy(input, out, source.length(), onBytesExtracted) } }
+                runCatching { Os.chmod(target.path, Os.stat(source.path).st_mode and 0x1ff) }
             }
         }
     }
