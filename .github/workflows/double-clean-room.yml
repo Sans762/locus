@@ -33,7 +33,7 @@ jobs:
         with:
           gradle-version: "8.13"
       - name: Run clean-room unit tests
-        run: gradle -p Double :core:agent:test :core:memory:test --no-daemon
+        run: gradle -p Double :core:agent:test :core:memory:test :core:skills:test --no-daemon
       - name: Assemble standalone APK
         run: gradle -p Double :app:assembleDebug --no-daemon
       - name: Verify package identity
