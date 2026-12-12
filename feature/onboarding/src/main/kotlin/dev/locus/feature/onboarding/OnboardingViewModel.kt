@@ -471,8 +471,12 @@ class OnboardingViewModel @Inject constructor(
         personaPolish = Job()
     }
 
-    /** True when there's a cloud model to polish the text with (on-device is too slow for this). */
-    fun canPolish(state: OnboardingUiState) = state.defaultProvider?.let { it.format != ApiFormat.ON_DEVICE } == true
+    /** Identity polishing is available once the local model selected for Double is downloaded. */
+    fun canPolish(state: OnboardingUiState): Boolean {
+        val provider = state.defaultProvider ?: return false
+        return provider.format != ApiFormat.ON_DEVICE ||
+            state.onDeviceModels.any { (model, status) -> model.id == provider.model && status == ModelState.Ready }
+    }
 
     /** Turns the answers into polished files with the user's model; the templates stay on failure. */
     fun polishPersona() {
