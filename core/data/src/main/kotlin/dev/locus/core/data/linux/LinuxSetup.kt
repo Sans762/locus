@@ -351,6 +351,8 @@ class LinuxSetup(
 
     /** Resets optimistic running state when no coroutine/worker accepted the operation. */
     private fun dispatchFailed(error: Exception) {
+        // A user cancellation may already have finished the operation before the Job's completion callback runs.
+        if (!_state.value.running) return
         pending = false
         _state.update { s ->
             s.copy(
