@@ -1,6 +1,9 @@
 package com.doubleassistant
 
 import android.os.Bundle
+import android.content.Context
+import org.json.JSONArray
+import androidx.compose.ui.platform.LocalContext
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -29,7 +32,10 @@ private data class ChatLine(val text: String, val fromUser: Boolean)
 
 @Composable
 private fun DoubleApp() {
-    val messages = remember { mutableStateListOf<ChatLine>() }
+    val context = LocalContext.current
+    val messages = remember {
+        mutableStateListOf<ChatLine>().apply { addAll(ChatHistoryStore.load(context)) }
+    }
     var draft by remember { mutableStateOf("") }
     MaterialTheme {
         Surface(Modifier.fillMaxSize(), color = Color(0xFF0B1020)) {
@@ -76,12 +82,45 @@ private fun DoubleApp() {
                         val text = draft.trim()
                         if (text.isNotEmpty()) {
                             messages.add(ChatLine(text, true))
-                            messages.add(ChatLine("ข้อความอยู่ในหน้าสนทนานี้แล้ว แต่ระบบอนุมาน AI ในเครื่องยังอยู่ระหว่างพัฒนา จึงยังไม่สร้างคำตอบปลอม", false))
+                            ChatHistoryStore.save(context, messages)
                             draft = ""
                         }
                     }, enabled = draft.isNotBlank()) { Text("ส่ง") }
                 }
             }
         }
+    }
+}
+
+/** Stores chat transcript locally on this device. This is history, not semantic AI memory. */
+private object ChatHistoryStore {
+    private const val PREFS = "double_local_history"
+    private const val KEY_MESSAGES = "messages"
+    private const val MAX_MESSAGES = 500
+
+    fun load(context: Context): List<ChatLine> = runCatching {
+        val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_MESSAGES, "[]") ?: "[]"
+        val json = JSONArray(raw)
+        buildList {
+            for (index in 0 until minOf(json.length(), MAX_MESSAGES)) {
+                val item = json.getJSONObject(index)
+                add(ChatLine(item.optString("text"), item.optBoolean("fromUser")))
+            }
+        }
+    }.getOrDefault(emptyList())
+
+    fun save(context: Context, messages: List<ChatLine>) {
+        val json = JSONArray()
+        messages.takeLast(MAX_MESSAGES).forEach { line ->
+            json.put(org.json.JSONObject().apply {
+                put("text", line.text)
+                put("fromUser", line.fromUser)
+            })
+        }
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_MESSAGES, json.toString())
+            .apply()
     }
 }
