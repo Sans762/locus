@@ -185,7 +185,7 @@ class OnDeviceModels @Inject constructor(@param:ApplicationContext private val c
     internal suspend fun runDownload(id: String, onProgress: suspend (Long, Long) -> Unit): ModelDownloadResult {
         val model = model(id) ?: return ModelDownloadResult.FAILURE
         val part = File(dir, "${model.id}.part")
-        try {
+        return try {
             fetch(model, part, onProgress)
             set(id, ModelState.Verifying)
             val actual = sha256(part)
