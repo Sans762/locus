@@ -398,6 +398,12 @@ class AgentRunner @Inject constructor(
     /** Runs keeping the app busy: chats' turns plus background helpers that outlive them. */
     val activeCount: Int get() = jobs.values.count { it !in quietJobs } + subagents.engine.activeCount
 
+    /** All new runs wait until persisted transcripts and queued messages have been recovered. */
+    private val startupRecovery = CompletableDeferred<Unit>()
+
+    /** A deterministic pause point for the startup-recovery race regression test. */
+    internal var beforeStartupRecovery: suspend () -> Unit = {}
+
     init {
         subagents.parent = object : SubagentParent {
             override suspend fun requestApproval(parentConversationId: String, request: ApprovalRequest) = awaitApproval(parentConversationId, request)
@@ -413,7 +419,17 @@ class AgentRunner @Inject constructor(
                 notes.forEach { queue.add(parentConversationId, "For $label, which finished before it read this: $it") }
             }
         }
-        scope.launch { recoverInterrupted() }
+        // Do not let a newly requested turn read or mutate a transcript while startup recovery is repairing it.
+        scope.launch {
+            try {
+                beforeStartupRecovery()
+                recoverInterrupted()
+                startupRecovery.complete(Unit)
+            } catch (e: Throwable) {
+                startupRecovery.completeExceptionally(e)
+                throw e
+            }
+        }
         // Each chat shows whether its side jobs are on hold for heat or battery saver.
         scope.launch {
             deferred.paused.collect { all ->
@@ -1022,11 +1038,14 @@ class AgentRunner @Inject constructor(
 
     /** What a run's [self] job does ([startRun]): [block], what's waiting after it, then the cleanup however it ended. */
     private suspend fun runJob(conversationId: String, record: RunRecord, task: Boolean, self: Job, block: suspend () -> Unit) {
-        // The task's record for its receipt ([task] is false for a summary the user asked for: not a task).
-        taskEnds.remove(conversationId)
-        val taskId = if (task) receipts.begin(conversationId) else null
+        var taskId: String? = null
         var failure: Throwable? = null
         try {
+            // Recovery repairs dangling tool calls before any new request can read this transcript.
+            startupRecovery.await()
+            // The task's record for its receipt ([task] is false for a summary the user asked for: not a task).
+            taskEnds.remove(conversationId)
+            taskId = if (task) receipts.begin(conversationId) else null
             // One budget for everything this job runs: the turn, and any continuation with helper reports.
             budgets.start(conversationId)
             block()
