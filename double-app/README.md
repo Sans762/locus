@@ -35,6 +35,8 @@ The app copies the selected model into its private files directory. The chat run
 - LiteRT-LM engine initialization on a dedicated background thread.
 - Streaming multi-turn text inference through a single owned Engine/Conversation instance.
 - Explicit model readiness/error state; the app does not fabricate AI replies when no model is loaded.
+- Initial default-deny action policy: workspace reads are scoped, writes/network/app-control/shell require approval, and selected destructive shell commands are denied.
+- JVM unit tests for path traversal and approval/deny decisions.
 
 ## Not implemented yet
 
