@@ -210,8 +210,10 @@ class OnboardingViewModel @Inject constructor(
         telegramSetup.connected,
     ) { s, modelStates, linux, keys, telegramConnected ->
         OnboardingUiState(
-            providers = s.providers,
-            defaultProviderId = s.defaultProviderId,
+            // Double is local-first: cloud/API providers are deliberately not offered during setup.
+            // Keep any legacy remote entries out of the onboarding path; existing chats retain their history.
+            providers = s.providers.filter { it.format == ApiFormat.ON_DEVICE },
+            defaultProviderId = s.defaultProviderId?.takeIf { id -> s.providers.any { it.id == id && it.format == ApiFormat.ON_DEVICE } },
             onDeviceModels = models.catalog.map { it to (modelStates[it.id] ?: ModelState.NotDownloaded) },
             linux = linux,
             sshHosts = s.sshHosts,
@@ -260,7 +262,8 @@ class OnboardingViewModel @Inject constructor(
 
     // ---- Model provider -------------------------------------------------------------------------
 
-    val presets = ProviderPresets.all
+    /** First-run setup offers only a genuinely on-device model; no API key, subscription or hosted endpoint. */
+    val presets = ProviderPresets.all.filter { it.format == ApiFormat.ON_DEVICE }
 
     var provider by mutableStateOf<ProviderDraft?>(null)
         private set
@@ -281,7 +284,14 @@ class OnboardingViewModel @Inject constructor(
         provider?.takeIf { it.signsIn && it.signedIn }?.let { discardChatGpt(it.id) }
         chatGptSignIn = Job()
         val onDevice = preset?.format == ApiFormat.ON_DEVICE
-        provider = preset?.let { ProviderDraft(it, model = if (onDevice) models.catalog.first().id else it.model) }
+        val preferredLocalModel = if (onDevice) {
+            val memory = models.deviceMemory()
+            val advertised = memory.advertisedBytes?.takeIf { it > 0 } ?: memory.totalBytes.takeIf { it > 0 }
+            val ramGb = advertised?.div(dev.locus.core.ondevice.MemoryGate.GIB) ?: 0.0
+            val preferredId = if (ramGb >= 12.0) "gemma-4-e4b" else "gemma-4-e2b"
+            models.catalog.firstOrNull { it.id == preferredId }?.id ?: models.catalog.first().id
+        } else null
+        provider = preset?.let { ProviderDraft(it, model = preferredLocalModel ?: it.model) }
         remoteModels = emptyList()
         modelList = Job()
         providerSave = Job()
