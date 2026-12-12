@@ -404,6 +404,11 @@ class AgentRunner @Inject constructor(
     /** A deterministic pause point for the startup-recovery race regression test. */
     internal var beforeStartupRecovery: suspend () -> Unit = {}
 
+    /** Wait before a scheduled task marks its prompt as dispatched, so cancellation remains retryable. */
+    internal suspend fun awaitStartupRecovery() {
+        startupRecovery.await()
+    }
+
     init {
         subagents.parent = object : SubagentParent {
             override suspend fun requestApproval(parentConversationId: String, request: ApprovalRequest) = awaitApproval(parentConversationId, request)
