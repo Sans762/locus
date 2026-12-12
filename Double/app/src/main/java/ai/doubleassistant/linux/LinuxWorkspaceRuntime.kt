@@ -9,6 +9,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.security.MessageDigest
 import java.util.UUID
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 
 data class LinuxCommandResult(
@@ -156,7 +157,10 @@ class LinuxWorkspaceRuntime(context: Context) {
     }
 
     suspend fun removeWorkspace() = withContext(Dispatchers.IO) {
-        stop()
+        activeProcess.get()?.let { process ->
+            process.destroyForcibly()
+            process.waitFor(2, TimeUnit.SECONDS)
+        }
         if (linuxDirectory.exists()) {
             check(linuxDirectory.deleteRecursively()) { "Could not remove Linux workspace files" }
         }
