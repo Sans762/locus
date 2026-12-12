@@ -52,6 +52,44 @@ class TarTest {
     }
 
     @Test
+    fun `continues when the input stream returns zero for a bulk read`() {
+        val root = Files.createTempDirectory("locus-tar-zero-read").toFile()
+        try {
+            val source = tar("hello.txt", "hello".toByteArray())
+            val stalled = object : java.io.FilterInputStream(source) {
+                private var returnZero = true
+
+                override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+                    if (returnZero) {
+                        returnZero = false
+                        return 0
+                    }
+                    return super.read(buffer, offset, length)
+                }
+            }
+            Tar.extract(stalled, root)
+            assertEquals("hello", File(root, "hello.txt").readText())
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `rejects a truncated regular-file payload with EOFException`() {
+        val root = Files.createTempDirectory("locus-tar-truncated-payload").toFile()
+        try {
+            val complete = tar("short.txt", "hello".toByteArray()).readBytes()
+            val truncated = complete.copyOfRange(0, 512 + 2)
+            assertFailsWith<java.io.EOFException> {
+                Tar.extract(truncated.inputStream(), root)
+            }
+            assertEquals("he", File(root, "short.txt").readText())
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
     fun `rejects a partially written next tar header instead of accepting an incomplete rootfs`() {
         val root = Files.createTempDirectory("locus-tar-truncated-header").toFile()
         try {
