@@ -7,11 +7,10 @@ import kotlinx.coroutines.withTimeout
 /**
  * Bounded plan -> approve -> execute -> verify loop.
  *
- * This module has no Android dependencies. The app supplies a real planner, approval UI, tools,
- * verifier and durable journal. Missing dependencies fail closed rather than silently approving.
+ * A plan can come from a local model's native tool calls or another planner. This module has no
+ * Android dependencies. Missing approval, verification or journal dependencies fail closed.
  */
 class AgentRunner(
-    private val planner: AgentPlanner,
     private val tools: ToolRegistry,
     private val approvals: ApprovalGate,
     private val verifier: OutputVerifier,
@@ -24,9 +23,8 @@ class AgentRunner(
         require(actionTimeoutMs in 1..300_000)
     }
 
-    suspend fun run(goal: String): AgentRunResult {
+    suspend fun run(goal: String, planner: AgentPlanner): AgentRunResult {
         if (goal.isBlank()) return failed("Goal is blank", emptyList())
-
         val plan = try {
             planner.plan(goal.trim())
         } catch (cancelled: CancellationException) {
@@ -34,7 +32,11 @@ class AgentRunner(
         } catch (error: Exception) {
             return failed("Planning failed: ${error.message ?: "unknown error"}", emptyList())
         }
+        return execute(plan)
+    }
 
+    /** Executes a validated plan, including one built directly from local model tool calls. */
+    suspend fun execute(plan: AgentPlan): AgentRunResult {
         if (plan.actions.size > maxActions) {
             return failed("Plan exceeds the action limit ($maxActions)", emptyList(), plan.summary)
         }

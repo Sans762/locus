@@ -22,7 +22,7 @@ data class PlannedAction(
     val id: String,
     val description: String,
     val toolName: String,
-    val arguments: Map<String, String> = emptyMap(),
+    val arguments: Map<String, Any?> = emptyMap(),
     /** A planner may request more caution, but cannot lower a tool's declared risk. */
     val risk: ActionRisk = ActionRisk.SAFE,
 )
@@ -63,7 +63,7 @@ interface AgentTool {
     val risk: ActionRisk
         get() = ActionRisk.REQUIRES_APPROVAL
 
-    suspend fun execute(arguments: Map<String, String>): ToolOutcome
+    suspend fun execute(arguments: Map<String, Any?>): ToolOutcome
 }
 
 fun interface ApprovalGate {

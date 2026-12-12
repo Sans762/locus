@@ -12,10 +12,9 @@ class AgentRunnerTest {
         var executions = 0
         val action = PlannedAction("a1", "Read a note", "read_note", risk = ActionRisk.REQUIRES_APPROVAL)
         val runner = AgentRunner(
-            planner = AgentPlanner { AgentPlan("Read note", listOf(action)) },
             tools = ToolRegistry(listOf(object : AgentTool {
                 override val name = "read_note"
-                override suspend fun execute(arguments: Map<String, String>): ToolOutcome {
+                override suspend fun execute(arguments: Map<String, Any?>): ToolOutcome {
                     executions++
                     return ToolOutcome.Success("note contents")
                 }
@@ -25,7 +24,7 @@ class AgentRunnerTest {
             journal = NoOpAgentJournal,
         )
 
-        val result = runner.run("Read my note")
+        val result = runner.execute(AgentPlan("Read note", listOf(action)))
 
         assertEquals(RunStatus.COMPLETED, result.status)
         assertEquals(1, executions)
@@ -37,10 +36,9 @@ class AgentRunnerTest {
         var executions = 0
         val action = PlannedAction("a1", "Write a file", "write_file", risk = ActionRisk.REQUIRES_APPROVAL)
         val runner = AgentRunner(
-            planner = AgentPlanner { AgentPlan("Write file", listOf(action)) },
             tools = ToolRegistry(listOf(object : AgentTool {
                 override val name = "write_file"
-                override suspend fun execute(arguments: Map<String, String>): ToolOutcome {
+                override suspend fun execute(arguments: Map<String, Any?>): ToolOutcome {
                     executions++
                     return ToolOutcome.Success("written")
                 }
@@ -50,7 +48,7 @@ class AgentRunnerTest {
             journal = NoOpAgentJournal,
         )
 
-        val result = runner.run("Write a file")
+        val result = runner.execute(AgentPlan("Write file", listOf(action)))
 
         assertEquals(RunStatus.DENIED, result.status)
         assertEquals(0, executions)
@@ -63,11 +61,10 @@ class AgentRunnerTest {
         var approvalRisk: ActionRisk? = null
         val action = PlannedAction("a1", "Delete files", "delete_files", risk = ActionRisk.SAFE)
         val runner = AgentRunner(
-            planner = AgentPlanner { AgentPlan("Delete files", listOf(action)) },
             tools = ToolRegistry(listOf(object : AgentTool {
                 override val name = "delete_files"
                 override val risk = ActionRisk.REQUIRES_APPROVAL
-                override suspend fun execute(arguments: Map<String, String>): ToolOutcome {
+                override suspend fun execute(arguments: Map<String, Any?>): ToolOutcome {
                     executions++
                     return ToolOutcome.Success("deleted")
                 }
@@ -80,7 +77,7 @@ class AgentRunnerTest {
             journal = NoOpAgentJournal,
         )
 
-        val result = runner.run("Delete files")
+        val result = runner.execute(AgentPlan("Delete files", listOf(action)))
 
         assertEquals(RunStatus.DENIED, result.status)
         assertEquals(0, executions)
@@ -93,18 +90,17 @@ class AgentRunnerTest {
         val first = PlannedAction("a1", "Run first", "first")
         val second = PlannedAction("a2", "Run second", "second")
         val runner = AgentRunner(
-            planner = AgentPlanner { AgentPlan("Two steps", listOf(first, second)) },
             tools = ToolRegistry(
                 listOf(
                     object : AgentTool {
                         override val name = "first"
                         override val risk = ActionRisk.SAFE
-                        override suspend fun execute(arguments: Map<String, String>) = ToolOutcome.Success("uncertain")
+                        override suspend fun execute(arguments: Map<String, Any?>) = ToolOutcome.Success("uncertain")
                     },
                     object : AgentTool {
                         override val name = "second"
                         override val risk = ActionRisk.SAFE
-                        override suspend fun execute(arguments: Map<String, String>): ToolOutcome {
+                        override suspend fun execute(arguments: Map<String, Any?>): ToolOutcome {
                             secondActionRan = true
                             return ToolOutcome.Success("done")
                         }
@@ -116,7 +112,7 @@ class AgentRunnerTest {
             journal = NoOpAgentJournal,
         )
 
-        val result = runner.run("Do two steps")
+        val result = runner.execute(AgentPlan("Two steps", listOf(first, second)))
 
         assertEquals(RunStatus.FAILED, result.status)
         assertFalse(secondActionRan)
@@ -128,11 +124,10 @@ class AgentRunnerTest {
         var executions = 0
         val actions = (1..3).map { PlannedAction("a$it", "Action $it", "safe") }
         val runner = AgentRunner(
-            planner = AgentPlanner { AgentPlan("Too long", actions) },
             tools = ToolRegistry(listOf(object : AgentTool {
                 override val name = "safe"
                 override val risk = ActionRisk.SAFE
-                override suspend fun execute(arguments: Map<String, String>): ToolOutcome {
+                override suspend fun execute(arguments: Map<String, Any?>): ToolOutcome {
                     executions++
                     return ToolOutcome.Success("ok")
                 }
@@ -143,10 +138,30 @@ class AgentRunnerTest {
             maxActions = 2,
         )
 
-        val result = runner.run("Do too much")
+        val result = runner.execute(AgentPlan("Too long", actions))
 
         assertEquals(RunStatus.FAILED, result.status)
         assertEquals(0, executions)
         assertTrue(result.reason?.contains("action limit") == true)
+    }
+
+    @Test
+    fun `run asks planner for a plan before executing`() = runBlocking {
+        val runner = AgentRunner(
+            tools = ToolRegistry(listOf(object : AgentTool {
+                override val name = "clock"
+                override val risk = ActionRisk.SAFE
+                override suspend fun execute(arguments: Map<String, Any?>) = ToolOutcome.Success("12:00")
+            })),
+            approvals = ApprovalGate { true },
+            verifier = OutputVerifier { _, output -> output == "12:00" },
+            journal = NoOpAgentJournal,
+        )
+
+        val result = runner.run("What time is it?", AgentPlanner {
+            AgentPlan("Read clock", listOf(PlannedAction("a1", "Get time", "clock")))
+        })
+
+        assertEquals(RunStatus.COMPLETED, result.status)
     }
 }
