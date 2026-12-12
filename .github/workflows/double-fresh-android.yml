@@ -146,6 +146,10 @@ jobs:
           unzip -l "$APK" | grep -F "assets/linux/alpine-minirootfs-3.25.0-aarch64.tar.gz"
           unzip -p "$APK" "lib/arm64-v8a/libdouble_proot.so" > "$RUNNER_TEMP/proot-from-apk"
           readelf -h "$RUNNER_TEMP/proot-from-apk" | grep -E "Machine:.*AArch64"
+          unzip -p "$APK" "lib/arm64-v8a/libdouble_loader.so" > "$RUNNER_TEMP/loader-from-apk"
+          readelf -h "$RUNNER_TEMP/loader-from-apk" | grep -E "Machine:.*AArch64"
+          unzip -l "$APK" | grep -F "assets/linux/PROOT-SOURCE.tar.gz"
+          unzip -l "$APK" | grep -F "assets/linux/PROOT-COPYING"
           if readelf -l "$RUNNER_TEMP/proot-from-apk" | grep -q INTERP; then
             echo "Packaged PRoot unexpectedly has a dynamic interpreter" >&2
             exit 1
