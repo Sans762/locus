@@ -116,3 +116,30 @@ class AgentOrchestratorTest {
         assertEquals(false, executed)
     }
 }
+
+    @Test
+    fun timeoutCancelsSlowModel() = runBlocking {
+        var cancelled = false
+        val orchestrator = AgentOrchestrator(
+            model = object : AgentModelGateway {
+                override suspend fun generate(messages: List<AgentMessage>): String {
+                    try {
+                        delay(500)
+                        return "ไม่ควรตอบทัน"
+                    } finally {
+                        cancelled = true
+                    }
+                }
+            },
+            tools = emptyList(),
+            parser = AgentProtocolParser(emptySet()),
+            approval = AgentApprovalGate { _, _ -> true },
+            maxRunMillis = 50
+        )
+
+        val result = orchestrator.run("ทำงาน")
+
+        assertTrue(result is AgentRunResult.Blocked)
+        assertTrue(cancelled)
+    }
+
