@@ -2,7 +2,7 @@
 
 Status: tokens and shared components built 2026-11-02 (WP-4a). Screens move over in the PRs listed under [Migration](#migration). Code: `core/designsystem`. Previews of every component, light and dark: `core/designsystem/.../Previews.kt` (open it in Android Studio's split view).
 
-Locus should look like one deliberate thing: paper and ink neutrals, one moss accent, and colour only where it means a state. Everything a screen needs to look like that is in `core/designsystem`. A feature screen arranges these pieces. It doesn't invent sizes, colours or alphas.
+Double uses midnight navy, cool paper neutrals and a restrained electric-blue identity accent. Cyan is secondary; green, amber and red are reserved for success, approval and failure. Colour must communicate state, not decorate cards. Everything a screen needs to look like that is in `core/designsystem`. A feature screen arranges these pieces. It doesn't invent sizes, colours or alphas.
 
 ## Rules for feature code
 
