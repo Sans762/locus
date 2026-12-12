@@ -115,12 +115,12 @@ private fun DoubleScreen(context: Context) {
     val scope = rememberCoroutineScope()
     val chatStore = remember { LocalChatStore(context) }
     val memoryStore = remember { AtomicMemoryFile(File(context.filesDir, "double-memory.dbtxt")) }
-    val toolRegistry = remember { LocalToolCatalog.createRegistry() }
+    val linuxRuntime = remember { LinuxWorkspaceRuntime(context) }
+    val toolRegistry = remember(linuxRuntime) { LocalToolCatalog.createRegistry(linuxRuntime) }
     var pendingApproval by remember { mutableStateOf<PendingApproval?>(null) }
     val runtime = remember {
         LocalLlmRuntime(LocalModel.file(context).absolutePath, LocalToolCatalog.descriptors)
     }
-    val linuxRuntime = remember { LinuxWorkspaceRuntime(context) }
     val agentRunner = remember(chatStore, toolRegistry) {
         AgentRunner(
             tools = toolRegistry,
