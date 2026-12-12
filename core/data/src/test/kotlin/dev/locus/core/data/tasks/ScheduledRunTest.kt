@@ -99,7 +99,7 @@ class ScheduledRunTest {
         val recovery = CompletableDeferred<Unit>()
         f.graph.runner.beforeStartupRecovery = { recovery.await() }
 
-        val first = async { runCatching { f.go("w1", WorkInfo.STOP_REASON_QUOTA) } }
+        val first = async { f.go("w1", WorkInfo.STOP_REASON_QUOTA) }
         runCurrent()
         assertEquals("w1", f.task().runWorkId)
         assertNull(f.task().runConversationId)
