@@ -1,0 +1,7 @@
+﻿# Double dependency pins
+
+- llama.cpp: ggml-org/llama.cpp
+- Commit: 6790357d4f99d81e3ead72b4e7f64e33467d6066
+- License: MIT
+- Integration: static libraries linked into Double's own JNI bridge; no upstream Android app UI or application code copied.
+- Target: Android arm64-v8a, API 29 baseline, CPU backend first.
