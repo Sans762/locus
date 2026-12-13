@@ -10,6 +10,7 @@ import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import java.io.File
 import java.util.concurrent.Executors
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -30,8 +31,8 @@ data class DoubleModelState(
 )
 
 /**
- * Owns the LiteRT-LM Engine and Conversation on one background thread.
- * Model weights are stored in app-private files, never inside the APK.
+ * Owns exactly one LiteRT-LM Engine and Conversation on a dedicated thread.
+ * Model weights remain in app-private storage and are never bundled in the APK.
  */
 class DoubleModelViewModel(app: Application) : AndroidViewModel(app) {
     private val executor = Executors.newSingleThreadExecutor()
@@ -49,6 +50,7 @@ class DoubleModelViewModel(app: Application) : AndroidViewModel(app) {
 
     fun loadModel() {
         scope.launch {
+            if (_state.value.loading) return@launch
             if (!modelFile.isFile || modelFile.length() == 0L) {
                 _state.update { it.copy(error = "ยังไม่ได้เลือกไฟล์โมเดล .litertlm") }
                 return@launch
@@ -69,6 +71,7 @@ class DoubleModelViewModel(app: Application) : AndroidViewModel(app) {
                 candidate.initialize()
                 engine = candidate
                 candidate = null
+
                 conversation = checkNotNull(engine).createConversation(
                     ConversationConfig(
                         systemInstruction = Contents.of(
@@ -79,13 +82,19 @@ class DoubleModelViewModel(app: Application) : AndroidViewModel(app) {
                     )
                 )
                 loadedPath = modelFile.absolutePath
-                _state.update { it.copy(modelInstalled = true, loading = false, ready = true, error = null) }
+                _state.update {
+                    it.copy(modelInstalled = true, loading = false, ready = true, error = null)
+                }
             } catch (error: Exception) {
-                // Do not close an Engine whose initialize() did not complete.
-                candidate = null
+                // Release a partially initialized native engine rather than leaking it.
+                candidate?.let { runCatching { it.close() } }
                 closeRuntime()
                 _state.update {
-                    it.copy(loading = false, ready = false, error = error.message ?: "โหลดโมเดลไม่สำเร็จ")
+                    it.copy(
+                        loading = false,
+                        ready = false,
+                        error = error.message ?: "โหลดโมเดลไม่สำเร็จ"
+                    )
                 }
             }
         }
@@ -102,8 +111,12 @@ class DoubleModelViewModel(app: Application) : AndroidViewModel(app) {
                     val piece = chunk.toString()
                     _state.update { it.copy(reply = it.reply + piece) }
                 }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (error: Exception) {
-                _state.update { it.copy(error = error.message ?: "เกิดข้อผิดพลาดระหว่างประมวลผล") }
+                _state.update {
+                    it.copy(error = error.message ?: "เกิดข้อผิดพลาดระหว่างประมวลผล")
+                }
             } finally {
                 _state.update { it.copy(busy = false) }
             }
